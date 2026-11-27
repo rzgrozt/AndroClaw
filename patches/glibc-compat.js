@@ -302,6 +302,7 @@ try {
 
 const _glibcLdso = (process.env.PREFIX || '/data/data/com.termux/files/usr')
   + '/glibc/lib/' + (process.arch === 'x64' ? 'ld-linux-x86-64.so.2' : 'ld-linux-aarch64.so.1');
+const _x86Compat = path.join(process.env.HOME || '', '.openclaw-android/lib/libandroclaw-x86.so');
 const _glibcLibPath = (process.env.PREFIX || '/data/data/com.termux/files/usr')
   + '/glibc/lib';
 
@@ -440,6 +441,7 @@ function _tryFixShellCommand(cmdStr, spawnEnv) {
   if (_needsGlibcWrap(resolved)) {
     const env = Object.assign({}, spawnEnv);
     delete env.LD_PRELOAD;
+    if (process.arch === 'x64' && fs.existsSync(_x86Compat)) env.LD_PRELOAD = _x86Compat;
     return {
       file: _glibcLdso,
       args: ['--library-path', _glibcLibPath, resolved].concat(cmdArgs),
@@ -473,6 +475,7 @@ function _tryWrapSpawn(file, args, options) {
         if (_needsGlibcWrap(resolved)) {
           const env = Object.assign({}, spawnEnv);
           delete env.LD_PRELOAD;
+    if (process.arch === 'x64' && fs.existsSync(_x86Compat)) env.LD_PRELOAD = _x86Compat;
           return {
             file: _glibcLdso,
             args: ['--library-path', _glibcLibPath, resolved].concat(args || []),
@@ -514,6 +517,7 @@ function _tryWrapSpawn(file, args, options) {
   if (_needsGlibcWrap(resolved)) {
     const env = Object.assign({}, spawnEnv);
     delete env.LD_PRELOAD;
+    if (process.arch === 'x64' && fs.existsSync(_x86Compat)) env.LD_PRELOAD = _x86Compat;
     return {
       file: _glibcLdso,
       args: ['--library-path', _glibcLibPath, resolved].concat(args || []),

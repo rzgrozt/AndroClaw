@@ -145,6 +145,8 @@ val buildWww by tasks.registering(Exec::class) {
     inputs.dir(wwwProjectDir.resolve("src"))
     inputs.files(
         wwwProjectDir.resolve("package.json"),
+        wwwProjectDir.resolve("index.html"),
+        wwwProjectDir.resolve("package-lock.json"),
         wwwProjectDir.resolve("tsconfig.json"),
         wwwProjectDir.resolve("vite.config.ts"),
     )
@@ -159,8 +161,17 @@ val syncWwwAssets by tasks.registering(Sync::class) {
     into(assetsWwwDir)
 }
 
+val buildGlibcCompat by tasks.registering(Exec::class) {
+    description = "Build the x86_64 glibc access adapter from its assembly source"
+    commandLine("bash", "$rootDir/../scripts/build-glibc-compat.sh",
+        androidComponents.sdkComponents.sdkDirectory.get().asFile.absolutePath)
+    inputs.file(file("src/main/native/glibc-x86-access.S"))
+    inputs.file(file("$rootDir/../scripts/build-glibc-compat.sh"))
+    outputs.file(file("src/main/assets/libandroclaw-x86.so"))
+}
+
 tasks.named("preBuild") {
-    dependsOn(syncWwwAssets)
+    dependsOn(syncWwwAssets, buildGlibcCompat)
 }
 
 detekt {

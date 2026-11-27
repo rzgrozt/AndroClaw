@@ -30,6 +30,8 @@ internal class SetupReasonsContractTest {
             "index-mismatch" to UpdateReason.VERIFY_FAILED,
             "index-noentry" to UpdateReason.VERIFY_FAILED,
             "node-checksum" to UpdateReason.VERIFY_FAILED,
+            "glibc-loader-checksum" to UpdateReason.VERIFY_FAILED,
+            "glibc-loader-unverified" to UpdateReason.VERIFY_FAILED,
             "glibc" to UpdateReason.INSTALL_FAILED,
             "git" to UpdateReason.INSTALL_FAILED,
             "git-wrapper" to UpdateReason.INSTALL_FAILED,

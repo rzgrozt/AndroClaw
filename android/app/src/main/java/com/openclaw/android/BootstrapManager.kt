@@ -443,6 +443,7 @@ exit ${d}_rc
         val patchesDir = File(ocaDir, "patches")
         patchesDir.mkdirs()
 
+        copyNativeCompatAsset()
         copyPostSetupScript(File(ocaDir, "post-setup.sh"), keepExistingOnFailure = false)
 
         val patchesCompat = File(patchesDir, "glibc-compat.js")
@@ -463,7 +464,16 @@ exit ${d}_rc
      */
     fun refreshPostSetupScript() {
         File(homeDir, ".openclaw-android").mkdirs()
+        copyNativeCompatAsset()
         copyPostSetupScript(postSetupScript, keepExistingOnFailure = true)
+    }
+
+    private fun copyNativeCompatAsset() {
+        if (android.os.Build.SUPPORTED_ABIS?.firstOrNull() != "x86_64") return
+        val lib = File(homeDir, ".openclaw-android/lib").apply { mkdirs() }
+        replaceAtomically(File(lib, "libandroclaw-x86.so")) { out ->
+            context.assets.open("libandroclaw-x86.so").use { it.copyTo(out) }
+        }
     }
 
     private fun copyPostSetupScript(

@@ -35,6 +35,10 @@ object EnvironmentBuilder {
             if (termuxExecLib.exists()) {
                 put("LD_PRELOAD", termuxExecLib.absolutePath)
             }
+            // targetSdk 28 permits direct exec from private storage. The Termux system-linker
+            // wrapper assumes bionic ELF files and cannot launch the glibc loader (PHDR error).
+            // Keep path/shebang interception, but never wrap this app's ELF files in linker64.
+            put("TERMUX_EXEC__SYSTEM_LINKER_EXEC__MODE", "disable")
             put("TERMUX__PREFIX", prefix.absolutePath)
             put("TERMUX_PREFIX", prefix.absolutePath)
             put("TERMUX__ROOTFS", filesDir.absolutePath)
@@ -76,6 +80,8 @@ object EnvironmentBuilder {
             // OpenClaw platform
             put("OA_GLIBC", "1")
             put("CONTAINER", "1")
+            put("ANDROCLAW_ANDROID_APP", "1")
+            put("ANDROCLAW_PRIVATE_STATE", "${home.absolutePath}/.openclaw")
             // The app starts OpenClaw itself (terminal sessions, managed runs, probes): no self-update
             // from any of them. The shells post-setup.sh writes (.bashrc) and the node wrapper set the
             // same value; this one covers the processes that never read those.

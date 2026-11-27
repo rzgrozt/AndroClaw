@@ -73,4 +73,9 @@ class EnvironmentBuilderTest {
     fun `OpenClaw does not update itself from a process the app starts`() {
         assertEquals("1", env["OPENCLAW_NO_AUTO_UPDATE"])
     }
+    @Test
+    fun `glibc loader is never wrapped in the Android bionic linker`() {
+        assertEquals("disable", env["TERMUX_EXEC__SYSTEM_LINKER_EXEC__MODE"])
+    }
+
 }

@@ -1500,6 +1500,33 @@ fi
 echo -e "  Linker: $GLIBC_LDSO"
 
 # ─── [3/7] Node.js ──────────────────────────
+# Android x86_64's app seccomp profile denies the legacy access(2) syscall.
+# This exact glibc 2.44 loader is adapted to faccessat(AT_FDCWD, path, mode).
+# Source/assembly, original/candidate digests and native-app evidence are documented
+# in docs/androclaw/X86-LOADER.md. Unknown binaries are never patched.
+if [ "$OA_TERMUX_ARCH" = x86_64 ]; then
+    _loader_sha=$(sha256sum "$GLIBC_LDSO" | awk '{ print $1 }')
+    case "$_loader_sha" in
+        6e32501f8af8a530ad7782e95c291dded9f8f6c2768f8d893380d043db43687f) ;;
+        34f2963710e5606e3598f00f16d5efb37b00d68b4d73bc45ac5ae1accc72a7f6)
+            _loader_tmp="$GLIBC_LDSO.androclaw.tmp"
+            cp "$GLIBC_LDSO" "$_loader_tmp"
+            printf '%b' '\xf3\x0f\x1e\xfa\x89\xf2\x48\x89\xfe\xbf\x9c\xff\xff\xff\xb8\x0d\x01\x00\x00\x0f\x05\x48\x3d\x00\xf0\xff\xff\x77\x01\xc3\xf7\xd8\x89\x05\x8a\x6e\x01\x00\x48\x83\xc8\xff\xc3\x90\x90\x90\x90\x90' | dd of="$_loader_tmp" bs=1 seek=160976 conv=notrunc 2>/dev/null
+            _patched_sha=$(sha256sum "$_loader_tmp" | awk '{ print $1 }')
+            if [ "$_patched_sha" != 6e32501f8af8a530ad7782e95c291dded9f8f6c2768f8d893380d043db43687f ]; then
+                rm -f "$_loader_tmp"
+                echo "Android loader verification failed. Retry setup." >&2
+                OA_TOOLS_ERROR=glibc-loader-checksum; exit 1
+            fi
+            chmod 700 "$_loader_tmp"
+            mv -f "$_loader_tmp" "$GLIBC_LDSO"
+            ;;
+        *)
+            echo "This x86_64 glibc loader has not been verified for Android. An updated AndroClaw APK is required." >&2
+            OA_TOOLS_ERROR=glibc-loader-unverified; exit 1 ;;
+    esac
+fi
+
 oa_stage 3
 echo -e "▸ ${YELLOW}[3/7]${NC} Installing Node.js v${NODE_VERSION}..."
 NODE_NEW="$OCA_DIR/node.new"
@@ -1522,6 +1549,9 @@ write_node_wrapper() {
 #!${PREFIX}/bin/bash
 [ -n "\$LD_PRELOAD" ] && export _OA_ORIG_LD_PRELOAD="\$LD_PRELOAD"
 unset LD_PRELOAD
+if [ "$OA_TERMUX_ARCH" = x86_64 ] && [ -f "$OCA_DIR/lib/libandroclaw-x86.so" ]; then
+    export LD_PRELOAD="$OCA_DIR/lib/libandroclaw-x86.so"
+fi
 export _OA_WRAPPER_PATH="$BIN_DIR/node"
 # OpenClaw 2026.9.x's native fs-safe helper probes the openat2 system call, which
 # Android's app sandbox answers by killing the process (SIGSYS). This switch of the
@@ -1699,38 +1729,44 @@ else
     fi
     NODE_DIST_BASE="https://nodejs.org/dist/v${NODE_VERSION}"
     NODE_TAR="node-v${NODE_VERSION}-linux-${OA_NODE_ARCH}"
-    echo "  Downloading Node.js v${NODE_VERSION} (~25MB)..."
-    if ! curl -fSL --max-time 300 \
-        "${NODE_DIST_BASE}/${NODE_TAR}.tar.xz" \
-        -o "$TMPDIR/${NODE_TAR}.tar.xz"; then
-        rm -f "$TMPDIR/${NODE_TAR}.tar.xz"
-        echo -e "  ${RED}✗${NC} Node.js download failed — check the network and restart the app to retry"
-        OA_TOOLS_ERROR=node-download
-        exit 1
+    # Keep partial downloads across interrupted setup; never use bytes before digest verification.
+    NODE_CACHE="$OCA_DIR/downloads"
+    NODE_ARCHIVE="$NODE_CACHE/${NODE_TAR}.tar.xz"
+    mkdir -p "$NODE_CACHE"
+    case "$NODE_TAR" in
+        node-v24.21.0-linux-arm64) _expected=6ad1325edbdb5649c379b75a237147a666c95d4f9ae8d340fef2d1575d289ad2 ;;
+        node-v24.21.0-linux-x64) _expected=fd8e59d5a511510f6a298afb548f18c7d2b1be404d8b4a27d94fbe49f56cb2d6 ;;
+        *) echo "No verified Node artifact for $NODE_TAR" >&2; OA_TOOLS_ERROR=node-checksum; exit 1 ;;
+    esac
+    _actual=""
+    if [ -f "$NODE_ARCHIVE" ]; then _actual=$(sha256sum "$NODE_ARCHIVE" | awk '{ print $1 }'); fi
+    if [ "$_actual" != "$_expected" ]; then
+        echo "  Downloading Node.js v${NODE_VERSION} (interrupted downloads resume automatically)..."
+        _curl_rc=0
+        curl -fSL --connect-timeout 20 --max-time 600 --retry 2 --retry-delay 2 \
+            -C - "${NODE_DIST_BASE}/${NODE_TAR}.tar.xz" -o "$NODE_ARCHIVE" || _curl_rc=$?
+        if [ "$_curl_rc" -eq 33 ]; then
+            rm -f "$NODE_ARCHIVE"
+            _curl_rc=0
+            curl -fSL --connect-timeout 20 --max-time 600 \
+                "${NODE_DIST_BASE}/${NODE_TAR}.tar.xz" -o "$NODE_ARCHIVE" || _curl_rc=$?
+        fi
+        if [ "$_curl_rc" -ne 0 ]; then
+            echo "Node.js download was interrupted. Check your connection and retry; downloaded bytes are kept." >&2
+            OA_TOOLS_ERROR=node-download; exit 1
+        fi
+        _actual=$(sha256sum "$NODE_ARCHIVE" | awk '{ print $1 }')
     fi
-
-    # Verify sha256 against SHASUMS256.txt from the same source
-    if ! curl -fsSL --max-time 60 "${NODE_DIST_BASE}/SHASUMS256.txt" -o "$TMPDIR/node-SHASUMS256.txt"; then
-        rm -f "$TMPDIR/${NODE_TAR}.tar.xz" "$TMPDIR/node-SHASUMS256.txt"
-        echo -e "  ${RED}✗${NC} Node.js checksum list download failed — check the network and restart the app to retry"
-        OA_TOOLS_ERROR=node-download
-        exit 1
-    fi
-    _expected=$(awk -v f="${NODE_TAR}.tar.xz" '$2 == f { print $1; exit }' "$TMPDIR/node-SHASUMS256.txt")
-    _actual=$(sha256sum "$TMPDIR/${NODE_TAR}.tar.xz" | awk '{ print $1 }')
-    rm -f "$TMPDIR/node-SHASUMS256.txt"
-    if [ -z "$_expected" ] || [ "$_expected" != "$_actual" ]; then
-        rm -f "$TMPDIR/${NODE_TAR}.tar.xz"
-        echo -e "  ${RED}✗${NC} Node.js checksum mismatch — restart the app to retry"
-        OA_TOOLS_ERROR=node-checksum
-        exit 1
+    if [ "$_expected" != "$_actual" ]; then
+        rm -f "$NODE_ARCHIVE"
+        echo "Node.js checksum mismatch. Retry setup to download a verified copy." >&2
+        OA_TOOLS_ERROR=node-checksum; exit 1
     fi
 
     # Extract into staging and test-run before touching the current install
     echo "  Extracting..."
     mkdir -p "$NODE_NEW"
-    tar -xJf "$TMPDIR/${NODE_TAR}.tar.xz" -C "$NODE_NEW" --strip-components=1
-    rm -f "$TMPDIR/${NODE_TAR}.tar.xz"
+    tar -xJf "$NODE_ARCHIVE" -C "$NODE_NEW" --strip-components=1
 
     # Move original binary → node.real
     mv "$NODE_NEW/bin/node" "$NODE_NEW/bin/node.real"
