@@ -4,27 +4,14 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 
-/**
- * Starts MainActivity on device boot so terminal sessions
- * and openclaw gateway can auto-launch.
- */
+/** Boot recovery respects explicit preferences and never opens an Activity in the background. */
 class BootReceiver : BroadcastReceiver() {
-    companion object {
-        private const val TAG = "BootReceiver"
-    }
-
-    override fun onReceive(
-        context: Context,
-        intent: Intent,
-    ) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
-            AppLogger.i(TAG, "Boot completed — launching OpenClaw")
-            val launchIntent =
-                Intent(context, MainActivity::class.java).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    putExtra("from_boot", true)
-                }
-            context.startActivity(launchIntent)
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        val prefs = context.getSharedPreferences(OpenClawService.PREFS, Context.MODE_PRIVATE)
+        if (prefs.getBoolean(OpenClawService.BOOT, false) && prefs.getBoolean(OpenClawService.ENABLED, false)) {
+            runCatching { OpenClawService.request(context, true) }
+                .onFailure { AppLogger.w("BootReceiver", "Android refused background runtime restart") }
         }
     }
 }

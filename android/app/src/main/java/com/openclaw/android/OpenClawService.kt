@@ -5,75 +5,194 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.Network
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
+import android.os.SystemClock
+import com.google.gson.Gson
+import kotlinx.coroutines.*
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.TimeUnit
 
-/**
- * Foreground Service that keeps terminal sessions alive when the app is in background.
- * Uses START_STICKY to restart if killed. targetSdk 28 — no specialUse needed.
- */
+/** Owns the Gateway independently of every Activity and terminal session. */
 class OpenClawService : Service() {
-    companion object {
-        private const val NOTIFICATION_ID = 1
-        private const val CHANNEL_ID = "openclaw_service"
-    }
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var child: Process? = null
+    private var ownershipToken = ""
+    private var wakeLock: PowerManager.WakeLock? = null
+    private lateinit var supervisor: RuntimeSupervisor
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
+    private val prefs by lazy { getSharedPreferences(PREFS, MODE_PRIVATE) }
 
     override fun onCreate() {
         super.onCreate()
-        createNotificationChannel()
+        val manager = getSystemService(NotificationManager::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            manager.createNotificationChannel(NotificationChannel(CHANNEL_ID, "Assistant runtime", NotificationManager.IMPORTANCE_LOW))
+        }
+        supervisor = RuntimeSupervisor(
+            ready = {
+                val root = filesDir
+                File(root, "home/.openclaw-android/.post-setup-done").isFile &&
+                    File(root, "home/.openclaw/openclaw.json").isFile &&
+                    !SetupGuard.isRunning() && !ManagedSetup.managedRunActive()
+            },
+            occupied = { GatewayControl.probePort() },
+            start = ::launchGateway,
+            stop = ::stopGateway,
+            alive = { child?.isAlive == true },
+            healthy = ::probeHealth,
+            clock = SystemClock::elapsedRealtime,
+        )
+        supervisor.enable(prefs.getBoolean(ENABLED, false))
+        startForeground(NOTIFICATION_ID, notification("Checking runtime"))
+        networkCallback = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) { scope.launch { supervisor.tick(); publish() } }
+        }.also {
+            runCatching { getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(it) }
+        }
+        scope.launch {
+            while (isActive) {
+                supervisor.tick()
+                publish()
+                delay(POLL_MS)
+            }
+        }
     }
 
-    override fun onStartCommand(
-        intent: Intent?,
-        flags: Int,
-        startId: Int,
-    ): Int {
-        startForeground(NOTIFICATION_ID, createNotification())
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            ACTION_START -> prefs.edit().putBoolean(ENABLED, true).apply()
+            ACTION_PAUSE -> prefs.edit().putBoolean(ENABLED, false).apply()
+        }
+        scope.launch {
+            supervisor.enable(prefs.getBoolean(ENABLED, false))
+            updateWakeLock()
+            supervisor.tick()
+            publish()
+        }
         return START_STICKY
+    }
+
+    private fun launchGateway() {
+        ownershipToken = java.util.UUID.randomUUID().toString()
+        val env = EnvironmentBuilder.build(this) + ("ANDROCLAW_RUNTIME_TOKEN" to ownershipToken)
+        val work = File(env.getValue("HOME"))
+        val shell = File(env.getValue("PREFIX"), "bin/sh").absolutePath
+        val command = CommandRunner.findExecutable("openclaw", env)
+            ?: error("OpenClaw executable is missing")
+        val log = File(filesDir, "gateway.log")
+        // Bounded diagnostic file; never forward raw Gateway output to notifications or the WebView.
+        if (log.length() > MAX_LOG_BYTES) log.delete()
+        child = ProcessBuilder(shell, "-c", "exec \"\$0\" \"\$@\"", command.absolutePath, "gateway", "--bind", "loopback")
+            .directory(work)
+            .redirectErrorStream(true)
+            .redirectOutput(ProcessBuilder.Redirect.appendTo(log))
+            .apply { environment().clear(); environment().putAll(env) }
+            .start()
+        log.setReadable(false, false)
+        log.setReadable(true, true)
+        log.setWritable(false, false)
+        log.setWritable(true, true)
+    }
+
+    private fun stopGateway() {
+        val process = child ?: return
+        // The process tree is captured before the parent exits. Only descendants of this JVM
+        // may be signalled; other apps and terminal-launched Gateways are never stopped here.
+        val scan = ProcScan()
+        val entry = "ANDROCLAW_RUNTIME_TOKEN=$ownershipToken"
+        val owned = scan.pids().filter { scan.environ(it)?.contains(entry) == true }
+        owned.forEach { pid ->
+            if (scan.environ(pid)?.contains(entry) == true) SafeSignal.send(pid, RunSignal.SIGTERM)
+        }
+        process.destroy()
+        if (!process.waitFor(STOP_MS, TimeUnit.MILLISECONDS)) process.destroyForcibly()
+        child = null
+    }
+
+    private fun probeHealth(): Boolean = runCatching {
+        val connection = URL("http://127.0.0.1:18789/health").openConnection() as HttpURLConnection
+        try {
+            connection.connectTimeout = 1_000
+            connection.readTimeout = 1_000
+            connection.instanceFollowRedirects = false
+            connection.responseCode == 200 && connection.inputStream.bufferedReader().use {
+                Gson().fromJson(it.readText(), Map::class.java)["ok"] == true
+            }
+        } finally { connection.disconnect() }
+    }.getOrDefault(false)
+
+    private fun updateWakeLock() {
+        val wanted = prefs.getBoolean(ENABLED, false) && prefs.getBoolean(WAKE_LOCK, false)
+        if (!wanted) {
+            wakeLock?.takeIf { it.isHeld }?.release()
+            wakeLock = null
+        } else if (wakeLock?.isHeld != true) {
+            wakeLock = (getSystemService(POWER_SERVICE) as PowerManager)
+                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "$packageName:gateway")
+                .apply { setReferenceCounted(false); acquire() }
+        }
+    }
+
+    private fun publish() {
+        snapshot = supervisor.state
+        getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification(snapshot.message))
+    }
+
+    private fun notification(message: String): Notification {
+        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val pause = PendingIntent.getService(this, 1, Intent(this, OpenClawService::class.java).setAction(ACTION_PAUSE), PendingIntent.FLAG_IMMUTABLE)
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(this, CHANNEL_ID) else {
+            @Suppress("DEPRECATION")
+            Notification.Builder(this)
+        }
+        return builder
+            .setContentTitle("AndroClaw")
+            .setContentText(message)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentIntent(open)
+            .addAction(Notification.Action.Builder(null, "Pause", pause).build())
+            .setOnlyAlertOnce(true)
+            .setOngoing(true)
+            .build()
+    }
+
+    override fun onDestroy() {
+        networkCallback?.let { runCatching { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(it) } }
+        scope.cancel()
+        supervisor.enable(false)
+        wakeLock?.takeIf { it.isHeld }?.release()
+        snapshot = supervisor.state
+        super.onDestroy()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    private fun createNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel =
-                NotificationChannel(
-                    CHANNEL_ID,
-                    getString(R.string.notification_channel_name),
-                    NotificationManager.IMPORTANCE_LOW,
-                ).apply {
-                    description = "Keeps OpenClaw terminal sessions running"
-                    setShowBadge(false)
-                }
-            val manager = getSystemService(NotificationManager::class.java)
-            manager.createNotificationChannel(channel)
+    companion object {
+        const val PREFS = "androclaw_runtime"
+        const val ENABLED = "enabled"
+        const val BOOT = "start_on_boot"
+        const val WAKE_LOCK = "wake_lock"
+        const val ACTION_START = "com.openclaw.android.runtime.START"
+        const val ACTION_PAUSE = "com.openclaw.android.runtime.PAUSE"
+        private const val NOTIFICATION_ID = 1
+        private const val CHANNEL_ID = "androclaw_runtime"
+        private const val POLL_MS = 5_000L
+        private const val STOP_MS = 10_000L
+        private const val MAX_LOG_BYTES = 1_048_576L
+        @Volatile internal var snapshot = RuntimeSupervisor.State()
+            private set
+
+        fun request(context: Context, enabled: Boolean) {
+            val intent = Intent(context, OpenClawService::class.java).setAction(if (enabled) ACTION_START else ACTION_PAUSE)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(intent) else context.startService(intent)
         }
-    }
-
-    private fun createNotification(): Notification {
-        val pendingIntent =
-            PendingIntent.getActivity(
-                this,
-                0,
-                Intent(this, MainActivity::class.java),
-                PendingIntent.FLAG_IMMUTABLE,
-            )
-
-        val builder =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                Notification.Builder(this, CHANNEL_ID)
-            } else {
-                @Suppress("DEPRECATION")
-                Notification.Builder(this)
-            }
-
-        return builder
-            .setContentTitle(getString(R.string.notification_title))
-            .setContentText(getString(R.string.notification_text))
-            .setSmallIcon(R.drawable.ic_notification)
-            .setContentIntent(pendingIntent)
-            .setOngoing(true)
-            .build()
     }
 }
