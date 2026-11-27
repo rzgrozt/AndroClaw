@@ -31,7 +31,12 @@ PLATFORM_NPM_PACKAGE_VERSION="2026.10.2"
 PLATFORM_NODE_VERSION="24.21.0"
 NODE_VERSION="$PLATFORM_NODE_VERSION"
 
-GLIBC_LDSO="$PREFIX/glibc/lib/ld-linux-aarch64.so.1"
+case "$(uname -m)" in
+    aarch64) OA_TERMUX_ARCH=aarch64; OA_NODE_ARCH=arm64; OA_LDSO=ld-linux-aarch64.so.1 ;;
+    x86_64) OA_TERMUX_ARCH=x86_64; OA_NODE_ARCH=x64; OA_LDSO=ld-linux-x86-64.so.2 ;;
+    *) echo "Unsupported Android architecture" >&2; exit 1 ;;
+esac
+GLIBC_LDSO="$PREFIX/glibc/lib/$OA_LDSO"
 MARKER="$OCA_DIR/.post-setup-done"
 
 RED='\033[0;31m'
@@ -474,7 +479,7 @@ oa_gpgv_detached() { _oa_gpgv "" "$1" "$2" "$3"; }
 # ─── end gpgv signature helpers ───────────────
 
 # ─── GitHub mirror fallback (for China/restricted networks) ──
-REPO_BASE_ORIGIN="https://raw.githubusercontent.com/AidanPark/openclaw-android/main"
+REPO_BASE_ORIGIN="https://raw.githubusercontent.com/AidanPark/openclaw-android/aa454a22d9bac29106adbd19bc8638c0e7dd86c3"
 REPO_BASE="$REPO_BASE_ORIGIN"
 resolve_repo_base() {
     if curl -sI --connect-timeout 3 "$REPO_BASE_ORIGIN/oa.sh" >/dev/null 2>&1; then
@@ -585,10 +590,10 @@ TERMUX_DEB_REPO="https://packages-cf.termux.dev/apt/termux-main"
 # termux-pacman primary + officially recognized mirrors (https://termux-pacman.dev/mirrors/).
 # service. is listed last: it currently redirects to sync.
 PACMAN_MIRRORS=(
-    "https://sync.termux-pacman.dev/gpkg/aarch64"
-    "https://ftp.agdsn.de/termux-pacman/gpkg/aarch64"
-    "https://mirror.clarkson.edu/termux-pacman/gpkg/aarch64"
-    "https://service.termux-pacman.dev/gpkg/aarch64"
+    "https://sync.termux-pacman.dev/gpkg/${OA_TERMUX_ARCH}"
+    "https://ftp.agdsn.de/termux-pacman/gpkg/${OA_TERMUX_ARCH}"
+    "https://mirror.clarkson.edu/termux-pacman/gpkg/${OA_TERMUX_ARCH}"
+    "https://service.termux-pacman.dev/gpkg/${OA_TERMUX_ARCH}"
 )
 GPKG_DB="$TMPDIR/gpkg.db"
 TERMUX_INNER="data/data/com.termux/files/usr"
@@ -745,7 +750,7 @@ fetch_glibc_packages() {
     else
         for _mirror in "${PACMAN_MIRRORS[@]}"; do
             GLIBC_FILES=()
-            echo "  Mirror: ${_mirror%/gpkg/aarch64}"
+            echo "  Mirror: ${_mirror%/gpkg/${OA_TERMUX_ARCH}}"
             if ! fetch_signed_gpkg_db "$_mirror"; then
                 _fails="$_fails $_GPKG_REASON"
                 case "$_GPKG_REASON" in
@@ -893,17 +898,17 @@ fetch_verified_index() {
     echo -e "  ${GREEN}✓${NC} Package list signature verified"
 
     # Size and sha256 of Packages as stated in the signed Release (its SHA256: block)
-    _rel_line=$(awk '
+    _rel_line=$(awk -v arch="$OA_TERMUX_ARCH" '
         /^SHA256:/ { f = 1; next }
         /^[^ ]/ { f = 0 }
-        f && $3 == "main/binary-aarch64/Packages" { print $1, $2; exit }
+        f && $3 == "main/binary-" arch "/Packages" { print $1, $2; exit }
     ' "$OA_RELEASE_VERIFIED") || _rel_line=""
     read -r _want_sha _want_size <<< "$_rel_line" || true
     if [ "${#_want_sha}" -ne 64 ] || [[ "$_want_sha" == *[!0-9a-f]* ]] || [[ "$_want_size" == *[!0-9]* ]] || [ -z "$_want_size" ]; then
         oa_fail_index noentry
     fi
     curl -fsSL --max-time 60 -o "$PACKAGES_FILE" \
-        "${TERMUX_DEB_REPO}/dists/stable/main/binary-aarch64/Packages" || oa_fail_index download
+        "${TERMUX_DEB_REPO}/dists/stable/main/binary-${OA_TERMUX_ARCH}/Packages" || oa_fail_index download
     _got_sha=$(sha256sum "$PACKAGES_FILE" | awk '{ print $1 }')
     _got_size=$(wc -c < "$PACKAGES_FILE" | tr -d ' ')
     if [ "$_got_sha" != "$_want_sha" ] || [ "$_got_size" != "$_want_size" ]; then
@@ -1119,7 +1124,7 @@ tool_install_claude_code() {
         # The native build is a glibc binary: Android has no /lib/ld-linux-aarch64.so.1,
         # so run it through the glibc loader of this setup (LD_PRELOAD, i.e. termux-exec, must
         # not be inherited by the glibc process).
-        local _cc_exe _cc_ld="$PREFIX/glibc/lib/ld-linux-aarch64.so.1"
+        local _cc_exe _cc_ld="$PREFIX/glibc/lib/$OA_LDSO"
         _cc_exe="$(npm root -g)/@anthropic-ai/claude-code/bin/claude.exe"
         if ! timeout 30 claude --version >/dev/null 2>&1 && [ -f "$_cc_exe" ] && [ -x "$_cc_ld" ]; then
             printf '#!%s/bin/bash\nexec env -u LD_PRELOAD "%s" --library-path "%s" "%s" "$@"\n' \
@@ -1654,7 +1659,7 @@ esac
 case "\$*" in *claude-code*)
     _cc_bin="$PREFIX/bin/claude"
     _cc_exe="$PREFIX/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe"
-    _cc_ld="$PREFIX/glibc/lib/ld-linux-aarch64.so.1"
+    _cc_ld="$PREFIX/glibc/lib/$OA_LDSO"
     if [ -L "\$_cc_bin" ] && [ -f "\$_cc_exe" ] && [ -x "\$_cc_ld" ]; then
         printf '#!$PREFIX/bin/bash\nexec env -u LD_PRELOAD "%s" --library-path "%s" "%s" "\$@"\n' "\$_cc_ld" "$PREFIX/glibc/lib" "\$_cc_exe" > "\$_cc_bin.tmp" \
             && chmod +x "\$_cc_bin.tmp" && mv -f "\$_cc_bin.tmp" "\$_cc_bin"
@@ -1693,7 +1698,7 @@ else
         echo "  Node.js v${INSTALLED_VER} -> v${NODE_VERSION} (pinned version)"
     fi
     NODE_DIST_BASE="https://nodejs.org/dist/v${NODE_VERSION}"
-    NODE_TAR="node-v${NODE_VERSION}-linux-arm64"
+    NODE_TAR="node-v${NODE_VERSION}-linux-${OA_NODE_ARCH}"
     echo "  Downloading Node.js v${NODE_VERSION} (~25MB)..."
     if ! curl -fSL --max-time 300 \
         "${NODE_DIST_BASE}/${NODE_TAR}.tar.xz" \
@@ -1808,7 +1813,7 @@ esac
 case "\$*" in *claude-code*)
     _cc_bin="$PREFIX/bin/claude"
     _cc_exe="$PREFIX/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe"
-    _cc_ld="$PREFIX/glibc/lib/ld-linux-aarch64.so.1"
+    _cc_ld="$PREFIX/glibc/lib/$OA_LDSO"
     if [ -L "\$_cc_bin" ] && [ -f "\$_cc_exe" ] && [ -x "\$_cc_ld" ]; then
         printf '#!$PREFIX/bin/bash\nexec env -u LD_PRELOAD "%s" --library-path "%s" "%s" "\$@"\n' "\$_cc_ld" "$PREFIX/glibc/lib" "\$_cc_exe" > "\$_cc_bin.tmp" \
             && chmod +x "\$_cc_bin.tmp" && mv -f "\$_cc_bin.tmp" "\$_cc_bin"

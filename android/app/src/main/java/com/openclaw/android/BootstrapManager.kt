@@ -188,21 +188,24 @@ class BootstrapManager(
     }
 
     private fun getBootstrapArchive(onProgress: (Float, String) -> Unit): BootstrapArchive {
+        val x86 = android.os.Build.SUPPORTED_ABIS?.firstOrNull() == "x86_64"
         // Phase 0: an archive bundled in the APK is covered by the APK signature
         try {
-            return BootstrapArchive(context.assets.open("bootstrap-aarch64.zip"))
+            return BootstrapArchive(context.assets.open(if (x86) "bootstrap-x86_64.zip" else "bootstrap-aarch64.zip"))
         } catch (_: Exception) {
             // Phase 1: download from network
         }
 
         onProgress(PROGRESS_DOWNLOADING, "Downloading bootstrap...")
         // URL, mirrors and SHA-256 are all pinned in the APK; nothing remote can change them.
+        val bootstrapUrl = if (x86) BuildConfig.BOOTSTRAP_X86_URL else BuildConfig.BOOTSTRAP_URL
+        val bootstrapSha = if (x86) BuildConfig.BOOTSTRAP_X86_SHA256 else BuildConfig.BOOTSTRAP_SHA256
         val mirrors = BuildConfig.BOOTSTRAP_MIRROR_PREFIXES.split(',').filter { it.isNotBlank() }
         val archive =
             BootstrapDownloader(
                 cacheDir = context.cacheDir,
-                urls = listOf(BuildConfig.BOOTSTRAP_URL) + mirrors.map { it + BuildConfig.BOOTSTRAP_URL },
-                expectedSha256 = BuildConfig.BOOTSTRAP_SHA256,
+                urls = listOf(bootstrapUrl) + mirrors.map { it + bootstrapUrl },
+                expectedSha256 = bootstrapSha,
                 upstreamDigestUrl = BuildConfig.BOOTSTRAP_DIGEST_API_URL,
             ).download()
         return BootstrapArchive(archive.inputStream(), archive)
@@ -467,16 +470,12 @@ exit ${d}_rc
         target: File,
         keepExistingOnFailure: Boolean,
     ) {
-        if (downloadPostSetupScript(target)) return
-        if (keepExistingOnFailure && target.length() > 0L) {
-            AppLogger.w(TAG, "post-setup.sh download failed, keeping existing copy")
-            return
-        }
         try {
             replaceAtomically(target) { out -> context.assets.open("post-setup.sh").use { it.copyTo(out) } }
             AppLogger.i(TAG, "post-setup.sh copied from bundled assets")
         } catch (e: Exception) {
-            AppLogger.w(TAG, "Failed to copy bundled post-setup.sh", e)
+            if (!keepExistingOnFailure || target.length() == 0L) throw e
+            AppLogger.w(TAG, "Signed setup asset unavailable; keeping the existing script")
         }
     }
 
@@ -641,7 +640,7 @@ exit ${d}_rc
     fun installOaCli() {
         val oaBin = File(prefixDir, "bin/oa")
         cleanStaleTemps(oaBin)
-        val oaUrl = "https://raw.githubusercontent.com/AidanPark/openclaw-android/main/oa.sh"
+        val oaUrl = "https://raw.githubusercontent.com/AidanPark/openclaw-android/aa454a22d9bac29106adbd19bc8638c0e7dd86c3/oa.sh"
         try {
             val conn = URL(oaUrl).openConnection()
             conn.connectTimeout = DOWNLOAD_CONNECT_TIMEOUT_MS

@@ -116,8 +116,8 @@ internal class ManagedSetupTest {
 
     @Test
     fun `the doc-map lists the bundled copy as a pair of the repository's script`() {
-        val docMap = File("../../.agent/doc-map.md").readText()
-        assertTrue(docMap.contains("- `post-setup.sh` (루트) ↔ `android/app/src/main/assets/post-setup.sh`"))
+        val docMap = File("../../docs/androclaw/MAINTENANCE.md").readText()
+        assertTrue(docMap.contains("- `post-setup.sh` ↔ `android/app/src/main/assets/post-setup.sh`"))
     }
 
     /**
@@ -143,15 +143,15 @@ internal class ManagedSetupTest {
     }
 
     @Test
-    fun `a failed download keeps an older home copy, which is not capable (the terminal flow)`() {
+    fun `the signed APK replaces an older home script without a network request`() {
         val manager = manager(bundledScript.readBytes())
         val target = manager.postSetupScript
         requireNotNull(target.parentFile).mkdirs()
         target.writeText("#!/bin/bash\necho old script\n")
         assertFalse(manager.setupScriptCapable())
         withDownloadsFailing { manager.refreshPostSetupScript() }
-        assertEquals("#!/bin/bash\necho old script\n", target.readText())
-        assertFalse(manager.setupScriptCapable())
+        assertArrayEquals(bundledScript.readBytes(), target.readBytes())
+        assertTrue(manager.setupScriptCapable())
     }
 
     @Test

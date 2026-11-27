@@ -301,7 +301,7 @@ try {
 // route them through the glibc dynamic linker (ld.so).
 
 const _glibcLdso = (process.env.PREFIX || '/data/data/com.termux/files/usr')
-  + '/glibc/lib/ld-linux-aarch64.so.1';
+  + '/glibc/lib/' + (process.arch === 'x64' ? 'ld-linux-x86-64.so.2' : 'ld-linux-aarch64.so.1');
 const _glibcLibPath = (process.env.PREFIX || '/data/data/com.termux/files/usr')
   + '/glibc/lib';
 

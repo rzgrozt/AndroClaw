@@ -293,7 +293,7 @@ internal class TerminalInputWiringTest {
                 ).substringBefore("override fun")
         assertTrue(finished.contains("sessionManager.onSessionFinished(finishedSession)"), finished)
         val start = body(mainActivity, "startInstalledTerminal")
-        assertTrue(start.contains("sessionManager.writeWhenReady(session, \"\$platformId gateway\\n\")"), start)
+        assertFalse(start.contains("gateway\\n"), "Gateway startup belongs to OpenClawService")
         val cont = body(mainActivity, "continueUnfinishedSetup")
         val check = cont.substringAfter("writeWhenReady(session, \"bash \$script\\n\") {", "")
         assertTrue(check.isNotEmpty(), cont)

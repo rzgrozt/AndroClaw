@@ -51,6 +51,7 @@ class MainActivity : AppCompatActivity() {
     lateinit var bootstrapManager: BootstrapManager
     lateinit var eventBridge: EventBridge
     private lateinit var jsBridge: JsBridge
+    private lateinit var assistantBridge: AssistantBridge
 
     private var currentTextSize = DEFAULT_TEXT_SIZE
     private var ctrlDown = false
@@ -67,6 +68,7 @@ class MainActivity : AppCompatActivity() {
         eventBridge = EventBridge(binding.webView)
         sessionManager = TerminalSessionManager(this, terminalSessionClient, eventBridge)
         jsBridge = JsBridge(this, sessionManager, bootstrapManager, eventBridge)
+        assistantBridge = AssistantBridge(this, eventBridge)
 
         // The bundled UI is copied in before the WebView is asked to load it from there: loading
         // while the copy overwrites the same files can hand the page a half-written script.
@@ -118,7 +120,7 @@ class MainActivity : AppCompatActivity() {
         val needsPostSetup = bootstrapManager.needsPostSetup()
         // Decided again once the script is refreshed (below); the copy in place picks the first screen
         val terminalFirst = !needsPostSetup || !bootstrapManager.setupScriptCapable()
-        if (terminalFirst) showTerminal()
+        // The terminal is an optional advanced surface; the assistant remains the entry point.
         val session = sessionManager.createSession()
         // Background threads must not throw: an uncaught exception would take the whole app down
         val updateScripts = {
@@ -147,15 +149,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         if (scriptUpdate) Thread { updateScripts() }.start()
-        if (intent?.getBooleanExtra("from_boot", false) == true) {
-            val platformFile = java.io.File(bootstrapManager.homeDir, ".openclaw-android/.platform")
-            // The marker is typed into the shell — only a known platform id is trusted
-            val saved = if (platformFile.exists()) platformFile.readText() else null
-            val platformId = BridgeGuard.sanitizePlatformId(saved)
-            AppLogger.i(TAG, "Boot launch \u2014 auto-starting $platformId gateway")
-            // Written once the shell has started (the view lays the session out later than onCreate)
-            sessionManager.writeWhenReady(session, "$platformId gateway\n")
-        }
+
     }
 
     /**
@@ -202,6 +196,8 @@ class MainActivity : AppCompatActivity() {
         // the interface is removed first, then the WebView is destroyed
         (binding.webView.parent as? android.view.ViewGroup)?.removeView(binding.webView)
         binding.webView.removeJavascriptInterface("OpenClaw")
+        binding.webView.removeJavascriptInterface("AndroClaw")
+        assistantBridge.close()
         binding.webView.destroy()
         super.onDestroy()
     }
@@ -224,13 +220,16 @@ class MainActivity : AppCompatActivity() {
             clearCache(true)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
-            settings.allowFileAccess = true
+            settings.allowFileAccess = false
+            settings.allowContentAccess = false
+            settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
             @Suppress("DEPRECATION")
-            settings.allowFileAccessFromFileURLs = true
+            settings.allowFileAccessFromFileURLs = false
             @Suppress("DEPRECATION")
-            settings.allowUniversalAccessFromFileURLs = true
+            settings.allowUniversalAccessFromFileURLs = false
             settings.cacheMode = android.webkit.WebSettings.LOAD_NO_CACHE
             addJavascriptInterface(jsBridge, "OpenClaw")
+            addJavascriptInterface(assistantBridge, "AndroClaw")
             webViewClient =
                 object : WebViewClient() {
                     // The bridge is exposed to whatever page the WebView shows, so only the app's
@@ -240,12 +239,15 @@ class MainActivity : AppCompatActivity() {
                         request: android.webkit.WebResourceRequest?,
                     ): Boolean {
                         val target = request?.url?.toString() ?: return true
-                        val allowed =
-                            target.startsWith("file://${bootstrapManager.wwwDir.absolutePath}/") ||
-                                target.startsWith("file:///android_asset/www/")
+                        val allowed = TrustedAppContent.allowed(android.net.Uri.parse(target))
                         if (!allowed) AppLogger.w(TAG, "Blocked WebView navigation to a non-app page")
                         return !allowed
                     }
+
+                    override fun shouldInterceptRequest(
+                        view: WebView?, request: android.webkit.WebResourceRequest?,
+                    ): android.webkit.WebResourceResponse =
+                        TrustedAppContent.response(assets, request?.url ?: android.net.Uri.EMPTY)
 
                     override fun onPageFinished(
                         view: WebView?,
@@ -270,7 +272,7 @@ class MainActivity : AppCompatActivity() {
         // Always the copy inside the APK. The synced copy under the prefix is the same files, but an
         // older WebView (91 on API 29/30) refuses ES module scripts from a file:// path outside the
         // APK ("MIME type of \"\""), which left the page blank on every launch after the install.
-        val url = "file:///android_asset/www/index.html"
+        val url = TrustedAppContent.ENTRY
         AppLogger.i(TAG, "Loading WebView URL: $url")
         binding.webView.loadUrl(url)
     }
