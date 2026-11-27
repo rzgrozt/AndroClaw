@@ -1,33 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <!-- Background circle -->
-    <path
-        android:fillColor="#111827"
-        android:pathData="M54,54m-54,0a54,54,0,1,1,108,0a54,54,0,1,1,-108,0" />
-    <!-- 4 claw scratch marks, rotated diagonally -->
-    <group
-        android:pivotX="54"
-        android:pivotY="54"
-        android:rotation="-25">
-        <!-- Scratch 1 (outer left, shorter) -->
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M31,22 C28,44,28,64,31,86 C34,64,34,44,31,22Z" />
-        <!-- Scratch 2 (inner left, longer) -->
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M43,16 C40,40,40,64,43,92 C46,64,46,40,43,16Z" />
-        <!-- Scratch 3 (inner right, longer) -->
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M55,16 C52,40,52,64,55,92 C58,64,58,40,55,16Z" />
-        <!-- Scratch 4 (outer right, shorter) -->
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M67,22 C64,44,64,64,67,86 C70,64,70,44,67,22Z" />
-    </group>
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#475E50" android:pathData="M25,0 H83 Q108,0 108,25 V83 Q108,108 83,108 H25 Q0,108 0,83 V25 Q0,0 25,0 Z" />
+    <path android:fillColor="#FAF8F1" android:fillType="evenOdd"
+        android:pathData="M57,36 C45,33 31,44 31,59 C31,71 40,77 51,73 C56,71 59,68 61,65 L59,73 L69,73 L78,36 L68,36 L66,43 C64,39 61,37 57,36 Z M54,46 C60,46 62,51 60,58 C58,65 53,68 48,66 C41,64 42,58 44,53 C46,48 49,46 54,46 Z" />
 </vector>

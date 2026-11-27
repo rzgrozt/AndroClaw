@@ -6,7 +6,7 @@ Goal source: user attachment goal-objective.md (2026-11-27). Completion requires
 - [x] Import AidanPark/openclaw-android without changing NeuroFlow.
 - [x] Inspect Kotlin runtime, React UI, bridge, bootstrap, patches and tests.
 - [x] Identify latest engine (2026.11.10) and supported Node ranges (>=24.16.0 <25 || >=26.1.0).
-- [ ] Build and run baseline; execute upstream tests.
+- [x] Build and run baseline; execute upstream tests (latest full suite: 1,878 passed).
 - [ ] Validate latest engine on Android; repair hardlink and temp-ancestor compatibility without weakening unrelated host boundaries.
 - [ ] Pin and verify install artifacts and preserve upstream licenses.
 - [ ] Service-owned Gateway supervisor, health, recovery, network changes, boot preferences and diagnostics.
@@ -35,5 +35,11 @@ Goal source: user attachment goal-objective.md (2026-11-27). Completion requires
 - Keep Kotlin + React and reuse verified bootstrap, managed install and terminal infrastructure.
 - Keep targetSdk 28 while executing downloaded private runtime binaries; minSdk 24. No Play distribution required.
 - Current upstream pins OpenClaw 2026.10.2 / Node 24.21.0. Latest stable investigation: 2026.11.10 / Node 24.21.0 is within declared engine range, but is not yet verified on Android.
-- Emulator available: API 36 x86_64. Upstream bootstrap/runtime currently arm64-only; emulator runtime support must be resolved, not faked.
+- Emulator: API 36 x86_64. Automatic x86 bootstrap is implemented with a pinned digest. Native Node, filesystem, native add-on libc and child-process fixtures pass under the real app UID. Full engine setup is still under verification.
 - Issues #148 (archive hardlinks), #150 (old version pin), #153 (schema migration and group-writable Android ancestor) are investigated; all require execution evidence.
+
+## Current implementation checkpoint (2026-11-28)
+
+Implemented but not yet fully accepted end-to-end: service-owned lifecycle supervision; trusted APK WebView origin; four product destinations; official signed Gateway client with reconnect/stream projection; graphical provider APIs and OAuth wizard; sessions/history/chat controls; cron management and live approval events; canonical memory/identity editing and search; light/dark/system styles; managed consumer onboarding. Broad acceptance items above remain unchecked until their complete required behavior is verified.
+
+Next runtime gate: complete actual managed installation, verify Gateway health and protocol from the APK, then admit the latest engine only after Android compatibility and migration checks. Missing product work includes attachments/voice, notification delivery and preferences, pending approval recovery, provider disconnect, fuller agents/skills/dreaming views, encrypted backup/restore and compatibility-aware update UI.

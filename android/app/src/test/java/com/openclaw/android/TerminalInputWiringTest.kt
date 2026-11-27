@@ -8,7 +8,6 @@ import io.mockk.verify
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -255,16 +254,11 @@ internal class TerminalInputWiringTest {
     }
 
     @Test
-    fun `the shipped bundle's onboarding has no timer either`() {
-        val dir = File("src/main/assets/www/assets")
-        val bundle = dir.listFiles { f -> f.name.startsWith("index-") && f.name.endsWith(".js") }!!.single().readText()
-        val m =
-            Regex(
-                """function [\w$]+\(\)\{([\w$]+)\.call\("showTerminal"\),""" +
-                    """\1\.call\("writeCommandToTerminal",([\w$]+)\),[\w$]+\(\)}""",
-            ).find(bundle)
-        assertNotNull(m, "bundle onboarding is not showTerminal, write, leave (rebuild www)")
-        assertTrue(bundle.contains("${m!!.groupValues[2]}=\"openclawOnboard\""), "the id is not openclawOnboard")
+    fun `consumer onboarding never opens or types into a terminal`() {
+        val source = File("../www/src/product/Onboarding.tsx").readText()
+        assertFalse(source.contains("showTerminal"))
+        assertFalse(source.contains("writeCommandToTerminal"))
+        assertTrue(source.contains("startRun"))
     }
 
     @Test

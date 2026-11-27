@@ -301,9 +301,21 @@ internal class StatusScreenWwwContractTest {
         val setup = allSources.entries.single { it.key.endsWith("screens/Setup.tsx") }.value
         val setupStarts = Regex("""bridge\.call\('startRun'[^)]*\)""").findAll(setup).map { it.value }.toList()
         assertEquals(listOf("bridge.call('startRun', SETUP_KIND, false)"), setupStarts)
+        val consumer = allSources.entries.single { it.key.endsWith("product/Onboarding.tsx") }.value
+        val consumerStarts = Regex("""bridge\.call\('startRun'[^)]*\)""").findAll(consumer).map { it.value }.toList()
+        assertTrue(consumerStarts.isNotEmpty())
+        assertTrue(
+            consumerStarts.all {
+                it == "bridge.call('startRun', 'SETUP', false)"
+            },
+            "consumer setup must never start an update",
+        )
         val others =
             allSources.filterKeys {
-                !it.endsWith("SettingsStatus.tsx") && !it.endsWith("bridge.ts") && !it.endsWith("screens/Setup.tsx")
+                !it.endsWith("SettingsStatus.tsx") &&
+                    !it.endsWith("bridge.ts") &&
+                    !it.endsWith("screens/Setup.tsx") &&
+                    !it.endsWith("product/Onboarding.tsx")
             }
         assertEquals(emptyList<String>(), others.filterValues { it.contains("'startRun'") }.keys.toList())
     }
@@ -455,7 +467,7 @@ internal class StatusScreenWwwContractTest {
             listOf(
                 "\"run_progress\"",
                 "\"gateway_state\"",
-                "/settings/status",
+                "Runtime diagnostics",
                 "\"startRun\"",
                 "\"stopGateway\"",
                 "alertdialog",

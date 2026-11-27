@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useRoute } from '../lib/router'
 import { bridge } from '../lib/bridge'
 import { t } from '../i18n'
@@ -25,13 +25,10 @@ const STORAGE_COLORS = {
 
 export function SettingsStorage() {
   const { navigate } = useRoute()
-  const [info, setInfo] = useState<StorageInfo | null>(null)
+  const [info, setInfo] = useState<StorageInfo | null>(() => bridge.callJson<StorageInfo>('getStorageInfo'))
   const [clearing, setClearing] = useState(false)
 
-  useEffect(() => {
-    const data = bridge.callJson<StorageInfo>('getStorageInfo')
-    if (data) setInfo(data)
-  }, [])
+
 
   function handleClearCache() {
     setClearing(true)

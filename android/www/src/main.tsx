@@ -1,7 +1,7 @@
 import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Router } from './lib/router'
-import { App } from './App'
+import { ProductApp } from './product/ProductApp'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { LocaleContext, getLocale } from './i18n'
 import './styles/global.css'
@@ -15,12 +15,14 @@ function Root() {
       <LocaleContext.Provider value={locale}>
         <ErrorBoundary>
           <Router>
-            <App />
+            <ProductApp />
           </Router>
         </ErrorBoundary>
       </LocaleContext.Provider>
     </StrictMode>
   )
 }
+
+window.__oc = { emit(type, data) { window.dispatchEvent(new CustomEvent('native:' + type, { detail: data })) } }
 
 createRoot(document.getElementById('root')!).render(<Root />)

@@ -24,3 +24,15 @@ API 36 x86_64 emulator, no physical device connected:
 Embedded engine clean setup, migration, streaming/tool/approval scenarios, service background/screen-off/recreation/crash/network/reboot recovery, provider authentication, backup/restore and update safety, notifications and deep links, light/dark and responsive UI, accessibility, signed release APK and final screenshots. None is claimed complete.
 
 A real cloud-provider E2E test requires credentials explicitly supplied for this project or an interactive personal OAuth authorization. No personal credentials have been read or reused. Deterministic provider fixtures will remain isolated from production.
+
+## Product and native regression checkpoint — 2026-11-28
+
+- Full Gradle debug unit suite: **1,878 tests, 0 failures, 0 errors, 0 skipped** (`/tmp/androclaw-product-full-tests5.log`). This includes the new fixed debug-probe allow-list and wrapper PATH ordering checks. Consumer-flow contract tests were updated to assert managed setup and service ownership, rather than terminal-driven startup.
+- `:app:detekt` passes; `:app:ktlintCheck` passes (`/tmp/androclaw-runtime-quality2.log`, `/tmp/androclaw-ktlint-check.log`). The lifecycle policy was split into smaller transitions without changing its seven scenario expectations.
+- TypeScript/Vite production build and ESLint pass (`/tmp/androclaw-product-build4.log`, `/tmp/androclaw-product-lint4.log`). The official client and Markdown renderer are bundled in APK-owned assets. CSP blocks inline scripts, so native event initialization now runs in the signed JavaScript bundle.
+- Real emulator bridge responses were received from the trusted HTTPS page. New consumer onboarding was visually inspected in `/tmp/androclaw-product-onboarding.png`.
+- `node tests/androclaw/run-native-fixtures.mjs` passed against the running debug APK through the real bridge, with adb non-root and app seccomp intact (`/tmp/androclaw-native-fixtures.log`). Node v24.21.0; all 16 filesystem/native/child-process checks passed, including the readlink error ABI regression and libc stat/dup2 semantics.
+- npm installed the full pinned 2026.10.2 package (exit 0). Its postinstall initially failed on blocked lstat/dup2 syscalls; the adapter now covers these and the full managed installer is being retried. Full embedded Gateway acceptance remains pending.
+- The candidate 2026.11.10 compatibility script passes five boundary tests (`node --test tests/androclaw/private-boundary.test.mjs`). It validates the exact engine/fs-safe versions and expected transformation counts; candidate application and second-run idempotence passed on an isolated host copy. This is not Android admission, migration verification, or a completed engine update.
+
+No real model credentials have been used. Streaming, provider authorization, notifications, backup/restore, update recovery, and sustained background scenarios remain required.

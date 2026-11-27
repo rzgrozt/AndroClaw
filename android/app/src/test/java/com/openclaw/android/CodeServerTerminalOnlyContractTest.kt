@@ -171,13 +171,14 @@ internal class CodeServerTerminalOnlyContractTest {
     }
 
     @Test
-    fun `the bundle's wizard list is the same six tools`() {
-        val lists =
-            Regex("""return\[(\{id:"tmux",name:"tmux",desc:\w+\("tool_tmux"\)\}[^\]]*)]""")
-                .findAll(bundle)
-                .map { m -> Regex("""\{id:"([^"]+)"""").findAll(m.groupValues[1]).map { it.groupValues[1] }.toList() }
-                .toList()
-        assertEquals(listOf(wizardTools), lists, "bundle wizard list (rebuild www)")
+    fun `consumer onboarding keeps optional tools in settings rather than a selection wizard`() {
+        assertTrue(bundle.contains("saveToolSelections"), "setup must make an explicit optional-tools choice")
+        assertTrue(bundle.contains("Models & providers"), "consumer intelligence setup must be graphical")
+        val consumerSetup = File("../www/src/product/Onboarding.tsx").readText()
+        assertFalse(
+            consumerSetup.contains("getAvailablePlatforms"),
+            "consumer setup must not require a runtime platform choice",
+        )
     }
 
     @Test

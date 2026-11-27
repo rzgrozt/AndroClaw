@@ -69,13 +69,30 @@ internal class SetupBundleContractTest {
     }
 
     @Test
-    fun `the bundle calls getSetupResult, types openclawOnboard and has the resume route`() {
-        val quoted = { s: String -> Regex("""["'`]${Regex.escape(s)}["'`]""") }
-        listOf("getSetupResult", "openclawOnboard", "resume", "SETUP", "tools:", "startRun", "cancelRun").forEach {
+    fun `consumer onboarding uses managed setup and graphical provider authentication`() {
+        val quoted = { value: String -> Regex("""["'`]${Regex.escape(value)}["'`]""") }
+        listOf(
+            "getSetupStatus",
+            "getSetupState",
+            "getRunState",
+            "SETUP",
+            "startRun",
+            "models.authSetApiKey",
+            "models.authLogin",
+            "models.probe",
+            "initialize",
+        ).forEach {
             assertTrue(quoted(it).containsMatchIn(bundle), "bundle lacks the literal $it")
         }
-        // routeFor: the bootstrap without the marker resumes (setupRoute.ts), whatever the minifier named things
-        val route = Regex("""bootstrapInstalled\s*\?\s*["']resume["']\s*:\s*["']setup["']""")
-        assertTrue(route.containsMatchIn(bundle), "the routeFor logic is not in the bundle")
+        assertTrue(!quoted("openclawOnboard").containsMatchIn(bundle), "Consumer setup must not type terminal commands")
+    }
+
+    @Test
+    fun `native event receiver is bundled rather than blocked by the script CSP`() {
+        assertTrue(
+            !Regex("""<script>""").containsMatchIn(index),
+            "Inline event bootstrap is blocked by the production CSP",
+        )
+        assertTrue(bundle.contains("native:"), "The module must install the native event receiver")
     }
 }
