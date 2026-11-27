@@ -39,8 +39,16 @@ android {
             "BOOTSTRAP_SHA256",
             "\"ea2aeba8819e517db711f8c32369e89e7c52cee73e07930ff91185e1ab93f4f3\"",
         )
-        buildConfigField("String", "BOOTSTRAP_X86_URL", "\"https://github.com/termux/termux-packages/releases/download/bootstrap-2026.02.12-r1%2Bapt.android-7/bootstrap-x86_64.zip\"")
-        buildConfigField("String", "BOOTSTRAP_X86_SHA256", "\"b7fd0f2e3a4de534be3144f9f91acc768630fc463eaf134ab2e64c545e834f7a\"")
+        buildConfigField(
+            "String",
+            "BOOTSTRAP_X86_URL",
+            "\"https://github.com/termux/termux-packages/releases/download/bootstrap-2026.02.12-r1%2Bapt.android-7/bootstrap-x86_64.zip\"",
+        )
+        buildConfigField(
+            "String",
+            "BOOTSTRAP_X86_SHA256",
+            "\"b7fd0f2e3a4de534be3144f9f91acc768630fc463eaf134ab2e64c545e834f7a\"",
+        )
         buildConfigField("String", "BOOTSTRAP_MIRROR_PREFIXES", "\"https://ghfast.top/\"")
         // Diagnostic only: tells "upstream replaced the file" from "altered in transit" in the log.
         buildConfigField(
@@ -163,8 +171,13 @@ val syncWwwAssets by tasks.registering(Sync::class) {
 
 val buildGlibcCompat by tasks.registering(Exec::class) {
     description = "Build the x86_64 glibc access adapter from its assembly source"
-    commandLine("bash", "$rootDir/../scripts/build-glibc-compat.sh",
-        androidComponents.sdkComponents.sdkDirectory.get().asFile.absolutePath)
+    commandLine(
+        "bash",
+        "$rootDir/../scripts/build-glibc-compat.sh",
+        androidComponents.sdkComponents.sdkDirectory
+            .get()
+            .asFile.absolutePath,
+    )
     inputs.file(file("src/main/native/glibc-x86-access.S"))
     inputs.file(file("$rootDir/../scripts/build-glibc-compat.sh"))
     outputs.file(file("src/main/assets/libandroclaw-x86.so"))

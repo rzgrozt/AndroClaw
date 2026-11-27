@@ -149,7 +149,6 @@ class MainActivity : AppCompatActivity() {
             return
         }
         if (scriptUpdate) Thread { updateScripts() }.start()
-
     }
 
     /**
@@ -245,7 +244,8 @@ class MainActivity : AppCompatActivity() {
                     }
 
                     override fun shouldInterceptRequest(
-                        view: WebView?, request: android.webkit.WebResourceRequest?,
+                        view: WebView?,
+                        request: android.webkit.WebResourceRequest?,
                     ): android.webkit.WebResourceResponse =
                         TrustedAppContent.response(assets, request?.url ?: android.net.Uri.EMPTY)
 

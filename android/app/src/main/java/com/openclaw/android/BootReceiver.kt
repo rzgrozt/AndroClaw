@@ -6,7 +6,10 @@ import android.content.Intent
 
 /** Boot recovery respects explicit preferences and never opens an Activity in the background. */
 class BootReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) {
+    override fun onReceive(
+        context: Context,
+        intent: Intent,
+    ) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
         val prefs = context.getSharedPreferences(OpenClawService.PREFS, Context.MODE_PRIVATE)
         if (prefs.getBoolean(OpenClawService.BOOT, false) && prefs.getBoolean(OpenClawService.ENABLED, false)) {

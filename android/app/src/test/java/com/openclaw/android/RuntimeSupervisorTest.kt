@@ -1,6 +1,6 @@
 package com.openclaw.android
 
-import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 internal class RuntimeSupervisorTest {
@@ -11,11 +11,22 @@ internal class RuntimeSupervisorTest {
     private var health = false
     private var starts = 0
     private var stops = 0
-    private val supervisor = RuntimeSupervisor(
-        ready = { installed }, occupied = { port },
-        start = { starts++; live = true }, stop = { stops++; live = false },
-        alive = { live }, healthy = { health }, clock = { now },
-    )
+    private val supervisor =
+        RuntimeSupervisor(
+            ready = { installed },
+            occupied = { port },
+            start = {
+                starts++
+                live = true
+            },
+            stop = {
+                stops++
+                live = false
+            },
+            alive = { live },
+            healthy = { health },
+            clock = { now },
+        )
 
     @Test fun `requires explicit enable and installed runtime`() {
         supervisor.tick()
@@ -83,7 +94,10 @@ internal class RuntimeSupervisorTest {
         supervisor.enable(true)
         supervisor.tick()
         supervisor.enable(false)
-        repeat(5) { now += 60_000; supervisor.tick() }
+        repeat(5) {
+            now += 60_000
+            supervisor.tick()
+        }
         assertEquals(1, starts)
         assertEquals(1, stops)
         assertEquals("paused", supervisor.state.phase)

@@ -1,6 +1,10 @@
 package com.openclaw.android
 
-/** Service-owned lifecycle policy. No Activity, terminal, network or clock is hidden here. */
+/**
+ * Service-owned lifecycle policy. No Activity, terminal, network or clock is hidden here.
+ * Seven explicit effects keep lifecycle policy deterministic and independently testable.
+ */
+@Suppress("LongParameterList")
 internal class RuntimeSupervisor(
     private val ready: () -> Boolean,
     private val occupied: () -> Boolean,
@@ -45,33 +49,46 @@ internal class RuntimeSupervisor(
             state = State("waiting", "Complete runtime setup to start the assistant", state.restarts)
             return
         }
-        if (owned && !alive()) {
+        if (owned) {
+            updateOwned(now)
+        } else {
+            startWhenReady(now)
+        }
+    }
+
+    private fun updateOwned(now: Long) {
+        if (!alive()) {
             failed(now, "Gateway stopped unexpectedly")
             return
         }
-        if (owned) {
-            if (healthy()) {
-                missedHealth = 0
-                if (healthySince == null) healthySince = now
-                if (now - (healthySince ?: now) >= STABLE_MS) failures = 0
-                state = State("running", "Gateway is responding", state.restarts)
-            } else if (now - startedAt >= STARTUP_GRACE_MS) {
-                missedHealth++
-                if (missedHealth >= HEALTH_FAILURE_LIMIT) {
-                    stop()
-                    failed(now, "Gateway stopped responding")
-                } else {
-                    state = State("connecting", "Checking Gateway health", state.restarts)
-                }
+        if (healthy()) {
+            missedHealth = 0
+            if (healthySince == null) healthySince = now
+            if (now - (healthySince ?: now) >= STABLE_MS) failures = 0
+            state = State("running", "Gateway is responding", state.restarts)
+        } else if (now - startedAt >= STARTUP_GRACE_MS) {
+            missedHealth++
+            if (missedHealth >= HEALTH_FAILURE_LIMIT) {
+                stop()
+                failed(now, "Gateway stopped responding")
             } else {
-                state = State("connecting", "Starting the local Gateway", state.restarts)
+                state = State("connecting", "Checking Gateway health", state.restarts)
             }
-            return
+        } else {
+            state = State("connecting", "Starting the local Gateway", state.restarts)
         }
+    }
+
+    private fun startWhenReady(now: Long) {
         if (now < retryAt) return
         // A listening socket belonging to another runtime must never be killed or duplicated.
         if (occupied()) {
-            state = State("conflict", "Port 18789 is in use. Stop the other Gateway before starting AndroClaw.", state.restarts)
+            state =
+                State(
+                    "conflict",
+                    "Port 18789 is in use. Stop the other Gateway before starting AndroClaw.",
+                    state.restarts,
+                )
             return
         }
         try {
@@ -86,11 +103,14 @@ internal class RuntimeSupervisor(
         }
     }
 
-    private fun failed(now: Long, message: String) {
+    private fun failed(
+        now: Long,
+        message: String,
+    ) {
         owned = false
         healthySince = null
         failures = (failures + 1).coerceAtMost(MAX_EXPONENT)
-        val delay = (1_000L shl (failures - 1)).coerceAtMost(MAX_BACKOFF_MS)
+        val delay = (INITIAL_BACKOFF_MS shl (failures - 1)).coerceAtMost(MAX_BACKOFF_MS)
         retryAt = now + delay
         state = State("recovering", message, state.restarts + 1, retryAt)
     }
@@ -100,6 +120,7 @@ internal class RuntimeSupervisor(
         const val STABLE_MS = 30_000L
         const val HEALTH_FAILURE_LIMIT = 3
         const val MAX_BACKOFF_MS = 60_000L
+        private const val INITIAL_BACKOFF_MS = 1_000L
         private const val MAX_EXPONENT = 7
     }
 }

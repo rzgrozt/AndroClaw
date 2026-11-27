@@ -14,7 +14,13 @@ import android.os.IBinder
 import android.os.PowerManager
 import android.os.SystemClock
 import com.google.gson.Gson
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -34,29 +40,39 @@ class OpenClawService : Service() {
         super.onCreate()
         val manager = getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            manager.createNotificationChannel(NotificationChannel(CHANNEL_ID, "Assistant runtime", NotificationManager.IMPORTANCE_LOW))
+            manager.createNotificationChannel(
+                NotificationChannel(CHANNEL_ID, "Assistant runtime", NotificationManager.IMPORTANCE_LOW),
+            )
         }
-        supervisor = RuntimeSupervisor(
-            ready = {
-                val root = filesDir
-                File(root, "home/.openclaw-android/.post-setup-done").isFile &&
-                    File(root, "home/.openclaw/openclaw.json").isFile &&
-                    !SetupGuard.isRunning() && !ManagedSetup.managedRunActive()
-            },
-            occupied = { GatewayControl.probePort() },
-            start = ::launchGateway,
-            stop = ::stopGateway,
-            alive = { child?.isAlive == true },
-            healthy = ::probeHealth,
-            clock = SystemClock::elapsedRealtime,
-        )
+        supervisor =
+            RuntimeSupervisor(
+                ready = {
+                    val root = filesDir
+                    File(root, "home/.openclaw-android/.post-setup-done").isFile &&
+                        File(root, "home/.openclaw/openclaw.json").isFile &&
+                        !SetupGuard.isRunning() &&
+                        !ManagedSetup.managedRunActive()
+                },
+                occupied = { GatewayControl.probePort() },
+                start = ::launchGateway,
+                stop = ::stopGateway,
+                alive = { child?.isAlive == true },
+                healthy = ::probeHealth,
+                clock = SystemClock::elapsedRealtime,
+            )
         supervisor.enable(prefs.getBoolean(ENABLED, false))
         startForeground(NOTIFICATION_ID, notification("Checking runtime"))
-        networkCallback = object : ConnectivityManager.NetworkCallback() {
-            override fun onAvailable(network: Network) { scope.launch { supervisor.tick(); publish() } }
-        }.also {
-            runCatching { getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(it) }
-        }
+        networkCallback =
+            object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: Network) {
+                    scope.launch {
+                        supervisor.tick()
+                        publish()
+                    }
+                }
+            }.also {
+                runCatching { getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(it) }
+            }
         scope.launch {
             while (isActive) {
                 supervisor.tick()
@@ -66,7 +82,11 @@ class OpenClawService : Service() {
         }
     }
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    override fun onStartCommand(
+        intent: Intent?,
+        flags: Int,
+        startId: Int,
+    ): Int {
         when (intent?.action) {
             ACTION_START -> prefs.edit().putBoolean(ENABLED, true).apply()
             ACTION_PAUSE -> prefs.edit().putBoolean(ENABLED, false).apply()
@@ -81,21 +101,28 @@ class OpenClawService : Service() {
     }
 
     private fun launchGateway() {
-        ownershipToken = java.util.UUID.randomUUID().toString()
+        ownershipToken =
+            java.util.UUID
+                .randomUUID()
+                .toString()
         val env = EnvironmentBuilder.build(this) + ("ANDROCLAW_RUNTIME_TOKEN" to ownershipToken)
         val work = File(env.getValue("HOME"))
         val shell = File(env.getValue("PREFIX"), "bin/sh").absolutePath
-        val command = CommandRunner.findExecutable("openclaw", env)
-            ?: error("OpenClaw executable is missing")
+        val command =
+            CommandRunner.findExecutable("openclaw", env)
+                ?: error("OpenClaw executable is missing")
         val log = File(filesDir, "gateway.log")
         // Bounded diagnostic file; never forward raw Gateway output to notifications or the WebView.
         if (log.length() > MAX_LOG_BYTES) log.delete()
-        child = ProcessBuilder(shell, "-c", "exec \"\$0\" \"\$@\"", command.absolutePath, "gateway", "--bind", "loopback")
-            .directory(work)
-            .redirectErrorStream(true)
-            .redirectOutput(ProcessBuilder.Redirect.appendTo(log))
-            .apply { environment().clear(); environment().putAll(env) }
-            .start()
+        child =
+            ProcessBuilder(shell, "-c", "exec \"\$0\" \"\$@\"", command.absolutePath, "gateway", "--bind", "loopback")
+                .directory(work)
+                .redirectErrorStream(true)
+                .redirectOutput(ProcessBuilder.Redirect.appendTo(log))
+                .apply {
+                    environment().clear()
+                    environment().putAll(env)
+                }.start()
         log.setReadable(false, false)
         log.setReadable(true, true)
         log.setWritable(false, false)
@@ -117,17 +144,21 @@ class OpenClawService : Service() {
         child = null
     }
 
-    private fun probeHealth(): Boolean = runCatching {
-        val connection = URL("http://127.0.0.1:18789/health").openConnection() as HttpURLConnection
-        try {
-            connection.connectTimeout = 1_000
-            connection.readTimeout = 1_000
-            connection.instanceFollowRedirects = false
-            connection.responseCode == 200 && connection.inputStream.bufferedReader().use {
-                Gson().fromJson(it.readText(), Map::class.java)["ok"] == true
+    private fun probeHealth(): Boolean =
+        runCatching {
+            val connection = URL("http://127.0.0.1:18789/health").openConnection() as HttpURLConnection
+            try {
+                connection.connectTimeout = HEALTH_TIMEOUT_MS
+                connection.readTimeout = HEALTH_TIMEOUT_MS
+                connection.instanceFollowRedirects = false
+                connection.responseCode == HTTP_OK &&
+                    connection.inputStream.bufferedReader().use {
+                        Gson().fromJson(it.readText(), Map::class.java)["ok"] == true
+                    }
+            } finally {
+                connection.disconnect()
             }
-        } finally { connection.disconnect() }
-    }.getOrDefault(false)
+        }.getOrDefault(false)
 
     private fun updateWakeLock() {
         val wanted = prefs.getBoolean(ENABLED, false) && prefs.getBoolean(WAKE_LOCK, false)
@@ -135,9 +166,13 @@ class OpenClawService : Service() {
             wakeLock?.takeIf { it.isHeld }?.release()
             wakeLock = null
         } else if (wakeLock?.isHeld != true) {
-            wakeLock = (getSystemService(POWER_SERVICE) as PowerManager)
-                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "$packageName:gateway")
-                .apply { setReferenceCounted(false); acquire() }
+            wakeLock =
+                (getSystemService(POWER_SERVICE) as PowerManager)
+                    .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "$packageName:gateway")
+                    .apply {
+                        setReferenceCounted(false)
+                        acquire()
+                    }
         }
     }
 
@@ -147,12 +182,27 @@ class OpenClawService : Service() {
     }
 
     private fun notification(message: String): Notification {
-        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-        val pause = PendingIntent.getService(this, 1, Intent(this, OpenClawService::class.java).setAction(ACTION_PAUSE), PendingIntent.FLAG_IMMUTABLE)
-        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(this, CHANNEL_ID) else {
-            @Suppress("DEPRECATION")
-            Notification.Builder(this)
-        }
+        val open =
+            PendingIntent.getActivity(
+                this,
+                0,
+                Intent(this, MainActivity::class.java),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
+        val pause =
+            PendingIntent.getService(
+                this,
+                1,
+                Intent(this, OpenClawService::class.java).setAction(ACTION_PAUSE),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
+        val builder =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Notification.Builder(this, CHANNEL_ID)
+            } else {
+                @Suppress("DEPRECATION")
+                Notification.Builder(this)
+            }
         return builder
             .setContentTitle("AndroClaw")
             .setContentText(message)
@@ -165,13 +215,27 @@ class OpenClawService : Service() {
     }
 
     override fun onDestroy() {
-        networkCallback?.let { runCatching { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(it) } }
+        networkCallback?.let {
+            runCatching {
+                getSystemService(
+                    ConnectivityManager::class.java,
+                ).unregisterNetworkCallback(it)
+            }
+        }
         scope.cancel()
         snapshot = RuntimeSupervisor.State("stopping", "Stopping the local Gateway", supervisor.state.restarts)
         Thread {
             val stopped = runCatching { supervisor.enable(false) }
-            snapshot = if (stopped.isSuccess) supervisor.state else
-                RuntimeSupervisor.State("error", "Gateway shutdown could not be confirmed", supervisor.state.restarts)
+            snapshot =
+                if (stopped.isSuccess) {
+                    supervisor.state
+                } else {
+                    RuntimeSupervisor.State(
+                        "error",
+                        "Gateway shutdown could not be confirmed",
+                        supervisor.state.restarts,
+                    )
+                }
         }.start()
         wakeLock?.takeIf { it.isHeld }?.release()
         super.onDestroy()
@@ -190,13 +254,29 @@ class OpenClawService : Service() {
         private const val CHANNEL_ID = "androclaw_runtime"
         private const val POLL_MS = 5_000L
         private const val STOP_MS = 10_000L
+        private const val HEALTH_TIMEOUT_MS = 1_000
+        private const val HTTP_OK = 200
         private const val MAX_LOG_BYTES = 1_048_576L
+
         @Volatile internal var snapshot = RuntimeSupervisor.State()
             private set
 
-        fun request(context: Context, enabled: Boolean) {
-            val intent = Intent(context, OpenClawService::class.java).setAction(if (enabled) ACTION_START else ACTION_PAUSE)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(intent) else context.startService(intent)
+        fun request(
+            context: Context,
+            enabled: Boolean,
+        ) {
+            val intent =
+                Intent(
+                    context,
+                    OpenClawService::class.java,
+                ).setAction(if (enabled) ACTION_START else ACTION_PAUSE)
+            if (Build.VERSION.SDK_INT >=
+                Build.VERSION_CODES.O
+            ) {
+                context.startForegroundService(intent)
+            } else {
+                context.startService(intent)
+            }
         }
     }
 }
