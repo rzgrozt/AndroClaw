@@ -431,36 +431,30 @@ exit ${d}_rc
         }
     }
 
-    /**
-     * Copy post-setup.sh and glibc-compat.js to home dir.
-     * post-setup.sh: try GitHub first (background threads only), fall back to bundled asset.
-     * glibc-compat.js: the node wrapper reads lib/glibc-compat.js first (v1.1.1+); patches/ is
-     * kept for older wrappers, so the bundled copy goes in only when patches/ has none yet or
-     * lib/ has none (patches/ is then what the wrapper loads). lib/ is never touched here.
-     */
+    /** Install the signed APK's runtime adapters before any package lifecycle script runs. */
     private fun copyAssetScripts() {
         val ocaDir = File(homeDir, ".openclaw-android")
         ocaDir.mkdirs()
-        val patchesDir = File(ocaDir, "patches")
-        patchesDir.mkdirs()
-
         copyNativeCompatAsset()
         copyPostSetupScript(File(ocaDir, "post-setup.sh"), keepExistingOnFailure = false)
-
-        val patchesCompat = File(patchesDir, "glibc-compat.js")
-        val libCompat = File(ocaDir, "lib/glibc-compat.js")
-        if (!patchesCompat.exists() || !libCompat.exists()) {
-            copyBundledAsset("glibc-compat.js", patchesCompat)
-        } else {
-            AppLogger.i(TAG, "glibc-compat.js kept (lib/ copy present)")
-        }
+        copyJavaScriptCompatAsset()
     }
 
     /** Refresh from the signed APK before retrying interrupted setup; retain the prior copy on I/O failure. */
     fun refreshPostSetupScript() {
         File(homeDir, ".openclaw-android").mkdirs()
         copyNativeCompatAsset()
+        copyJavaScriptCompatAsset()
         copyPostSetupScript(postSetupScript, keepExistingOnFailure = true)
+    }
+
+    private fun copyJavaScriptCompatAsset() {
+        for (directory in listOf("lib", "patches")) {
+            val parent = File(homeDir, ".openclaw-android/$directory").apply { mkdirs() }
+            replaceAtomically(File(parent, "glibc-compat.js")) { out ->
+                context.assets.open("glibc-compat.js").use { it.copyTo(out) }
+            }
+        }
     }
 
     private fun copyNativeCompatAsset() {
@@ -528,20 +522,6 @@ exit ${d}_rc
                 ?.forEach { it.delete() }
         } catch (e: SecurityException) {
             AppLogger.w(TAG, "Could not clean stale temp files", e)
-        }
-    }
-
-    private fun copyBundledAsset(
-        assetName: String,
-        target: File,
-    ) {
-        try {
-            context.assets.open(assetName).use { input ->
-                target.outputStream().use { output -> input.copyTo(output) }
-            }
-            AppLogger.i(TAG, "$assetName copied from bundled assets")
-        } catch (e: Exception) {
-            AppLogger.w(TAG, "Failed to copy $assetName", e)
         }
     }
 

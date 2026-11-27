@@ -179,6 +179,7 @@ internal class ManagedSetupTest {
         every { context.filesDir } returns File(root, "files").apply { mkdirs() }
         every { context.assets } returns assets
         every { assets.open("post-setup.sh") } answers { ByteArrayInputStream(bundle) }
+        every { assets.open("glibc-compat.js") } answers { ByteArrayInputStream("signed adapter".toByteArray()) }
         return BootstrapManager(context)
     }
 

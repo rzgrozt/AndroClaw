@@ -36,3 +36,10 @@ A real cloud-provider E2E test requires credentials explicitly supplied for this
 - The candidate 2026.11.10 compatibility script passes five boundary tests (`node --test tests/androclaw/private-boundary.test.mjs`). It validates the exact engine/fs-safe versions and expected transformation counts; candidate application and second-run idempotence passed on an isolated host copy. This is not Android admission, migration verification, or a completed engine update.
 
 No real model credentials have been used. Streaming, provider authorization, notifications, backup/restore, update recovery, and sustained background scenarios remain required.
+
+## Managed runtime checkpoint — 2026-11-28
+
+- Full native suite after signed-helper refresh and libc verification changes: **1,880 tests, 0 failures, 0 errors, 0 skipped** (`/tmp/androclaw-runtime-full-tests7.log`). An earlier run found three outdated asset mocks; they now provide the signed compatibility helper, and the full suite was rerun successfully.
+- Normal managed setup completed on API 36 x86_64 with OpenClaw 2026.10.2 / Node 24.21.0: exit 0, seven real stages, no warnings, no terminal onboarding. Native package-lifecycle validation and all 17 named filesystem/native/child cases pass (`/tmp/androclaw-native-fixtures5.log`). The complete baseline started after repairing the observed libc internal-call incompatibilities; this is not a clean-install claim for the final release.
+- The service-owned embedded Gateway reached HTTP health **ok=true/status=live** through adb loopback forwarding. The upstream runtime reported Node 24.21.0 and SQLite 3.53.4. No provider credentials were configured or inference attempted.
+- Actual WebView network inspection identified Android **ERR_CLEARTEXT_NOT_PERMITTED**, affecting both the local WebSocket and the service's native health request. A network-security configuration now allows the literal 127.0.0.1 address with a restrictive base policy, with a contract test. App authentication and stable native health are being rechecked after that change; they are not yet claimed verified here.

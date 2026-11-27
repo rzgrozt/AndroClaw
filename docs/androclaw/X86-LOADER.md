@@ -58,3 +58,21 @@ node tests/androclaw/run-native-fixtures.mjs
 ```
 
 The harness compiles a small N-API fixture, copies it into a dedicated private debug-test directory, and invokes a fixed debug-only probe through the real APK bridge. It verifies successful/error stat variants, symlink lstat, dup2 descriptor flags and EBADF, readlink errors, filesystem operations, and child Node startup. It checks adb is non-root and removes all fixture files and its adb forwarding rule afterward. The probe and test code are absent from release builds. The native filesystem fixture passed on 2026-11-28 with Node v24.21.0. This remains distinct from full OpenClaw setup and Gateway acceptance.
+
+## glibc internal calls (2026-11-28)
+
+Preload interposition does not cover glibc's own hidden calls. A real Gateway bootstrap trace stopped on mkdir syscall 83 at libc file offset 0x10cbab. Disassembly confirms mkdtemp enters __gen_tempname and the internal mkdir implementation. A package-lifecycle trace also stopped on hidden unlink syscall 87 at 0x10dd7b; libc remove directly calls that entry.
+
+The installer now recognizes exactly the original libc SHA-256 `f3765df43874cc090b5bdd7776e8dc4abb97486b57b2e2503726de41495df1ca` or the adapted digest `5d2ec76e5ee00d84617a0d0cad9ec40831b5186a9bf6d8280f6906fc221b3a08`. It replaces only the 48-byte mkdir and unlink entry slots at 0x10cba0 and 0x10dd70. Each keeps endbr64, reorders arguments, and tail-calls the same libc's existing mkdirat/unlinkat implementation. This retains glibc errno handling, secure mkdtemp name generation, and the kernel's permission checks. Unknown libraries fail closed; writes are staged, whole-file digest checked, and atomically renamed.
+
+Reproduce the candidate without changing the inspected original:
+
+```bash
+python scripts/patch-x86-libc.py /path/to/original/libc.so.6 /tmp/androclaw-libc-candidate.so.6
+```
+
+The normal managed setup path applied the candidate on the emulator and its installed digest matches. The expanded real APK fixture passes 17 named cases, including mkdtemp's private 0700 directory, versioned stat calls used by older native prebuilds, libc remove for file/directory/missing paths, and three child launch forms (PATH node, process.execPath and direct glibc node.real), each exercising the native adapter. Logs: `/tmp/androclaw-native-fixtures5.log`, `/tmp/androclaw-install-check5.log`.
+
+A separate stale-asset defect was repaired: retries previously refreshed post-setup.sh while retaining the old JavaScript child-process adapter. BootstrapManager now atomically refreshes both lib/ and patches/ copies from the signed APK, and app-mode setup does not download a replacement. Regression tests cover both refresh and failure preservation. For the completed emulator fixture, the setup marker was moved aside explicitly to exercise managed reapplication of the libc adaptation; user conversations, credentials and workspace data were not removed. Setup completed with exit 0 and no warnings. Gateway acceptance remains a separate check.
+
+The glibc source/license obligations described above apply equally to this libc adaptation. No premodified libc or loader is shipped in the APK; the APK contains the reviewed local transformation and its verification digests.

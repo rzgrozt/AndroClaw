@@ -1527,6 +1527,33 @@ if [ "$OA_TERMUX_ARCH" = x86_64 ]; then
     esac
 fi
 
+# glibc also calls hidden mkdir/unlink entries (mkdtemp/remove bypass LD_PRELOAD).
+# Tail-call the same libc's mkdirat/unlinkat; preserve permission checks and errno.
+if [ "$OA_TERMUX_ARCH" = x86_64 ]; then
+    _libc="$PREFIX/glibc/lib/libc.so.6"
+    _libc_sha=$(sha256sum "$_libc" | awk '{ print $1 }')
+    case "$_libc_sha" in
+        5d2ec76e5ee00d84617a0d0cad9ec40831b5186a9bf6d8280f6906fc221b3a08) ;;
+        f3765df43874cc090b5bdd7776e8dc4abb97486b57b2e2503726de41495df1ca)
+            _libc_tmp="$_libc.androclaw.tmp"
+            cp "$_libc" "$_libc_tmp"
+            printf '%b' '\xf3\x0f\x1e\xfa\x89\xf2\x48\x89\xfe\xbf\x9c\xff\xff\xff\xe9\x1d\x00\x00\x00\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90' | dd of="$_libc_tmp" bs=1 seek=1100704 conv=notrunc 2>/dev/null
+            printf '%b' '\xf3\x0f\x1e\xfa\x48\x89\xfe\xbf\x9c\xff\xff\xff\x31\xd2\xe9\x1d\x00\x00\x00\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90' | dd of="$_libc_tmp" bs=1 seek=1105264 conv=notrunc 2>/dev/null
+            _adapted_sha=$(sha256sum "$_libc_tmp" | awk '{ print $1 }')
+            if [ "$_adapted_sha" != 5d2ec76e5ee00d84617a0d0cad9ec40831b5186a9bf6d8280f6906fc221b3a08 ]; then
+                rm -f "$_libc_tmp"
+                echo "Android libc verification failed. Retry setup." >&2
+                OA_TOOLS_ERROR=glibc-libc-checksum; exit 1
+            fi
+            chmod 700 "$_libc_tmp"
+            mv -f "$_libc_tmp" "$_libc"
+            ;;
+        *)
+            echo "This x86_64 libc has not been verified for Android. An updated AndroClaw APK is required." >&2
+            OA_TOOLS_ERROR=glibc-libc-unverified; exit 1 ;;
+    esac
+fi
+
 oa_stage 3
 echo -e "▸ ${YELLOW}[3/7]${NC} Installing Node.js v${NODE_VERSION}..."
 NODE_NEW="$OCA_DIR/node.new"
@@ -2841,12 +2868,18 @@ command -v python &>/dev/null && { python -c "import yaml" 2>/dev/null || { comm
 oa_stage 5
 echo -e "▸ ${YELLOW}[5/7]${NC} Applying patches..."
 
-# glibc-compat.js — the node wrapper reads lib/glibc-compat.js, a directory the
-# Android app never writes (the app overwrites patches/glibc-compat.js with its
-# bundled copy on every APK upgrade). patches/ keeps a copy for the app and for
-# older wrappers.
+# glibc-compat.js — Android uses only the signed APK adapter refreshed before setup.
+# Other standalone shell installs retain the upstream source/fallback behavior.
 mkdir -p "$OCA_DIR/lib" "$OCA_DIR/patches"
 COMPAT_SRC="$(dirname "$0")/glibc-compat.js"
+if [ "${ANDROCLAW_ANDROID_APP:-}" = 1 ]; then
+    # The APK owns this adapter. Never replace it with mutable repository code.
+    COMPAT_SRC="$OCA_DIR/patches/glibc-compat.js"
+    if [ ! -s "$COMPAT_SRC" ]; then
+        echo "Signed Android compatibility asset is missing. Reinstall the APK and retry setup." >&2
+        OA_TOOLS_ERROR=env; exit 1
+    fi
+fi
 COMPAT_TMP="$OCA_DIR/lib/glibc-compat.js.tmp"
 if [ -f "$COMPAT_SRC" ]; then
     cp "$COMPAT_SRC" "$COMPAT_TMP" || rm -f "$COMPAT_TMP"

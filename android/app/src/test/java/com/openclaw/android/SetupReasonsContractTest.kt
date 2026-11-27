@@ -32,6 +32,8 @@ internal class SetupReasonsContractTest {
             "node-checksum" to UpdateReason.VERIFY_FAILED,
             "glibc-loader-checksum" to UpdateReason.VERIFY_FAILED,
             "glibc-loader-unverified" to UpdateReason.VERIFY_FAILED,
+            "glibc-libc-checksum" to UpdateReason.VERIFY_FAILED,
+            "glibc-libc-unverified" to UpdateReason.VERIFY_FAILED,
             "glibc" to UpdateReason.INSTALL_FAILED,
             "git" to UpdateReason.INSTALL_FAILED,
             "git-wrapper" to UpdateReason.INSTALL_FAILED,

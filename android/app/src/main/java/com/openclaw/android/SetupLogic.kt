@@ -110,6 +110,8 @@ internal object SetupReasons {
             "node-checksum" to UpdateReason.VERIFY_FAILED,
             "glibc-loader-checksum" to UpdateReason.VERIFY_FAILED,
             "glibc-loader-unverified" to UpdateReason.VERIFY_FAILED,
+            "glibc-libc-checksum" to UpdateReason.VERIFY_FAILED,
+            "glibc-libc-unverified" to UpdateReason.VERIFY_FAILED,
             // :825, :1453, :1463 — download, signature, unpack or linker: one code for all of them
             "glibc" to UpdateReason.INSTALL_FAILED,
             // :1431 (git missing after unpack), :2063 (git could not be downloaded again)

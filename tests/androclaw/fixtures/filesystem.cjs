@@ -6,6 +6,10 @@ const root = path.join(process.env.TMPDIR, 'androclaw-fs-fixture-' + process.pid
 let operation = '';
 try {
   operation = 'mkdir'; fs.mkdirSync(root, { mode: 0o700 });
+  operation = 'mkdtemp';
+  const generated = fs.mkdtempSync(path.join(root, 'private-'));
+  assert.equal(fs.statSync(generated).mode & 0o777, 0o700);
+  fs.rmdirSync(generated);
   operation = 'write'; fs.writeFileSync(path.join(root, 'a'), 'private fixture', { mode: 0o600 });
   operation = 'read'; assert.equal(fs.readFileSync(path.join(root, 'a'), 'utf8'), 'private fixture');
   operation = 'access'; fs.accessSync(path.join(root, 'a'), fs.constants.R_OK | fs.constants.W_OK);
@@ -19,9 +23,12 @@ try {
   operation = 'readlink-EINVAL'; assert.throws(() => fs.readlinkSync(path.join(root, 'b')), { code: 'EINVAL' });
   operation = 'native-libc'; assert.equal(require('./libc.node').check(root), true);
   operation = 'child-spawn';
-  const child = require('node:child_process').spawnSync('node', ['-e', 'process.stdout.write("child-ok")'], { encoding: 'utf8' });
-  assert.equal(child.status, 0, child.stderr); assert.equal(child.stdout, 'child-ok');
+  const childSource = `require(${JSON.stringify(path.join(__dirname, 'libc.node'))}).check(${JSON.stringify(root)}); process.stdout.write("child-ok")`;
+  for (const executable of ['node', process.execPath, path.join(process.env.HOME, '.openclaw-android/node/bin/node.real')]) {
+    const child = require('node:child_process').spawnSync(executable, ['-e', childSource], { encoding: 'utf8' });
+    assert.equal(child.status, 0, `${executable}: ${child.stderr} ${child.signal}`); assert.equal(child.stdout, 'child-ok');
+  }
   operation = 'unlink'; fs.unlinkSync(path.join(root, 'sym')); fs.unlinkSync(path.join(root, 'b'));
   operation = 'rmdir'; fs.rmdirSync(root);
-  console.log(JSON.stringify({ ok: true, tests: ['mkdir', 'write', 'read', 'access', 'ENOENT', 'chmod', 'EACCES', 'rename', 'symlink', 'readlink', 'readlink-ENOENT', 'readlink-EINVAL', 'native-libc', 'child-spawn', 'unlink', 'rmdir'] }));
+  console.log(JSON.stringify({ ok: true, tests: ['mkdir', 'mkdtemp', 'write', 'read', 'access', 'ENOENT', 'chmod', 'EACCES', 'rename', 'symlink', 'readlink', 'readlink-ENOENT', 'readlink-EINVAL', 'native-libc', 'child-spawn', 'unlink', 'rmdir'] }));
 } catch (error) { console.error(JSON.stringify({ ok: false, operation, code: error.code, message: error.message })); process.exitCode = 1; }

@@ -94,6 +94,27 @@ path_mode chmod, 268
 remove_path unlink, 0
 remove_path rmdir, 512
 
+/* libc remove() calls its hidden unlink directly, so it needs its own equivalent. */
+.globl remove
+.type remove,@function
+remove:
+    endbr64
+    mov %rdi, %rsi
+    mov $-100, %edi
+    xor %edx, %edx
+    mov $263, %eax
+    syscall
+    cmp $-21, %rax
+    jne .Lremove_result
+    mov $512, %edx
+    mov $263, %eax
+    syscall
+.Lremove_result:
+    cmp $-4095, %rax
+    jae .Lerror
+    ret
+.size remove, .-remove
+
 .globl readlink
 .type readlink,@function
 readlink:
@@ -159,6 +180,61 @@ stat_path stat, 0
 stat_path stat64, 0
 stat_path lstat, 256
 stat_path lstat64, 256
+
+/* Older native prebuilds import glibc's versioned stat ABI (x86_64 versions 0/1). */
+.macro versioned_stat name, flags
+.globl \name
+.type \name,@function
+\name:
+    endbr64
+    cmp $1, %edi
+    ja .Lstat_version_error
+    mov $-100, %edi
+    mov $\flags, %r10d
+    mov $262, %eax
+    syscall
+    cmp $-4095, %rax
+    jae .Lerror
+    ret
+.size \name, .-\name
+.endm
+versioned_stat __xstat, 0
+versioned_stat __xstat64, 0
+versioned_stat __lxstat, 256
+versioned_stat __lxstat64, 256
+.Lstat_version_error:
+    mov $-22, %rax
+    jmp .Lerror
+
+.macro stat_fd name, versioned=0
+.globl \name
+.type \name,@function
+\name:
+    endbr64
+.if \versioned
+    cmp $1, %edi
+    ja .Lstat_version_error
+    mov %esi, %edi
+.else
+    mov %rsi, %rdx
+.endif
+    lea .Lempty_path(%rip), %rsi
+    mov $4096, %r10d
+    mov $262, %eax
+    syscall
+    cmp $-4095, %rax
+    jae .Lerror
+    ret
+.size \name, .-\name
+.endm
+stat_fd fstat
+stat_fd fstat64
+stat_fd __fxstat, 1
+stat_fd __fxstat64, 1
+.section .rodata
+.Lempty_path:
+    .byte 0
+.text
 
 /* dup2's same-descriptor case validates the fd without changing its flags. */
 .globl dup2

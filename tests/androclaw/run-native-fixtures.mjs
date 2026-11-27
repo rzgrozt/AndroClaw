@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 const app = 'com.androclaw.android.debug';
+const installCheck = process.argv.slice(2).includes('--install-check');
 const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8' }).trim();
 const remote = '/data/local/tmp/androclaw-filesystem-fixture.cjs';
 const destination = 'files/home/.androclaw-test';
@@ -19,7 +20,7 @@ try {
   assert.equal(adb('shell', 'getprop', 'ro.product.cpu.abi'), 'x86_64', 'This glibc adapter fixture targets x86_64');
   execFileSync('cc', ['-shared', '-fPIC', '-I/usr/include/node', fileURLToPath(new URL('./fixtures/libc.c', import.meta.url)), '-o', path.join(build, 'libc.node')]);
   adb('push', path.join(build, 'libc.node'), `${remote}.node`);
-  adb('push', fileURLToPath(new URL('./fixtures/filesystem.cjs', import.meta.url)), remote);
+  adb('push', fileURLToPath(new URL(installCheck ? './fixtures/install-check.cjs' : './fixtures/filesystem.cjs', import.meta.url)), remote);
   adb('shell', 'run-as', app, 'mkdir', '-p', destination);
   adb('shell', 'run-as', app, 'cp', remote, `${destination}/filesystem.cjs`);
   adb('shell', 'run-as', app, 'cp', `${remote}.node`, `${destination}/libc.node`);
@@ -53,12 +54,14 @@ try {
       window.addEventListener('native:command_result', listener);
       OpenClaw.runProbeAsync(${JSON.stringify(callbackId)}, ${JSON.stringify(command)});
     })`);
-    assert.equal(result.exitCode, 0, `${command}: ${result.stderr}`);
+    assert.equal(result.exitCode, 0, `${command}: ${result.stderr} ${result.stdout}`);
     if (command === 'selftestFilesystem') {
       const fixture = JSON.parse(result.stdout);
       assert.equal(fixture.ok, true);
-      assert.ok(fixture.tests.includes('readlink-ENOENT'));
-      assert.ok(fixture.tests.includes('readlink-EINVAL'));
+      if (!installCheck) {
+        assert.ok(fixture.tests.includes('readlink-ENOENT'));
+        assert.ok(fixture.tests.includes('readlink-EINVAL'));
+      }
       console.log(JSON.stringify({ command, ...fixture }));
     } else console.log(JSON.stringify({ command, version: result.stdout.trim() }));
   }
