@@ -44,3 +44,17 @@ The script applies this local adaptation after downloading the signed-index-veri
 The loader fix alone is insufficient: tracing npm identified additional denied legacy mkdir (83) and rename (82) syscalls. The source-built DSO in `android/app/src/main/native/glibc-x86-access.S` maps access, mkdir, chmod, rename, symlink, readlink, link, unlink and rmdir to their kernel *at equivalents, preserving paths, modes, flags, and thread-local errno. It links no libc and uses the process glibc errno symbol. `scripts/build-glibc-compat.sh` builds it using the pinned Android NDK LLVM tools with a GNU target; Gradle includes it as a signed APK asset. The shim is selected only for x86_64 glibc processes. The JavaScript adaptation removes preload state before bionic children and supplies the shim for glibc children.
 
 The successful filesystem fixture is `tests/androclaw/fixtures/filesystem.cjs`. It runs in a unique private temporary directory and never touches credentials or user workspaces. Temporary diagnostic wrappers and binaries were removed after testing. adb was returned to non-root operation; app UID, SELinux policy and seccomp were never elevated or disabled.
+
+## Additional native dependency regression checks (2026-11-28)
+
+Actual app-process traces exposed two further blocked legacy calls: lstat (6) in native dependencies and dup2 (33) in child startup. The adapter maps stat/stat64 and lstat/lstat64 to newfstatat with the corresponding symlink semantics, and dup2 to dup3. Its same-descriptor case uses F_GETFD to validate the descriptor while preserving FD_CLOEXEC. Unknown/invalid descriptors still fail through errno.
+
+A separate ABI defect in the initial adapter returned a 32-bit -1 from readlink, whose return type is 64-bit ssize_t. libuv interpreted this as 4294967295 and indexed past its buffer. The common error path now returns full-width -1. Both ENOENT and EINVAL are regression cases.
+
+Repeat on an API 36 x86_64 emulator with an installed debug APK, initialized Node runtime, visible app WebView, adb unroot, a GNU host C compiler, and Node development headers at /usr/include/node:
+
+```bash
+node tests/androclaw/run-native-fixtures.mjs
+```
+
+The harness compiles a small N-API fixture, copies it into a dedicated private debug-test directory, and invokes a fixed debug-only probe through the real APK bridge. It verifies successful/error stat variants, symlink lstat, dup2 descriptor flags and EBADF, readlink errors, filesystem operations, and child Node startup. It checks adb is non-root and removes all fixture files and its adb forwarding rule afterward. The probe and test code are absent from release builds. The native filesystem fixture passed on 2026-11-28 with Node v24.21.0. This remains distinct from full OpenClaw setup and Gateway acceptance.

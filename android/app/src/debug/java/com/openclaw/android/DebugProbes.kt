@@ -10,7 +10,11 @@ internal object DebugProbes {
      * `sleep` outlives it. After the 5 s probe limit, `ps` must show neither the shell nor the `sleep`.
      */
     const val SELFTEST_HANG = "selftestHang"
+    const val SELFTEST_FILESYSTEM = "selftestFilesystem"
 
     val versionCommands: Map<String, BridgeGuard.Executable> =
-        mapOf(SELFTEST_HANG to BridgeGuard.Executable("sh", listOf("-c", "sleep 600 & wait")))
+        mapOf(
+            SELFTEST_HANG to BridgeGuard.Executable("sh", listOf("-c", "sleep 600 & wait")),
+            SELFTEST_FILESYSTEM to BridgeGuard.Executable("node", listOf(".androclaw-test/filesystem.cjs")),
+        )
 }

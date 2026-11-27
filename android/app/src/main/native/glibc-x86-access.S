@@ -21,7 +21,7 @@ access:
     call __errno_location@PLT
     pop %rdx
     mov %edx, (%rax)
-    mov $-1, %eax
+    or $-1, %rax
     ret
 .size access, .-access
 .section .note.GNU-stack,"",@progbits
@@ -137,3 +137,48 @@ link:
     jae .Lerror
     ret
 .size link, .-link
+
+/* Native Node add-ons use glibc stat/lstat; Android allows newfstatat instead. */
+.macro stat_path name, flags
+.globl \name
+.type \name,@function
+\name:
+    endbr64
+    mov %rsi, %rdx
+    mov %rdi, %rsi
+    mov $-100, %edi
+    mov $\flags, %r10d
+    mov $262, %eax
+    syscall
+    cmp $-4095, %rax
+    jae .Lerror
+    ret
+.size \name, .-\name
+.endm
+stat_path stat, 0
+stat_path stat64, 0
+stat_path lstat, 256
+stat_path lstat64, 256
+
+/* dup2's same-descriptor case validates the fd without changing its flags. */
+.globl dup2
+.type dup2,@function
+dup2:
+    endbr64
+    cmp %edi, %esi
+    je .Ldup_same
+    xor %edx, %edx
+    mov $292, %eax
+    syscall
+    cmp $-4095, %rax
+    jae .Lerror
+    ret
+.Ldup_same:
+    mov $1, %esi
+    mov $72, %eax
+    syscall
+    cmp $-4095, %rax
+    jae .Lerror
+    mov %edi, %eax
+    ret
+.size dup2, .-dup2

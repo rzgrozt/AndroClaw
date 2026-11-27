@@ -11,8 +11,16 @@ class DebugProbesTest {
     @Test
     fun `the debug allow-list is the fixed probes plus the hang self-test`() {
         assertEquals(
-            BridgeGuard.fixedVersionCommands.keys + DebugProbes.SELFTEST_HANG,
+            BridgeGuard.fixedVersionCommands.keys + setOf(DebugProbes.SELFTEST_HANG, DebugProbes.SELFTEST_FILESYSTEM),
             BridgeGuard.versionCommands.keys,
+        )
+    }
+
+    @Test
+    fun `filesystem fixture uses only a fixed debug path`() {
+        assertEquals(
+            BridgeGuard.Executable("node", listOf(".androclaw-test/filesystem.cjs")),
+            BridgeGuard.versionCommands.getValue(DebugProbes.SELFTEST_FILESYSTEM),
         )
     }
 

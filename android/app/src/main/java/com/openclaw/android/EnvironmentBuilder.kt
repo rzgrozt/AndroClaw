@@ -20,10 +20,11 @@ object EnvironmentBuilder {
             put("PREFIX", prefix.absolutePath)
             put("HOME", home.absolutePath)
             put("TMPDIR", tmp.absolutePath)
+            val runtimeBin = "${home.absolutePath}/.openclaw-android/bin"
             val nodeBin = "${home.absolutePath}/.openclaw-android/node/bin"
             val localBin = "${home.absolutePath}/.local/bin"
             val prefixBin = "${prefix.absolutePath}/bin"
-            put("PATH", "$nodeBin:$localBin:$prefixBin:$prefixBin/applets")
+            put("PATH", "$runtimeBin:$nodeBin:$localBin:$prefixBin:$prefixBin/applets")
             put("LD_LIBRARY_PATH", "${prefix.absolutePath}/lib")
 
             // libtermux-exec path conversion (§2.2.4)

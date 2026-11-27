@@ -15,7 +15,13 @@ try {
   operation = 'rename'; fs.renameSync(path.join(root, 'a'), path.join(root, 'b'));
   operation = 'symlink'; fs.symlinkSync('b', path.join(root, 'sym'));
   operation = 'readlink'; assert.equal(fs.readlinkSync(path.join(root, 'sym')), 'b');
+  operation = 'readlink-ENOENT'; assert.throws(() => fs.readlinkSync(path.join(root, 'missing')), { code: 'ENOENT' });
+  operation = 'readlink-EINVAL'; assert.throws(() => fs.readlinkSync(path.join(root, 'b')), { code: 'EINVAL' });
+  operation = 'native-libc'; assert.equal(require('./libc.node').check(root), true);
+  operation = 'child-spawn';
+  const child = require('node:child_process').spawnSync('node', ['-e', 'process.stdout.write("child-ok")'], { encoding: 'utf8' });
+  assert.equal(child.status, 0, child.stderr); assert.equal(child.stdout, 'child-ok');
   operation = 'unlink'; fs.unlinkSync(path.join(root, 'sym')); fs.unlinkSync(path.join(root, 'b'));
   operation = 'rmdir'; fs.rmdirSync(root);
-  console.log(JSON.stringify({ ok: true, tests: ['mkdir', 'write', 'read', 'access', 'ENOENT', 'chmod', 'EACCES', 'rename', 'symlink', 'readlink', 'unlink', 'rmdir'] }));
+  console.log(JSON.stringify({ ok: true, tests: ['mkdir', 'write', 'read', 'access', 'ENOENT', 'chmod', 'EACCES', 'rename', 'symlink', 'readlink', 'readlink-ENOENT', 'readlink-EINVAL', 'native-libc', 'child-spawn', 'unlink', 'rmdir'] }));
 } catch (error) { console.error(JSON.stringify({ ok: false, operation, code: error.code, message: error.message })); process.exitCode = 1; }

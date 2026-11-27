@@ -6,8 +6,6 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.InputStream
 import java.net.URL
-import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
 import java.util.zip.ZipInputStream
 
 /**
@@ -30,7 +28,6 @@ class BootstrapManager(
         private const val SYMLINK_PARTS_COUNT = 2
         private const val DOWNLOAD_CONNECT_TIMEOUT_MS = 5_000
         private const val DOWNLOAD_READ_TIMEOUT_MS = 10_000
-        private const val DOWNLOAD_TOTAL_TIMEOUT_SEC = 12L
         private const val SHEBANG_LENGTH = 2
         private const val STALE_TEMP_AGE_MS = 10L * 60 * 1000
         private const val PREFS_NAME = "openclaw"
@@ -81,7 +78,9 @@ class BootstrapManager(
     fun getStatus(): SetupStatus =
         SetupStatus(
             bootstrapInstalled = isInstalled(),
-            runtimeInstalled = prefixDir.resolve("bin/node").exists(),
+            runtimeInstalled =
+                File(homeDir, ".openclaw-android/node/bin/node.real").isFile &&
+                    File(homeDir, ".openclaw-android/bin/node").isFile,
             wwwInstalled = wwwDir.resolve("index.html").exists(),
             platformInstalled = File(homeDir, ".openclaw-android/.post-setup-done").exists(),
         )
@@ -188,7 +187,9 @@ class BootstrapManager(
     }
 
     private fun getBootstrapArchive(onProgress: (Float, String) -> Unit): BootstrapArchive {
-        val x86 = android.os.Build.SUPPORTED_ABIS?.firstOrNull() == "x86_64"
+        val x86 =
+            android.os.Build.SUPPORTED_ABIS
+                ?.firstOrNull() == "x86_64"
         // Phase 0: an archive bundled in the APK is covered by the APK signature
         try {
             return BootstrapArchive(context.assets.open(if (x86) "bootstrap-x86_64.zip" else "bootstrap-aarch64.zip"))
@@ -455,13 +456,7 @@ exit ${d}_rc
         }
     }
 
-    /**
-     * Re-fetch post-setup.sh before the terminal re-runs an unfinished setup, so a user whose
-     * first run failed does not keep re-running the same stale copy. Blocking, bounded by
-     * DOWNLOAD_TOTAL_TIMEOUT_SEC — call from a background thread. If the download fails, the
-     * copy already in place is kept (it came from GitHub or a newer APK); the bundle is used
-     * only when there is none.
-     */
+    /** Refresh from the signed APK before retrying interrupted setup; retain the prior copy on I/O failure. */
     fun refreshPostSetupScript() {
         File(homeDir, ".openclaw-android").mkdirs()
         copyNativeCompatAsset()
@@ -469,7 +464,11 @@ exit ${d}_rc
     }
 
     private fun copyNativeCompatAsset() {
-        if (android.os.Build.SUPPORTED_ABIS?.firstOrNull() != "x86_64") return
+        if (android.os.Build.SUPPORTED_ABIS
+                ?.firstOrNull() != "x86_64"
+        ) {
+            return
+        }
         val lib = File(homeDir, ".openclaw-android/lib").apply { mkdirs() }
         replaceAtomically(File(lib, "libandroclaw-x86.so")) { out ->
             context.assets.open("libandroclaw-x86.so").use { it.copyTo(out) }
@@ -486,37 +485,6 @@ exit ${d}_rc
         } catch (e: Exception) {
             if (!keepExistingOnFailure || target.length() == 0L) throw e
             AppLogger.w(TAG, "Signed setup asset unavailable; keeping the existing script")
-        }
-    }
-
-    /**
-     * Download post-setup.sh from GitHub with an overall deadline. HttpURLConnection timeouts
-     * are per address / per read, so a blocked network could otherwise stall far past them.
-     */
-    private fun downloadPostSetupScript(target: File): Boolean {
-        cleanStaleTemps(target)
-        val url = "https://raw.githubusercontent.com/AidanPark/openclaw-android/main/post-setup.sh"
-        val conn = URL(url).openConnection()
-        conn.connectTimeout = DOWNLOAD_CONNECT_TIMEOUT_MS
-        conn.readTimeout = DOWNLOAD_READ_TIMEOUT_MS
-        val executor = Executors.newSingleThreadExecutor()
-        return try {
-            val task =
-                executor.submit {
-                    replaceAtomically(
-                        target,
-                        requireShebang = true,
-                    ) { out -> conn.getInputStream().use { it.copyTo(out) } }
-                }
-            task.get(DOWNLOAD_TOTAL_TIMEOUT_SEC, TimeUnit.SECONDS)
-            AppLogger.i(TAG, "post-setup.sh downloaded from GitHub")
-            true
-        } catch (e: Exception) {
-            (conn as? java.net.HttpURLConnection)?.disconnect()
-            AppLogger.w(TAG, "Failed to download post-setup.sh", e)
-            false
-        } finally {
-            executor.shutdownNow()
         }
     }
 
@@ -650,7 +618,9 @@ exit ${d}_rc
     fun installOaCli() {
         val oaBin = File(prefixDir, "bin/oa")
         cleanStaleTemps(oaBin)
-        val oaUrl = "https://raw.githubusercontent.com/AidanPark/openclaw-android/aa454a22d9bac29106adbd19bc8638c0e7dd86c3/oa.sh"
+        val oaUrl =
+            "https://raw.githubusercontent.com/AidanPark/openclaw-android/" +
+                "aa454a22d9bac29106adbd19bc8638c0e7dd86c3/oa.sh"
         try {
             val conn = URL(oaUrl).openConnection()
             conn.connectTimeout = DOWNLOAD_CONNECT_TIMEOUT_MS
