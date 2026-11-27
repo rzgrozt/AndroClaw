@@ -89,7 +89,7 @@ class AssistantGateway {
           this.listeners.forEach(listener => listener(projected.event))
         },
         onGap: () => this.listeners.forEach(listener => listener({ type: 'event', event: 'androclaw.gap', payload: {} })),
-        onConnectError: () => { this.status = 'error'; this.error = 'Gateway authentication failed. Check runtime diagnostics.'; this.changed() },
+        onConnectError: () => { this.status = 'error'; this.error = 'The local Gateway could not finish connecting. Check runtime status and retry.'; this.changed() },
         resolveClose: () => ({ retry: true, notify: true }),
         onClose: () => { this.status = 'offline'; this.changed() },
         handshake: { mode: 'require-challenge', timeoutMs: 15_000 },

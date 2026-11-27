@@ -6,6 +6,8 @@ import WebSocket from '../../android/www/node_modules/ws/wrapper.mjs';
 import { GatewayProtocolClient, GatewayBrowserDeviceAuthLifecycle, MIN_CLIENT_PROTOCOL_VERSION, PROTOCOL_VERSION } from '../../android/www/node_modules/@openclaw/gateway-client/dist/browser.mjs';
 const dir = process.argv[2];
 if (!dir?.startsWith('/tmp/androclaw-')) throw new Error('An isolated /tmp/androclaw-* fixture is required');
+const port = Number(process.argv[3] || 18789);
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('A valid loopback port is required');
 const cfg = JSON.parse(readFileSync(`${dir}/openclaw.json`, 'utf8'));
 const { privateKey, publicKey } = generateKeyPairSync('ed25519');
 const raw = publicKey.export({ type: 'spki', format: 'der' }).subarray(-32);
@@ -17,7 +19,7 @@ const hello = new Promise((resolve, reject) => { resolveHello = resolve; rejectH
 const client = new GatewayProtocolClient({
   createRequestId: randomUUID,
   createSocket: h => {
-    const ws = new WebSocket('ws://127.0.0.1:18789', { origin: 'https://appassets.androidplatform.net' });
+    const ws = new WebSocket(`ws://127.0.0.1:${port}`, { origin: 'https://appassets.androidplatform.net' });
     ws.on('open', h.open); ws.on('message', data => h.message(data.toString()));
     ws.on('close', (code, reason) => h.close(code, reason.toString())); ws.on('error', h.error);
     return { isOpen: () => ws.readyState === WebSocket.OPEN, send: data => ws.send(data), close: (code, reason) => ws.close(code, reason) };
