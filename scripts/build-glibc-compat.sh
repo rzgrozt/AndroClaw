@@ -12,5 +12,6 @@ compiler="$sdk_dir/ndk/28.2.13676358/toolchains/llvm/prebuilt/$host_tag/bin/clan
 target="$repo_dir/android/app/src/main/assets/libandroclaw-x86.so"
 "$compiler" --target=x86_64-linux-gnu -fuse-ld=lld -fPIC -shared -nostdlib \
     -Wl,--hash-style=both -Wl,-soname,libandroclaw-x86.so \
-    "$repo_dir/android/app/src/main/native/glibc-x86-access.S" -o "$target.tmp"
+    "$repo_dir/android/app/src/main/native/glibc-x86-access.S" \
+    "$repo_dir/android/app/src/main/native/glibc-x86-poll.c" -o "$target.tmp"
 mv -f "$target.tmp" "$target"

@@ -34,3 +34,14 @@ node --test tests/androclaw/private-boundary.test.mjs
 The check exits 3 for pending changes, 2 for unsupported source structure, and 0 for an already adapted candidate. Expected release counts are 17 namespace modules, 33 temporary-directory ancestor modules, five native-copy modules and three hardlink classifiers. It refuses structural drift before writing, reports before/after SHA-256 digests, and is idempotent. The Android ancestor exception requires the canonical, real, owner-only state directory of this application; host use, symlink escapes and forged stat hooks fail closed. Existing permission and no-clobber checks remain active.
 
 The session-archive migration wrapper is separate: the existing hardlink helper's `--only-b3` path matches this candidate (one migration bundle). Its application and compatibility-helper idempotence were checked on a host copy. Actual Android archive deletion, old-state migration, backup, native worker behavior and Gateway operation are still admission gates. Do not interpret the candidate scripts or their five unit tests as an approved runtime version bump.
+
+## Repeatable service recovery QA
+
+With the debug app running and its native runtime reporting healthy on an isolated emulator:
+
+```bash
+node tests/androclaw/run-native-fixtures.mjs
+node tests/androclaw/run-runtime-recovery.mjs
+```
+
+The recovery fixture is emulator-only, requires adb non-root, backgrounds the UI, turns the screen off, checks real local HTTP health, and terminates only a uniquely identified service-owned Gateway belonging to the debug app. It verifies background restart, native health and unchanged app PID, writes an actual JSON result, restores the foreground UI and removes its temporary forwarding rules. It makes no model requests and never prints process environments or credentials. Do not run it against a personal production app.

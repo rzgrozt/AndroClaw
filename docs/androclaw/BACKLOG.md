@@ -6,7 +6,7 @@ Goal source: user attachment goal-objective.md (2026-11-27). Completion requires
 - [x] Import AidanPark/openclaw-android without changing NeuroFlow.
 - [x] Inspect Kotlin runtime, React UI, bridge, bootstrap, patches and tests.
 - [x] Identify latest engine (2026.11.10) and supported Node ranges (>=24.16.0 <25 || >=26.1.0).
-- [x] Build and run baseline; execute upstream tests (latest full suite: 1,878 passed).
+- [x] Build and run baseline; execute upstream tests (latest full suite: 1,881 passed).
 - [ ] Validate latest engine on Android; repair hardlink and temp-ancestor compatibility without weakening unrelated host boundaries.
 - [ ] Pin and verify install artifacts and preserve upstream licenses.
 - [ ] Service-owned Gateway supervisor, health, recovery, network changes, boot preferences and diagnostics.
@@ -43,3 +43,5 @@ Goal source: user attachment goal-objective.md (2026-11-27). Completion requires
 Implemented but not yet fully accepted end-to-end: service-owned lifecycle supervision; trusted APK WebView origin; four product destinations; official signed Gateway client with reconnect/stream projection; graphical provider APIs and OAuth wizard; sessions/history/chat controls; cron management and live approval events; canonical memory/identity editing and search; light/dark/system styles; managed consumer onboarding. Broad acceptance items above remain unchecked until their complete required behavior is verified.
 
 Next runtime gate: complete actual managed installation, verify Gateway health and protocol from the APK, then admit the latest engine only after Android compatibility and migration checks. Missing product work includes attachments/voice, notification delivery and preferences, pending approval recovery, provider disconnect, fuller agents/skills/dreaming views, encrypted backup/restore and compatibility-aware update UI.
+
+Runtime acceptance evidence now includes real managed setup completion, authenticated protocol-4 WebView and official-client reads, healthy service reporting, screen-off/background health, and owned-process crash recovery in about 24 seconds. Network interruption, reboot, forced Doze and physical-device behavior remain unverified. See TEST-REPORT.md and evidence/2026-11-28-runtime-recovery.json.

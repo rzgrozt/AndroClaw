@@ -170,7 +170,7 @@ val syncWwwAssets by tasks.registering(Sync::class) {
 }
 
 val buildGlibcCompat by tasks.registering(Exec::class) {
-    description = "Build the x86_64 glibc access adapter from its assembly source"
+    description = "Build the x86_64 glibc syscall adapter from its reviewed sources"
     commandLine(
         "bash",
         "$rootDir/../scripts/build-glibc-compat.sh",
@@ -179,6 +179,7 @@ val buildGlibcCompat by tasks.registering(Exec::class) {
             .asFile.absolutePath,
     )
     inputs.file(file("src/main/native/glibc-x86-access.S"))
+    inputs.file(file("src/main/native/glibc-x86-poll.c"))
     inputs.file(file("$rootDir/../scripts/build-glibc-compat.sh"))
     outputs.file(file("src/main/assets/libandroclaw-x86.so"))
 }

@@ -1,0 +1,47 @@
+{
+  "startedAt": "2026-11-27T21:51:03.501Z",
+  "device": "Android emulator",
+  "health": [
+    {
+      "stage": "background-screen-off",
+      "at": "2026-11-27T21:51:08.834Z",
+      "ok": true
+    },
+    {
+      "stage": "background-screen-off",
+      "at": "2026-11-27T21:51:13.848Z",
+      "ok": true
+    },
+    {
+      "stage": "background-screen-off",
+      "at": "2026-11-27T21:51:18.861Z",
+      "ok": true
+    }
+  ],
+  "ok": true,
+  "before": {
+    "state": {
+      "message": "Gateway is responding",
+      "phase": "running",
+      "restarts": 0
+    },
+    "enabled": true,
+    "boot": false,
+    "wakeLock": false
+  },
+  "initialPid": "16409",
+  "killedAt": "2026-11-27T21:51:18.945Z",
+  "recoveredPid": "16706",
+  "recoveredAt": "2026-11-27T21:51:43.317Z",
+  "after": {
+    "state": {
+      "message": "Gateway is responding",
+      "phase": "running",
+      "restarts": 1
+    },
+    "enabled": true,
+    "boot": false,
+    "wakeLock": false
+  },
+  "finishedAt": "2026-11-27T21:51:45.406Z"
+}

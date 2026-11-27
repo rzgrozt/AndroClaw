@@ -6,6 +6,7 @@
 #include <unistd.h>
 #include <errno.h>
 #include <stdio.h>
+#include <poll.h>
 
 extern int __xstat64(int, const char *, struct stat64 *);
 extern int __lxstat64(int, const char *, struct stat64 *);
@@ -55,6 +56,8 @@ static napi_value check(napi_env env, napi_callback_info info) {
     snprintf(removable, sizeof(removable), "%s/remove-directory", directory);
     if (mkdir(removable, 0700) || remove(removable)) failed = "remove directory";
     if (remove(missing) != -1 || errno != ENOENT) failed = "remove ENOENT";
+    if (poll(NULL, 0, 0) != 0 || poll(NULL, 0, 1) != 0) failed = "poll timeout";
+    if (poll(NULL, 1, 0) != -1 || errno != EFAULT) failed = "poll EFAULT";
     if (failed) { napi_throw_error(env, NULL, failed); return NULL; }
     napi_get_boolean(env, true, &result);
     return result;

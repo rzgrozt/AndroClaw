@@ -101,6 +101,9 @@ class OpenClawService : Service() {
     }
 
     private fun launchGateway() {
+        // Boot and APK replacement may start this service before an Activity refreshes assets.
+        // This runs on the supervisor's IO dispatcher; never launch with a stale child adapter.
+        BootstrapManager(this).refreshPostSetupScript()
         ownershipToken =
             java.util.UUID
                 .randomUUID()
