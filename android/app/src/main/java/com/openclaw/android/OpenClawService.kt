@@ -167,9 +167,13 @@ class OpenClawService : Service() {
     override fun onDestroy() {
         networkCallback?.let { runCatching { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(it) } }
         scope.cancel()
-        supervisor.enable(false)
+        snapshot = RuntimeSupervisor.State("stopping", "Stopping the local Gateway", supervisor.state.restarts)
+        Thread {
+            val stopped = runCatching { supervisor.enable(false) }
+            snapshot = if (stopped.isSuccess) supervisor.state else
+                RuntimeSupervisor.State("error", "Gateway shutdown could not be confirmed", supervisor.state.restarts)
+        }.start()
         wakeLock?.takeIf { it.isHeld }?.release()
-        snapshot = supervisor.state
         super.onDestroy()
     }
 
