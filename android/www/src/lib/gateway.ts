@@ -104,12 +104,12 @@ class AssistantGateway {
       this.status = 'error'; this.error = error instanceof Error ? error.message : 'Cannot connect to the assistant.'; this.changed()
     }
   }
-  request<T = unknown>(method: string, params: unknown = {}): Promise<T> {
+  request<T = unknown>(method: string, params: unknown = {}, options?: { timeoutMs?: number | null; signal?: AbortSignal }): Promise<T> {
     if (!this.client?.connected) return Promise.reject(new Error('The assistant is offline. Start the runtime and retry.'))
     if (this.policy.maxPayload && new TextEncoder().encode(JSON.stringify({ type: 'req', id: '0'.repeat(64), method, params })).byteLength > this.policy.maxPayload) {
       return Promise.reject(new Error('This request exceeds the Gateway message limit. Remove an attachment or use a smaller file.'))
     }
-    return this.client.request<T>(method, params)
+    return this.client.request<T>(method, params, options)
   }
   disconnect() { this.generation++; this.client?.stop(); this.client = null; this.status = 'offline'; this.changed() }
 }
