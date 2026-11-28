@@ -60,6 +60,10 @@ Runtime acceptance evidence now includes real managed setup completion, authenti
 - [x] Canonical fork-based retry/regenerate with guarded permission enforcement, preserved original transcript, and actual Allow once/Deny/Stop emulator checks.
 - [x] Full 2,030 native tests, five conversation projection tests, frontend lint/build, and two actual APK integration scenarios passed; evidence recorded in TEST-REPORT.md.
 
-Current overall estimate communicated to the user: **about 50%**, a rough scope estimate rather than a measured acceptance percentage. Include the current estimate in frequent meaningful progress updates and after every finished submilestone. The broad product/delivery milestones above remain incomplete.
+Current overall estimate communicated to the user: **about 55%**, a rough scope estimate rather than a measured acceptance percentage. Include the current estimate in frequent meaningful progress updates and after every finished submilestone. The broad product/delivery milestones above remain incomplete.
 
 Next product submilestone: native assistant notifications, relevant deep links, quiet hours and granular preferences. Then prioritize encrypted backups/restoration and compatibility-aware updates, while continuing the remaining runtime and release acceptance gates.
+
+## Glass interface submilestone — 2026-11-29
+
+The shared React interface now covers Assistant, Activity, Mind, Settings, onboarding, providers, sheets, confirmations, and appearance preferences. API 36 emulator checks cover native Back, draft preservation, keyboard layout, dark/light appearance, and 320dp/768dp widths. See GLASS-TEST-REPORT.md. This improves the interface milestone; it does not close the broader runtime, backup, update, cloud-account, and physical-device acceptance gates.

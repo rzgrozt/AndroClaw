@@ -1,0 +1,14 @@
+{
+  "at": "2026-11-28T21:12:51.749Z",
+  "device": "API 36 x86_64 emulator, non-root app",
+  "provider": "local deterministic mock only",
+  "checks": [
+    "native file input stays hidden",
+    "real tool run prompts inline and in the Activity badge",
+    "WebView reload restores canonical history, pending approval and active Stop control",
+    "Allow once executes the real echo command, streams final answer and persists without duplicate user messages",
+    "Regenerate uses a separate canonical fork; Deny is respected; original transcript is unchanged",
+    "Stop aborts the owned run and canonical history reports no in-flight run"
+  ],
+  "ok": true
+}

@@ -1,0 +1,74 @@
+{
+  "providerPicker": true,
+  "loginAdmissionAndFirstStep": true,
+  "doubleTapGuard": true,
+  "cancellation": true,
+  "loginWire": {
+    "requests": [
+      {
+        "method": "models.authLogin"
+      },
+      {
+        "method": "wizard.next"
+      },
+      {
+        "method": "wizard.next"
+      },
+      {
+        "method": "wizard.next"
+      },
+      {
+        "method": "wizard.cancel",
+        "closeInput": true
+      }
+    ],
+    "responses": [
+      {
+        "method": "models.authLogin",
+        "ok": true,
+        "done": false,
+        "status": "running",
+        "hasCode": false,
+        "hasUrl": false
+      },
+      {
+        "method": "wizard.next",
+        "ok": true,
+        "done": false,
+        "status": "running",
+        "stepType": "progress",
+        "hasCode": false,
+        "hasUrl": false
+      },
+      {
+        "method": "wizard.next",
+        "ok": true,
+        "done": false,
+        "status": "running",
+        "stepType": "progress",
+        "hasCode": false,
+        "hasUrl": false
+      },
+      {
+        "method": "wizard.next",
+        "ok": true,
+        "done": false,
+        "status": "running",
+        "stepType": "progress",
+        "hasCode": false,
+        "hasUrl": false
+      },
+      {
+        "method": "wizard.cancel",
+        "ok": true,
+        "status": "error",
+        "hasCode": false,
+        "hasUrl": false
+      }
+    ]
+  },
+  "liveModelVerification": true,
+  "changedModelInvalidatesVerification": true,
+  "onboardingComplete": true,
+  "ok": true
+}

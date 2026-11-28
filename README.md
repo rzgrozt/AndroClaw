@@ -3,10 +3,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rzgrozt/AndroClaw/releases/tag/v0.1.1"><img alt="Version 0.1.1 — testing preview" src="https://img.shields.io/badge/0.1.1-testing_preview-475E50?style=flat-square"></a>
-  <img alt="Android 7.0 and newer" src="https://img.shields.io/badge/Android-7.0%2B-6B7F61?style=flat-square">
-  <img alt="ARM64 and x86_64" src="https://img.shields.io/badge/CPU-ARM64_%C2%B7_x86__64-7A826E?style=flat-square">
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-929A87?style=flat-square"></a>
+  <a href="https://github.com/rzgrozt/AndroClaw/releases/tag/v0.1.2"><img alt="Version 0.1.2 — testing preview" src="https://img.shields.io/badge/0.1.2-testing_preview-096F68?style=flat-square"></a>
+  <img alt="Android 7.0 and newer" src="https://img.shields.io/badge/Android-7.0%2B-2E7777?style=flat-square">
+  <img alt="ARM64 and x86_64" src="https://img.shields.io/badge/CPU-ARM64_%C2%B7_x86__64-526A75?style=flat-square">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-526A75?style=flat-square"></a>
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rzgrozt/AndroClaw/releases/download/v0.1.1/AndroClaw-0.1.1.apk"><strong>Download the 0.1.1 APK</strong></a>
+  <a href="https://github.com/rzgrozt/AndroClaw/releases/download/v0.1.2/AndroClaw-0.1.2.apk"><strong>Download the 0.1.2 APK</strong></a>
   &nbsp; · &nbsp;
   <a href="docs/androclaw/DEVICE-TESTING.md">Device testing guide</a>
   &nbsp; · &nbsp;
@@ -24,23 +24,32 @@
 
 ---
 
-## A small beginning
+## Your own space to think
 
 AndroClaw brings an on-device OpenClaw runtime into a focused Android app. There is no separate Termux application to install, no application-specific cloud account, and no shell command required for normal onboarding.
 
-**0.1.1 is an early testing release.** The core app has been built and exercised in an Android emulator. Physical-device compatibility, provider authorization, and several advanced features still need verification. This is a starting point you can install and explore, with the unfinished areas called out below.
+**0.1.2 is an early testing release.** The core app has been built and exercised in an Android emulator. Physical-device compatibility, provider authorization, and several advanced features still need verification. This is a starting point you can install and explore, with the unfinished areas called out below.
 
 ## A look inside
 
 <p align="center">
-  <img src="docs/androclaw/readme/welcome.png" alt="Signed release first-run welcome screen" width="31%">
+  <img src="docs/androclaw/readme/assistant-dark.png" alt="Assistant with floating glass controls in dark appearance" width="31%">
   &nbsp;&nbsp;
-  <img src="docs/androclaw/readme/provider-picker.png" alt="Provider selection in the updated 0.1.1 setup flow" width="31%">
+  <img src="docs/androclaw/readme/mind-dark.png" alt="Mind with canonical workspace files and installed skills" width="31%">
   &nbsp;&nbsp;
-  <img src="docs/androclaw/readme/mind.png" alt="Mind screen with memory search, identity, and personal instruction files" width="31%">
+  <img src="docs/androclaw/readme/settings-light.png" alt="Grouped Settings in the light glass appearance" width="31%">
 </p>
 
-<p align="center"><sub>Actual Android emulator captures · light appearance · isolated test workspace</sub></p>
+<p align="center"><sub>Actual Android emulator captures · 0.1.2 · isolated test workspace</sub></p>
+
+<details>
+<summary>Setup & provider selection</summary>
+<p align="center">
+  <img src="docs/androclaw/readme/welcome.png" alt="0.1.2 signed release welcome and setup requirements" width="31%">
+  &nbsp;&nbsp;
+  <img src="docs/androclaw/readme/provider-picker.png" alt="Provider cards in the redesigned connection step" width="31%">
+</p>
+</details>
 
 ## Four places, one assistant
 
@@ -51,7 +60,7 @@ AndroClaw brings an on-device OpenClaw runtime into a focused Android app. There
 | **Mind** | OpenClaw's memory and identity files: inspect, search, edit, export, and clear supported information. |
 | **Settings** | Providers and default/fallback models, themes, runtime and battery preferences, dictation preferences, experimental notifications, diagnostics, and optional terminal access. |
 
-The interface follows a restrained cream-and-sage palette, with light, dark, and system appearance modes.
+Layered glass surfaces, an ambient navy or opal canvas, and spring motion give each destination the same visual language. Light, dark, and system appearance are available, with explicit reduced-motion and reduced-transparency preferences.
 
 ## What you can try today
 
@@ -62,15 +71,20 @@ The interface follows a restrained cream-and-sage palette, with light, dark, and
 - **Let the phone host the assistant.** A foreground service owns the Gateway, checks its health, and recovers from crashes with restart backoff.
 - **Use the Android speech service.** Dictation fills a draft for you to review and send. Service availability and offline recognition vary by device.
 
-### Fixed in 0.1.1
+### New in 0.1.2
 
-Provider setup now walks through provider choice, account/API-key connection, and a live test of the exact selected model. It drives the first OpenClaw login step, prevents duplicate attempts, supports cancellation and recovery, and refreshes the full provider catalog after credentials change. Changing a model clears its verified state. Installation now shows genuine component stages, measured download progress, pause/resume, and clearer failures, with layouts that remain stable when the keyboard opens.
+- **A shared glass interface.** Floating navigation, conversation controls, focused settings, workspace cards, sheets, and onboarding use one set of design tokens and locally bundled Lucide icons.
+- **Motion with purpose.** Spring selection indicators, destination transitions, and sheet entrances honor system and app reduced-motion preferences. Large scrolling lists avoid stacked blur.
+- **Safer navigation.** Android Back closes the current sheet or confirmation first. Unsaved memory edits ask before discarding; conversation drafts survive destination changes.
+- **Focused setup.** Provider choice, authentication, model discovery, and exact-model verification retain the repaired 0.1.1 flow. Installation continues to show genuine stages and measured download progress.
+
+The [redesign test report](docs/androclaw/GLASS-TEST-REPORT.md) records automated tests, actual APK scenarios, screen-size checks, and remaining verification limits. The [design system](docs/androclaw/DESIGN-SYSTEM.md) documents materials, motion, and research sources.
 
 ### Models and providers
 
 The graphical provider setup exposes OpenClaw's supported authentication and model interfaces: OpenAI/Codex subscription options where advertised, OpenAI API, Anthropic, Gemini, Groq, OpenRouter, Ollama, and custom compatible endpoints. It includes model discovery, connection testing, and default/fallback selection.
 
-Availability, subscriptions, free tiers, quotas, and model costs belong to the provider. All three advertised ChatGPT methods reached a real sign-in URL in the emulator; device-code display, browser handoff, and cancellation were checked. Invalid OpenAI credentials were rejected without marking the model connected. Completing a personal OAuth login and successful cloud-model inference remain **unverified**. Successful end-to-end model tests used an explicitly isolated local mock.
+Availability, subscriptions, free tiers, quotas, and model costs belong to the provider. At the 0.1.1 checkpoint, all three advertised ChatGPT methods reached a real sign-in URL in the emulator; device-code display, browser handoff, and cancellation were checked. Invalid OpenAI credentials were rejected without marking the model connected. Completing a personal OAuth login and successful cloud-model inference remain **unverified**. Successful end-to-end model tests used an explicitly isolated local mock.
 
 ### Notifications are experimental
 
@@ -78,7 +92,7 @@ Native approval/reply posting, protected notification targets, category preferen
 
 ## Install on your phone
 
-1. Download [AndroClaw-0.1.1.apk](https://github.com/rzgrozt/AndroClaw/releases/download/v0.1.1/AndroClaw-0.1.1.apk).
+1. Download [AndroClaw-0.1.2.apk](https://github.com/rzgrozt/AndroClaw/releases/download/v0.1.2/AndroClaw-0.1.2.apk).
 2. Allow your browser or file manager to install the APK when Android asks.
 3. Open **AndroClaw**, keep a reliable network connection available, and follow the setup screens.
 4. Connect and test a provider you are authorized to use, then send a short message.
@@ -102,7 +116,7 @@ OpenClaw tools can act on the workspace and use connected services. Review appro
 
 ## Current limits
 
-| Area | 0.1.1 status |
+| Area | 0.1.2 status |
 | :-- | :-- |
 | Core chat, attachments, approvals, reconnect | Implemented; deterministic emulator scenarios passed. |
 | Background health and crash recovery | Tested with the UI backgrounded and screen off; Android/OEM restrictions still apply. |

@@ -1,6 +1,10 @@
 # AndroClaw verification record
 
-This is an ongoing record, not a delivery acceptance sign-off. Updated: 2026-11-28. Earlier checkpoints below describe the evidence available at that time.
+This is an ongoing record, not a delivery acceptance sign-off. Updated: 2026-11-29. Earlier checkpoints below describe the evidence available at that time.
+
+## 0.1.2 interface checkpoint — 2026-11-29
+
+The shared glass interface, native Back behavior, preferences, responsive layouts, chat regression, and provider setup were exercised in the actual API 36 debug APK. Current automated results: 27 frontend tests and 2,038 native unit tests (1,893 app + 145 terminal-emulator), zero failures. See [the detailed redesign report](GLASS-TEST-REPORT.md) for exact scenarios, release verification, and limits. Earlier checkpoint counts below are historical; they are not reused as the current run count.
 
 ## 0.1.1 provider/setup repair checkpoint — 2026-11-28
 

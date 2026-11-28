@@ -1,15 +1,15 @@
-# Testing AndroClaw 0.1.1 on your phone
+# Testing AndroClaw 0.1.2 on your phone
 
-Version 0.1.1 is an early testing release. Record the phone model, Android version, app version, and the exact step that fails. The complete product is still in development.
+Version 0.1.2 is an early testing release. Record the phone model, Android version, app version, and the exact step that fails. The complete product is still in development.
 
 ## Install and prepare
 
-1. Download `AndroClaw-0.1.1.apk` from the [0.1.1 release](https://github.com/rzgrozt/AndroClaw/releases/tag/v0.1.1).
+1. Download `AndroClaw-0.1.2.apk` from the [0.1.2 release](https://github.com/rzgrozt/AndroClaw/releases/tag/v0.1.2).
 2. Allow installation from your browser or file manager when Android asks. Install and open **AndroClaw**.
 3. Keep at least 2 GB of free storage available and use a reliable network for the first setup. The app downloads its private runtime; the APK alone does not contain the complete engine.
 4. Follow Welcome → automatic preparation → provider connection → personalization. Normal setup should not require a terminal or a separate Termux app.
 5. Choose a provider, then a sign-in method or API key. After saving credentials, choose a model and select **Use model and test**. Continue only after that exact model answers successfully. Connect a provider you are authorized to use. Subscription OAuth availability follows the options advertised by OpenClaw. API access and any free-tier limits are controlled by the provider.
-6. Allow Android notifications if you want to test experimental alerts. Start with default battery settings; review **Settings → Battery preferences** if Android interrupts background work.
+6. Allow Android notifications if you want to test experimental alerts. Start with default battery settings; review **Settings → Runtime & background** if Android interrupts background work.
 
 The release package is `com.androclaw.android`. Developer debug builds use `com.androclaw.android.debug`; these are separate applications and do not share conversations or provider credentials.
 
@@ -27,6 +27,10 @@ The release package is `com.androclaw.android`. Developer debug builds use `com.
 - [ ] Try dictation, then cancel. The draft should remain and nothing should send automatically.
 - [ ] Review and edit assistant identity or a memory file in Mind.
 - [ ] Confirm light, dark, and system themes; check the keyboard and scrolling.
+- [ ] In Settings → Appearance, try Reduce motion and Reduce transparency. Relaunch and confirm the preferences persist.
+- [ ] Type an unsent message, visit all four destinations, and return; the draft should remain.
+- [ ] Open a sheet and press Android Back; the sheet should close first. Edit a memory file, press Back, then cancel the discard confirmation; the edited draft should remain.
+- [ ] Check text, navigation, and tap targets at your normal Android display/font size. Report clipped or overlapping controls.
 
 Use a harmless request if you test tools. Review every approval. Opening a notification must never approve a command by itself. A cloud provider may charge for model requests.
 

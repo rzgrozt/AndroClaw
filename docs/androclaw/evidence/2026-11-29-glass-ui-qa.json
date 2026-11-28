@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "device": "API 36 x86_64 emulator",
+  "checks": [
+    "Activity: no horizontal overflow",
+    "Android Back closes schedule sheet before navigating",
+    "Mind: no horizontal overflow",
+    "Nested Android Back cancels discard and preserves the unsaved memory draft",
+    "Settings: no horizontal overflow",
+    "Reduced transparency disables actual chrome backdrop filtering",
+    "Reduced motion preference is applied and persisted",
+    "Both themes use the shared design tokens rather than legacy root colors",
+    "Android Back closes Settings detail before leaving Settings",
+    "Assistant: no horizontal overflow",
+    "Draft survives all destination changes and appearance changes",
+    "History sheet closes with Android Back",
+    "Real Android keyboard leaves the composer visible and scroll area bounded",
+    "Settings: no horizontal overflow",
+    "Assistant: no horizontal overflow"
+  ],
+  "keyboard": {
+    "viewport": 530,
+    "composerBottom": 420.2619094848633,
+    "messageHeight": 227,
+    "overflow": false
+  }
+}

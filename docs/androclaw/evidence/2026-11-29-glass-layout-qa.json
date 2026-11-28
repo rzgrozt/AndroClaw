@@ -1,0 +1,85 @@
+{
+  "ok": true,
+  "results": [
+    {
+      "name": "small",
+      "tab": "Assistant",
+      "width": 320,
+      "height": 582,
+      "documentOverflow": false,
+      "pageOverflow": false,
+      "navBottom": 570.0952529907227,
+      "minTarget": 56
+    },
+    {
+      "name": "small",
+      "tab": "Activity",
+      "width": 320,
+      "height": 582,
+      "documentOverflow": false,
+      "pageOverflow": false,
+      "navBottom": 570.0952529907227,
+      "minTarget": 56
+    },
+    {
+      "name": "small",
+      "tab": "Mind",
+      "width": 320,
+      "height": 582,
+      "documentOverflow": false,
+      "pageOverflow": false,
+      "navBottom": 570.0952529907227,
+      "minTarget": 56
+    },
+    {
+      "name": "small",
+      "tab": "Settings",
+      "width": 320,
+      "height": 582,
+      "documentOverflow": false,
+      "pageOverflow": false,
+      "navBottom": 570.0952529907227,
+      "minTarget": 56
+    },
+    {
+      "name": "large",
+      "tab": "Assistant",
+      "width": 768,
+      "height": 946,
+      "documentOverflow": false,
+      "pageOverflow": false,
+      "navBottom": 928.2857131958008,
+      "minTarget": 56
+    },
+    {
+      "name": "large",
+      "tab": "Activity",
+      "width": 768,
+      "height": 946,
+      "documentOverflow": false,
+      "pageOverflow": false,
+      "navBottom": 928.2857131958008,
+      "minTarget": 56
+    },
+    {
+      "name": "large",
+      "tab": "Mind",
+      "width": 768,
+      "height": 946,
+      "documentOverflow": false,
+      "pageOverflow": false,
+      "navBottom": 928.2857131958008,
+      "minTarget": 56
+    },
+    {
+      "name": "large",
+      "tab": "Settings",
+      "width": 768,
+      "height": 946,
+      "documentOverflow": false,
+      "pageOverflow": false,
+      "navBottom": 928.2857131958008,
+      "minTarget": 56
+    }
+  ]
+}
