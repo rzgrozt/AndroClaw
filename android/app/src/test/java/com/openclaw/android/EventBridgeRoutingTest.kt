@@ -66,6 +66,21 @@ class EventBridgeRoutingTest {
     }
 
     @Test
+    fun `events queued before renderer disposal cannot evaluate the destroyed view`() {
+        val a = webView()
+        val queued = mutableListOf<Runnable>()
+        every { a.post(any()) } answers {
+            queued.add(firstArg())
+            true
+        }
+        val bridge = EventBridge(a)
+        bridge.emit("setup_progress", mapOf("progress" to 0.5))
+        EventBridge.detach(a)
+        queued.forEach(Runnable::run)
+        verify(exactly = 0) { a.evaluateJavascript(any(), any()) }
+    }
+
+    @Test
     fun `an old bridge emits to the newer view after recreation`() {
         val a = webView()
         val b = webView()

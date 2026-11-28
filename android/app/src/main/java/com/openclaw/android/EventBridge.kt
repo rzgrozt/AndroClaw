@@ -40,7 +40,10 @@ class EventBridge(
         val json = gson.toJson(data ?: emptyMap<String, Any>())
         val script = "window.__oc&&window.__oc.emit('$type',$json)"
         val target = current.get()?.get() ?: return
-        target.post { target.evaluateJavascript(script, null) }
+        target.post {
+            // The renderer or Activity can be destroyed between scheduling and delivery.
+            if (current.get()?.get() === target) target.evaluateJavascript(script, null)
+        }
     }
 
     companion object {

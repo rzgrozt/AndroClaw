@@ -46,6 +46,7 @@ class MainActivity : AppCompatActivity() {
         private const val TAB_ADD_PAD_DP = 12
         private const val INDICATOR_HEIGHT_DP = 2
         private const val INPUT_MODE_TYPE_NULL = 1
+        private const val PENDING_NOTIFICATION = "androclaw.pending_notification"
     }
 
     private lateinit var binding: ActivityMainBinding
@@ -57,6 +58,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var assistantBridge: AssistantBridge
     private lateinit var userInputs: UserInputs
     private var notificationRoute: NotificationRoute? = null
+    private var webViewDisposed = false
+    private var rendererGone = false
 
     private var currentTextSize = DEFAULT_TEXT_SIZE
     private var ctrlDown = false
@@ -79,6 +82,17 @@ class MainActivity : AppCompatActivity() {
         userInputs = UserInputs(this, eventBridge)
         assistantBridge = AssistantBridge(this, eventBridge)
         acceptNotificationIntent(intent)
+        if (notificationRoute == null) {
+            notificationRoute =
+                runCatching {
+                    com.google.gson
+                        .Gson()
+                        .fromJson(
+                            savedInstanceState?.getString(PENDING_NOTIFICATION),
+                            NotificationRoute::class.java,
+                        )?.takeIf { it.valid() }
+                }.getOrNull()
+        }
 
         // The bundled UI is copied in before the WebView is asked to load it from there: loading
         // while the copy overwrites the same files can hand the page a half-written script.
@@ -220,17 +234,37 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        disposeWebView(rendererGone)
+        super.onDestroy()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        notificationRoute?.let {
+            outState.putString(
+                PENDING_NOTIFICATION,
+                com.google.gson
+                    .Gson()
+                    .toJson(it),
+            )
+        }
+    }
+
+    private fun disposeWebView(rendererLost: Boolean) {
+        if (webViewDisposed) return
+        webViewDisposed = true
         // Events must stop going to this page — unless a newer Activity already took over
         EventBridge.detach(binding.webView)
         // The page's hold on the bridge (and through it on this Activity) ends with the Activity:
         // the interface is removed first, then the WebView is destroyed
         (binding.webView.parent as? android.view.ViewGroup)?.removeView(binding.webView)
-        binding.webView.removeJavascriptInterface("OpenClaw")
-        binding.webView.removeJavascriptInterface("AndroClaw")
+        if (!rendererLost) {
+            binding.webView.removeJavascriptInterface("OpenClaw")
+            binding.webView.removeJavascriptInterface("AndroClaw")
+        }
         assistantBridge.close()
         userInputs.close()
         binding.webView.destroy()
-        super.onDestroy()
     }
 
     // --- Terminal setup ---
@@ -263,6 +297,19 @@ class MainActivity : AppCompatActivity() {
             addJavascriptInterface(assistantBridge, "AndroClaw")
             webViewClient =
                 object : WebViewClient() {
+                    override fun onRenderProcessGone(
+                        view: WebView,
+                        detail: android.webkit.RenderProcessGoneDetail,
+                    ): Boolean {
+                        if (view !== binding.webView) return false
+                        AppLogger.w(TAG, "Screen renderer ended; keeping the native runtime and recreating the screen")
+                        rendererGone = true
+                        disposeWebView(rendererLost = true)
+                        // An invisible renderer must not be repeatedly recreated under memory pressure.
+                        if (NativeUiPresence.visible && !isFinishing && !isDestroyed) recreate()
+                        return true
+                    }
+
                     // The bridge is exposed to whatever page the WebView shows, so only the app's
                     // own UI (bundled or synced www) may load; anything else is blocked.
                     override fun shouldOverrideUrlLoading(
@@ -388,6 +435,10 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         NativeUiPresence.visible = true
+        if (rendererGone) {
+            recreate()
+            return
+        }
         onBackToWindow()
     }
 
@@ -403,6 +454,7 @@ class MainActivity : AppCompatActivity() {
      * terminal sends it, [showWebView]).
      */
     private fun onBackToWindow() {
+        if (rendererGone) return
         if (!leftWindow) return
         leftWindow = false
         if (binding.webView.visibility == View.VISIBLE) eventBridge.emit("webview_shown", emptyMap<String, Any>())

@@ -2,6 +2,12 @@
 
 This is an ongoing record, not a delivery acceptance sign-off. Updated: 2026-11-29. Earlier checkpoints below describe the evidence available at that time.
 
+## Native renderer recovery — unreleased
+
+Android's low-memory killer terminated the background Chromium renderer during notification QA. Chromium then killed the whole application because the missing `onRenderProcessGone` handler left that loss unhandled. The Activity now disposes the dead WebView, detaches its bridges, and recreates the screen immediately in the foreground or on return from the background. A pending notification route survives Activity recreation. Queued bridge events cannot evaluate a disposed WebView.
+
+Actual API 36 debug APK fault injection passed three checks: a deliberate foreground renderer crash preserves the app PID, selected conversation, and Gateway restart count; a screen-off renderer crash preserves the app PID and real HTTP Gateway health; returning recreates the screen without restarting the host. See `evidence/2026-11-29-renderer-recovery.json` and `tests/androclaw/run-renderer-recovery.mjs`. Four compiled bridge contracts and ten bridge routing tests passed, including a new queued-delivery/disposal race check. This does not prove survival of Android killing the entire app process.
+
 ## 0.1.2 interface checkpoint — 2026-11-29
 
 The shared glass interface, native Back behavior, preferences, responsive layouts, chat regression, and provider setup were exercised in the actual API 36 debug APK. Current automated results: 27 frontend tests and 2,038 native unit tests (1,893 app + 145 terminal-emulator), zero failures. See [the detailed redesign report](GLASS-TEST-REPORT.md) for exact scenarios, release verification, and limits. Earlier checkpoint counts below are historical; they are not reused as the current run count.

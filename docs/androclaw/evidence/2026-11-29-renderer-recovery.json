@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "checks": [
+    "Foreground renderer crash recreates the trusted screen, preserves the selected conversation, and does not restart the app or Gateway",
+    "Screen-off renderer loss leaves the app process and real Gateway health intact",
+    "Returning recreates a renderer lost in the background without restarting the native host"
+  ]
+}

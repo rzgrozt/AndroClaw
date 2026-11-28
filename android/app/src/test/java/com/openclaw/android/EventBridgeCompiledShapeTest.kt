@@ -39,12 +39,18 @@ class EventBridgeCompiledShapeTest {
     }
 
     @Test
-    fun `MainActivity onDestroy invokes EventBridge detach`() {
+    fun `MainActivity onDestroy disposes the WebView and detaches event delivery`() {
         val calls = invokedMethods("MainActivity.class", "onDestroy")
         assertTrue(
-            calls.any { it.owner.startsWith("com/openclaw/android/EventBridge") && it.name == "detach" },
+            calls.any { it.owner == "com/openclaw/android/MainActivity" && it.name == "disposeWebView" },
             "onDestroy calls: $calls",
         )
+        val disposal = invokedMethods("MainActivity.class", "disposeWebView")
+        assertTrue(
+            disposal.any { it.owner.startsWith("com/openclaw/android/EventBridge") && it.name == "detach" },
+            "WebView disposal calls: $disposal",
+        )
+        assertTrue(disposal.any { it.owner == "android/webkit/WebView" && it.name == "destroy" })
         assertTrue(
             calls.any { it.name == "onDestroy" },
             "onDestroy no longer calls super.onDestroy: $calls",

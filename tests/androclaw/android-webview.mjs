@@ -11,6 +11,7 @@ export async function connectDebugApp() {
   assert.match(pid, /^\d+$/, 'Launch the debug app first');
   const port = adb('forward', 'tcp:0', `localabstract:webview_devtools_remote_${pid}`);
   let socket;
+  let closed = false;
   const pending = new Map();
   let sequence = 0;
   try {
@@ -28,6 +29,10 @@ export async function connectDebugApp() {
       if (message.error || message.result?.exceptionDetails) request.reject(new Error('Debug page evaluation failed'));
       else request.resolve(message.result);
     };
+    socket.onclose = () => {
+      for (const request of pending.values()) { clearTimeout(request.timer); request.reject(new Error('Debug renderer disconnected')); }
+      pending.clear();
+    };
     const evaluate = (expression, userGesture = false) => new Promise((resolve, reject) => {
       const id = ++sequence;
       const timer = setTimeout(() => { pending.delete(id); reject(new Error('Debug page response timed out')); }, 30000);
@@ -36,6 +41,8 @@ export async function connectDebugApp() {
     });
     return {
       evaluate,
+      // Debug-only CDP fault injection; never exposed through the production bridge.
+      crashRenderer: () => socket.send(JSON.stringify({ id: ++sequence, method: 'Page.crash' })),
       native: (operation, args = {}) => evaluate(`new Promise(resolve => {
         const id = 'integration-' + crypto.randomUUID();
         const listener = event => { if (event.detail.id === id) {
@@ -45,6 +52,8 @@ export async function connectDebugApp() {
         AndroClaw.request(id, ${JSON.stringify(operation)}, ${JSON.stringify(JSON.stringify(args))});
       })`),
       close: () => {
+        if (closed) return;
+        closed = true;
         for (const request of pending.values()) { clearTimeout(request.timer); request.reject(new Error('Debug session closed')); }
         pending.clear(); socket.close(); adb('forward', '--remove', `tcp:${port}`);
       },
