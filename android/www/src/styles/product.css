@@ -132,3 +132,20 @@ body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sa
 
 .tab-surface:not([hidden]) { min-height: 100%; height: 100%; }
 .tab-surface[hidden] { display: none; }
+
+.composer-input-actions { display: flex; align-items: center; min-width: 0; gap: 2px; }
+.composer-input-actions select { min-width: 0; max-width: 145px; }
+.attachment-list { list-style: none; padding: 12px 12px 0; margin: 0; display: flex; gap: 8px; flex-wrap: wrap; }
+.attachment-list li { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 6px; max-width: 100%; }
+.attachment-list li > span { min-width: 0; }
+.attachment-list b { display: block; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.attachment-list small { display: block; color: var(--quiet); font-size: 10px; }
+.attachment-list img { width: 40px; height: 40px; object-fit: cover; border-radius: 7px; }
+
+[hidden] { display: none !important; }
+.message-file { font-size: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; overflow-wrap: anywhere; margin: 8px 0; }
+.message-file small, .message-tool { color: var(--quiet); font-size: 11px; }
+.approval-list { max-width: 700px; margin: 14px auto; }
+.approval-list h2 { font-size: 16px; }
+.nav-icon { position: relative; }
+.nav-badge { position: absolute; top: -5px; right: -12px; min-width: 16px; height: 16px; border-radius: 12px; background: var(--ink); color: var(--paper); padding: 1px 4px; font-size: 10px; }

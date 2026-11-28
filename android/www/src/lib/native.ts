@@ -25,4 +25,5 @@ export interface RuntimeState {
   enabled: boolean
   boot: boolean
   wakeLock: boolean
+  preferOfflineVoice?: boolean
 }

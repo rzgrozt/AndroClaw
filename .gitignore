@@ -54,3 +54,6 @@ Thumbs.db
 
 # Local Kotlin caches
 .kotlin/
+
+# Generated local emulator QA captures and fixture scratch files. Selected evidence lives in docs/.
+/artifacts/

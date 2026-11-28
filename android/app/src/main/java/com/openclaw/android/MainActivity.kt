@@ -52,6 +52,7 @@ class MainActivity : AppCompatActivity() {
     lateinit var eventBridge: EventBridge
     private lateinit var jsBridge: JsBridge
     private lateinit var assistantBridge: AssistantBridge
+    private lateinit var userInputs: UserInputs
 
     private var currentTextSize = DEFAULT_TEXT_SIZE
     private var ctrlDown = false
@@ -68,6 +69,7 @@ class MainActivity : AppCompatActivity() {
         eventBridge = EventBridge(binding.webView)
         sessionManager = TerminalSessionManager(this, terminalSessionClient, eventBridge)
         jsBridge = JsBridge(this, sessionManager, bootstrapManager, eventBridge)
+        userInputs = UserInputs(this, eventBridge)
         assistantBridge = AssistantBridge(this, eventBridge)
 
         // The bundled UI is copied in before the WebView is asked to load it from there: loading
@@ -197,6 +199,7 @@ class MainActivity : AppCompatActivity() {
         binding.webView.removeJavascriptInterface("OpenClaw")
         binding.webView.removeJavascriptInterface("AndroClaw")
         assistantBridge.close()
+        userInputs.close()
         binding.webView.destroy()
         super.onDestroy()
     }
@@ -260,9 +263,16 @@ class MainActivity : AppCompatActivity() {
                 }
             webChromeClient =
                 object : WebChromeClient() {
+                    override fun onShowFileChooser(
+                        view: WebView,
+                        callback: android.webkit.ValueCallback<Array<android.net.Uri>>,
+                        params: FileChooserParams,
+                    ): Boolean = userInputs.chooseFiles(view, callback, params)
+
                     override fun onConsoleMessage(consoleMessage: android.webkit.ConsoleMessage?): Boolean {
                         consoleMessage?.let {
-                            AppLogger.d("WebViewJS", "${it.sourceId()}:${it.lineNumber()} ${it.message()}")
+                            // Console bodies can contain provider responses or credentials.
+                            AppLogger.d("WebViewJS", "${it.messageLevel()} at ${it.sourceId()}:${it.lineNumber()}")
                         }
                         return true
                     }
@@ -280,6 +290,8 @@ class MainActivity : AppCompatActivity() {
     fun reloadWebView() {
         binding.webView.reload()
     }
+
+    suspend fun dictate(preferOffline: Boolean): UserInputs.Dictation = userInputs.dictate(preferOffline)
 
     // --- View switching ---
 

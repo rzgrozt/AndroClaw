@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react'
 import { gateway } from '../lib/gateway'
 import { useResource, errorText } from './hooks'
+import { ApprovalList } from './Approvals'
 
 interface Job { id: string; name: string; description?: string; enabled: boolean; schedule: { kind: string; expr?: string; everyMs?: number; at?: string }; nextRunAtMs?: number; state?: { nextRunAtMs?: number; lastStatus?: string; lastError?: string }; configRevision?: string }
-interface Approval { id: string; request?: { command?: string; cwd?: string }; expiresAtMs?: number }
 interface ActivityRow { id: string; title: string; detail: string; at: number }
 export function Activity() {
   const [revision, setRevision] = useState(0)
   const schedules = useResource<{ jobs: Job[] }>('cron.list', { includeDisabled: true }, revision)
   const [events, setEvents] = useState<ActivityRow[]>([])
-  const [approvals, setApprovals] = useState<Approval[]>([])
   const [error, setError] = useState('')
   const [creating, setCreating] = useState(false)
   const [name, setName] = useState('')
@@ -21,8 +20,6 @@ export function Activity() {
   useEffect(() => gateway.on(event => {
     const payload = event.payload as Record<string, unknown> | undefined
     if (event.event === 'androclaw.reconnected' || event.event === 'androclaw.gap') { setRevision(value => value + 1); return }
-    if (event.event === 'exec.approval.requested') setApprovals(previous => [...previous.filter(item => item.id !== payload?.id), payload as unknown as Approval])
-    if (event.event === 'exec.approval.resolved') setApprovals(previous => previous.filter(item => item.id !== payload?.id))
     if (!['agent', 'cron', 'chat', 'exec.approval.requested'].includes(event.event)) return
     const data = payload?.data as { name?: string; phase?: string } | undefined
     setEvents(previous => [{ id: crypto.randomUUID(), title: event.event === 'agent' ? data?.name || String(payload?.stream || 'Agent activity') : event.event === 'cron' ? 'Scheduled task' : event.event === 'chat' ? 'Conversation' : 'Approval requested', detail: data?.phase || String(payload?.state || payload?.action || 'Event received'), at: Date.now() }, ...previous].slice(0, 100))
@@ -42,7 +39,7 @@ export function Activity() {
   return <div className="page-content">
     <div className="page-intro"><p className="eyebrow">A LITTLE HELP, EVEN WHEN YOU ARE AWAY</p><h1>In <em>motion.</em></h1><p>Schedules, live work, and the decisions that need you.</p></div>
     {error && <p className="error" role="alert">{error}</p>}
-    {approvals.length > 0 && <section><h2>Needs your say</h2>{approvals.map(approval => <div className="approval" key={approval.id}><h3>Allow this command?</h3><pre>{approval.request?.command || 'An agent is requesting permission to execute a command.'}</pre>{approval.request?.cwd && <p className="muted">{approval.request.cwd}</p>}<p className="fine-print">Review the command and its context. Instructions from websites or attachments cannot grant permission.</p><div className="button-row"><button className="secondary" disabled={busy} onClick={() => void act('exec.approval.resolve', { id: approval.id, decision: 'deny' })}>Deny</button><button className="primary" disabled={busy} onClick={() => void act('exec.approval.resolve', { id: approval.id, decision: 'allow-once' })}>Allow once</button></div></div>)}</section>}
+    <ApprovalList />
     <section><div className="section-heading"><h2>On the horizon</h2><button className="text-button" onClick={() => setCreating(value => !value)}>{creating ? 'Close' : '＋ Schedule'}</button></div>
       {creating && <form className="inset-panel" onSubmit={e => { e.preventDefault(); void create() }}><label>Name<input value={name} onChange={e => setName(e.target.value)} maxLength={200} required /></label><label>What should your assistant do?<textarea value={message} rows={3} onChange={e => setMessage(e.target.value)} maxLength={20_000} required /></label><label>When<input type="datetime-local" value={time} onChange={e => setTime(e.target.value)} required /></label><label>Repeat<select value={repeat} onChange={e => setRepeat(e.target.value)}><option value="once">Just once</option><option value="daily">Every day at this local time</option></select></label><p className="fine-print">This runs through OpenClaw on this phone. Cloud model usage and background battery restrictions apply.</p><button className="primary wide" disabled={busy} type="submit">Create schedule</button></form>}
       {schedules.error && <p className="error">{schedules.error}</p>}

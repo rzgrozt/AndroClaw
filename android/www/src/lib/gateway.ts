@@ -33,6 +33,7 @@ class AssistantGateway {
   status: GatewayStatus = 'offline'
   error = ''
   epoch = 0
+  policy: { maxPayload?: number; attachments?: { maxBytes: number; maxImageBytes: number } } = {}
   private chatStreams = new GatewayChatStreamProjection()
   methods = new Set<string>()
   private client: GatewayProtocolClient<Awaited<ReturnType<GatewayBrowserDeviceAuthLifecycle['buildPlan']>> & { params: ConnectParams }> | null = null
@@ -80,6 +81,7 @@ class AssistantGateway {
         buildConnectParams: plan => plan.params,
         onConnectHello: (hello, context) => lifecycle.acceptHello(hello, context.plan),
         onHello: hello => {
+          this.policy = hello.policy
           this.epoch++; this.status = 'ready'; this.error = ''; this.methods = new Set(hello.features.methods); this.changed()
           this.listeners.forEach(listener => listener({ type: 'event', event: 'androclaw.reconnected', payload: {} }))
         },
@@ -104,6 +106,9 @@ class AssistantGateway {
   }
   request<T = unknown>(method: string, params: unknown = {}): Promise<T> {
     if (!this.client?.connected) return Promise.reject(new Error('The assistant is offline. Start the runtime and retry.'))
+    if (this.policy.maxPayload && new TextEncoder().encode(JSON.stringify({ type: 'req', id: '0'.repeat(64), method, params })).byteLength > this.policy.maxPayload) {
+      return Promise.reject(new Error('This request exceeds the Gateway message limit. Remove an attachment or use a smaller file.'))
+    }
     return this.client.request<T>(method, params)
   }
   disconnect() { this.generation++; this.client?.stop(); this.client = null; this.status = 'offline'; this.changed() }

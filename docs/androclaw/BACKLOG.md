@@ -42,6 +42,20 @@ Goal source: user attachment goal-objective.md (2026-11-27). Completion requires
 
 Implemented but not yet fully accepted end-to-end: service-owned lifecycle supervision; trusted APK WebView origin; four product destinations; official signed Gateway client with reconnect/stream projection; graphical provider APIs and OAuth wizard; sessions/history/chat controls; cron management and live approval events; canonical memory/identity editing and search; light/dark/system styles; managed consumer onboarding. Broad acceptance items above remain unchecked until their complete required behavior is verified.
 
-Next runtime gate: complete actual managed installation, verify Gateway health and protocol from the APK, then admit the latest engine only after Android compatibility and migration checks. Missing product work includes attachments/voice, notification delivery and preferences, pending approval recovery, provider disconnect, fuller agents/skills/dreaming views, encrypted backup/restore and compatibility-aware update UI.
+Next runtime gate: clean-install and interrupted/failure setup checks, then admit the latest engine only after Android compatibility and migration checks. Missing product work includes notification delivery and preferences, provider disconnect, fuller agents/skills/dreaming views, encrypted backup/restore and compatibility-aware update UI. Native dictation integration is implemented; successful audio recognition still needs suitable service/device testing, and text-to-speech remains pending.
 
 Runtime acceptance evidence now includes real managed setup completion, authenticated protocol-4 WebView and official-client reads, healthy service reporting, screen-off/background health, and owned-process crash recovery in about 24 seconds. Network interruption, reboot, forced Doze and physical-device behavior remain unverified. See TEST-REPORT.md and evidence/2026-11-28-runtime-recovery.json.
+
+## Completed conversation/input submilestone — 2026-11-28
+
+- [x] Native file/photo picker with bounded private-cache import; selected-image preview and attachment removal.
+- [x] Independent text/attachment drafts per session; accepted sends clear only the outgoing draft; uncertain sends retain their per-session idempotency key during this UI lifetime.
+- [x] Native Android dictation launch/cancel and offline preference; no new microphone/storage permissions.
+- [x] Canonical media delivery and attachment-only message rendering, including live transcript subscription.
+- [x] Restore active run and pending command approvals after WebView reconnect; inline approval controls and Activity badge.
+- [x] Canonical fork-based retry/regenerate with guarded permission enforcement, preserved original transcript, and actual Allow once/Deny/Stop emulator checks.
+- [x] Full 2,030 native tests, five conversation projection tests, frontend lint/build, and two actual APK integration scenarios passed; evidence recorded in TEST-REPORT.md.
+
+Current overall estimate communicated to the user: **about 50%**, a rough scope estimate rather than a measured acceptance percentage. Include the current estimate in frequent meaningful progress updates and after every finished submilestone. The broad product/delivery milestones above remain incomplete.
+
+Next product submilestone: native assistant notifications, relevant deep links, quiet hours and granular preferences. Then prioritize encrypted backups/restoration and compatibility-aware updates, while continuing the remaining runtime and release acceptance gates.

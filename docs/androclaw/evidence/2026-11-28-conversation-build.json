@@ -1,0 +1,36 @@
+{
+  "artifact": "Debug QA APK, not the final signed release deliverable",
+  "apkSha256": "2f1d6f90924325aca49592b41f7e67906ab4b9b08e6df7e9468a75df50ae69b8",
+  "gradleTests": {
+    "app": {
+      "tests": 1885,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "terminal-emulator": {
+      "tests": 145,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "terminal-view": {
+      "tests": 0,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "conversationUnitTests": {
+    "tests": 5,
+    "failures": 0
+  },
+  "detekt": "passed",
+  "ktlintCheck": "passed",
+  "frontendLint": "passed",
+  "frontendBuild": "passed",
+  "emulatorScenarios": [
+    "2026-11-28-conversation.json",
+    "2026-11-28-inputs.json"
+  ]
+}

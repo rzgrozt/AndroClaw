@@ -49,7 +49,7 @@ class AssistantBridge(
         }
     }
 
-    private fun dispatch(
+    private suspend fun dispatch(
         operation: String,
         args: JsonObject,
     ): Any =
@@ -60,6 +60,7 @@ class AssistantBridge(
                     "enabled" to prefs.getBoolean(OpenClawService.ENABLED, false),
                     "boot" to prefs.getBoolean(OpenClawService.BOOT, false),
                     "wakeLock" to prefs.getBoolean(OpenClawService.WAKE_LOCK, false),
+                    "preferOfflineVoice" to prefs.getBoolean("voice_prefer_offline", true),
                 )
             "start" -> {
                 OpenClawService.request(activity, true)
@@ -72,46 +73,46 @@ class AssistantBridge(
             "preferences" -> {
                 args.get("boot")?.let { prefs.edit().putBoolean(OpenClawService.BOOT, it.asBoolean).apply() }
                 args.get("wakeLock")?.let { prefs.edit().putBoolean(OpenClawService.WAKE_LOCK, it.asBoolean).apply() }
+                args
+                    .get(
+                        "preferOfflineVoice",
+                    )?.let { prefs.edit().putBoolean("voice_prefer_offline", it.asBoolean).apply() }
                 OpenClawService.request(activity, prefs.getBoolean(OpenClawService.ENABLED, false))
                 true
             }
             "initialize" -> initialize()
             "connection" -> connection()
-            "copy" -> {
-                val text =
-                    args
-                        .get("text")
-                        ?.asString
-                        .orEmpty()
-                        .take(MAX_TEXT_CHARS)
-                activity.runOnUiThread {
-                    val clipboard =
-                        activity.getSystemService(
-                            Context.CLIPBOARD_SERVICE,
-                        ) as android.content.ClipboardManager
-                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("AndroClaw", text))
-                }
-                true
-            }
-            "share" -> {
-                val text =
-                    args
-                        .get("text")
-                        ?.asString
-                        .orEmpty()
-                        .take(MAX_TEXT_CHARS)
-                activity.runOnUiThread {
-                    activity.startActivity(
-                        Intent.createChooser(
-                            Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text),
-                            "Share response",
-                        ),
-                    )
-                }
-                true
-            }
+            "dictate" -> activity.dictate(prefs.getBoolean("voice_prefer_offline", true))
+            "copy" -> transferText(args, share = false)
+            "share" -> transferText(args, share = true)
             else -> error("Unknown operation")
         }
+
+    private fun transferText(
+        args: JsonObject,
+        share: Boolean,
+    ): Boolean {
+        val text =
+            args
+                .get("text")
+                ?.asString
+                .orEmpty()
+                .take(MAX_TEXT_CHARS)
+        activity.runOnUiThread {
+            if (share) {
+                activity.startActivity(
+                    Intent.createChooser(
+                        Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text),
+                        "Share response",
+                    ),
+                )
+            } else {
+                val clipboard = activity.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("AndroClaw", text))
+            }
+        }
+        return true
+    }
 
     private fun initialize(): Boolean {
         check(File(activity.filesDir, "home/.openclaw-android/.post-setup-done").isFile)

@@ -1,0 +1,17 @@
+{
+  "at": "2026-11-28T09:51:41.716Z",
+  "device": "API 36 x86_64 emulator, non-root app",
+  "checks": [
+    "Android content picker imports the selected document into the real composer",
+    "removing a selected attachment removes it from the outgoing draft",
+    "switching sessions preserves independent text and attachment drafts",
+    "Android-selected PNG produces a local image preview",
+    "9 MB provider stream is rejected, partial cache is deleted, and existing draft survives",
+    "dictation cancellation/unavailability preserves the unsent draft and never sends it",
+    "voice preference UI persists the native offline preference",
+    "PNG is delivered through chat.send and persisted as image/png in canonical OpenClaw media; mock transport only, no real vision inference claimed",
+    "attachment-only document message is delivered and its filename renders from canonical transcript metadata"
+  ],
+  "voice": "Native recognizer launched and cancelled; actual audio recognition requires hardware/service QA.",
+  "ok": true
+}

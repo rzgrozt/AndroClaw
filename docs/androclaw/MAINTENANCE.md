@@ -45,3 +45,26 @@ node tests/androclaw/run-runtime-recovery.mjs
 ```
 
 The recovery fixture is emulator-only, requires adb non-root, backgrounds the UI, turns the screen off, checks real local HTTP health, and terminates only a uniquely identified service-owned Gateway belonging to the debug app. It verifies background restart, native health and unchanged app PID, writes an actual JSON result, restores the foreground UI and removes its temporary forwarding rules. It makes no model requests and never prints process environments or credentials. Do not run it against a personal production app.
+
+## Conversation and Android-input QA
+
+Use an isolated debug emulator with the managed runtime installed. Start the deterministic provider on the host, then reverse its loopback port:
+
+```bash
+node tests/openclaw-smoke/mock-model/server.mjs --port 18080 --command 'echo androclaw-fixture'
+adb reverse tcp:18080 tcp:18080
+```
+
+In the app's provider GUI, configure the custom endpoint `http://127.0.0.1:18080/v1`, model `mock-exec`, and the explicit fixture key `mock-not-a-key`. Test it and select `androclaw-custom/mock-exec` as the default, with no fallback. This is a local mock, not verified access to a real cloud provider. No test server or test credentials are bundled in the APK.
+
+Run these sequentially against the foreground debug APK:
+
+```bash
+node --test tests/androclaw/conversation.test.mjs
+node tests/androclaw/run-conversation.mjs
+node tests/androclaw/run-inputs.mjs
+```
+
+The integration fixtures require an emulator, adb non-root, the trusted signed APK page, and the exact isolated provider configuration. They create dedicated canonical sessions, exercise the actual app controls, and save JSON results and screenshots under the ignored `artifacts/qa/` directory. They never print Gateway credentials. The input fixture pushes named test files to Downloads, opens the actual Android document picker, checks independent drafts, image rendering, oversize rejection, native dictation cancellation, preferences, and canonical attachment delivery. It does not test real visual understanding or successful speech recognition. Selected evidence belongs in `docs/androclaw/evidence/` and `screenshots/`; scratch captures and logs should stay untracked.
+
+During future engine admission, explicitly verify `sessions.fork` permission behavior. The currently selected engine creates forks without inheriting the source's `permissionMode`. The app sets a fork to `guarded` and sends with `expectedPermissionMode: guarded` before any regenerated inference. The integration fixture verifies a new approval and an actual denied tool result, as well as an unchanged original transcript. Do not remove this guard based solely on a successful fork response.

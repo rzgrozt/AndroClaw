@@ -1,0 +1,1 @@
+AndroClaw attachment fixture. This is test data for the isolated Android emulator.
