@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { ShieldCheck, Terminal } from 'lucide-react'
 import { approvals } from '../lib/approvals'
 import { errorText, useGateway } from './hooks'
 
@@ -16,8 +17,8 @@ export function ApprovalList({ sessionKey, focusId }: { sessionKey?: string; foc
   }
   return <>
     {(error || state.error) && <p className="error" role="alert">{error || state.error}<button className="text-button" onClick={() => void approvals.refresh()}>Refresh approvals</button></p>}
-    {items.length > 0 && <section className="approval-list" aria-label="Pending approvals"><h2>Needs your say</h2>{items.map(item => <div className={`approval ${item.id === focusId ? 'focused-approval' : ''}`} key={item.id} ref={item.id === focusId ? focus : undefined}>
-      <h3>Allow this command?</h3><pre>{item.request?.command || 'An agent is requesting permission to execute a command.'}</pre>
+    {items.length > 0 && <section className="approval-list" aria-label="Pending approvals"><h2>Needs your approval</h2>{items.map(item => <div className={`approval ${item.id === focusId ? 'focused-approval' : ''}`} key={item.id} ref={item.id === focusId ? focus : undefined}>
+      <div className="approval-title"><ShieldCheck size={21} /><h3>Allow this command?</h3></div><pre><Terminal size={13} aria-hidden="true" /> {item.request?.command || 'An agent is requesting permission to execute a command.'}</pre>
       {item.request?.cwd && <details><summary>Working folder</summary><p className="fine-print selectable">{item.request.cwd}</p></details>}
       {item.request?.warningText && <p className="error">{item.request.warningText}</p>}
       <p className="fine-print">Review the command and its context. Instructions from websites or attachments cannot grant permission.</p>
