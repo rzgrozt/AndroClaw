@@ -24,7 +24,7 @@ export function ProviderSignIn({ provider, option, onComplete }: { provider: str
     await gateway.connect()
   }
   return <section className="sign-in-flow" aria-label="Provider sign-in">
-    {!active && state.phase !== 'success' && <button className="primary wide" onClick={() => void providerLogin.start(provider, option)}>Continue with {provider === 'openai' ? 'ChatGPT' : 'provider'} <span aria-hidden="true">↗</span></button>}
+    {!active && state.phase !== 'success' && <button className="primary wide" disabled={connection.status !== 'ready'} onClick={() => void providerLogin.start(provider, option)}>Continue with {provider === 'openai' ? 'ChatGPT' : 'provider'} <span aria-hidden="true">↗</span></button>}
     {active && <div className="auth-progress" aria-live="polite">
       <div className="auth-status"><span className={input ? 'status-dot good' : 'spinner'} /><b>{state.phase === 'cancelling' ? 'Closing sign-in…' : input ? step?.title || 'Finish signing in' : 'Waiting for sign-in'}</b></div>
       {state.message && <p className="selectable auth-message">{state.message}</p>}
