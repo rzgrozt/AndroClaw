@@ -5,6 +5,9 @@ import { ProductApp } from './product/ProductApp'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { LocaleContext, getLocale } from './i18n'
 import './styles/global.css'
+import { applyAppearance } from './lib/appearance'
+
+applyAppearance()
 
 // Existing debt: entry file with a local component; moving it is a refactor with no behavior gain
 // eslint-disable-next-line react-refresh/only-export-components
