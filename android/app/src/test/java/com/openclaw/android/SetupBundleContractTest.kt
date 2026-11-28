@@ -79,7 +79,9 @@ internal class SetupBundleContractTest {
             "startRun",
             "models.authSetApiKey",
             "models.authLogin",
-            "models.probe",
+            "openclaw.setup.verify",
+            "wizard.next",
+            "wizard.cancel",
             "initialize",
         ).forEach {
             assertTrue(quoted(it).containsMatchIn(bundle), "bundle lacks the literal $it")

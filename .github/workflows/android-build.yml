@@ -45,7 +45,7 @@ jobs:
         working-directory: android/www
       - run: npm run lint
         working-directory: android/www
-      - run: node --test tests/androclaw/conversation.test.mjs
+      - run: node --test tests/androclaw/conversation.test.mjs tests/androclaw/provider-login.test.mjs tests/androclaw/provider-connection.test.mjs tests/androclaw/installation.test.mjs
       - name: Check Kotlin, run native tests, build APK
         run: ./gradlew detekt ktlintCheck testDebugUnitTest assembleDebug
         working-directory: android

@@ -58,7 +58,7 @@ test('a lost next reply keeps the session available for resume rather than start
  await controller.start('openai',choice);assert.equal(controller.snapshot().phase,'paused');assert.equal(storage.values.size,1);
  fail=false;await controller.resume();assert.equal(starts,1);assert.equal(controller.snapshot().phase,'input');
 });
-test('restoring a session uses wizard.next directly; destructive wizard.status is never called',async()=>{
+test('restoring a session uses wizard.next directly rather than starting a replacement login',async()=>{
  const storage=memory();const first=new ProviderLogin(async(method)=>method==='models.authLogin'?{done:false}:input,storage);await first.start('openai',choice);
  const calls=[];const restored=new ProviderLogin(async(method)=>{calls.push(method);return input},storage);await restored.resume();assert.deepEqual(calls,['wizard.next']);assert.equal(restored.snapshot().phase,'input');
 });
