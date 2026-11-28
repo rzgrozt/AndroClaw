@@ -37,7 +37,7 @@ or $-1, %rax
 ret
 ```
 
-The script applies this local adaptation after downloading the signed-index-verified glibc package; no modified glibc binary is shipped in the APK or repository. glibc remains LGPL-2.1-or-later. Its corresponding upstream sources are available at https://ftp.gnu.org/gnu/glibc/glibc-2.44.tar.xz and the Termux package recipe at https://github.com/termux-pacman/glibc-packages. Preserve the package license files and this modification description. The precise source/recipe mapping must be verified before distributing any prebuilt adapted runtime.
+The script applies this local adaptation after downloading the signed-index-verified glibc package; no modified glibc binary is shipped in the APK or repository. glibc remains LGPL-2.1-or-later. Its corresponding upstream sources are available at [GNU glibc 2.44](https://ftp.gnu.org/gnu/glibc/glibc-2.44.tar.xz) and the Termux package recipe at [termux-pacman/glibc-packages](https://github.com/termux-pacman/glibc-packages). Preserve the package license files and this modification description. The precise source/recipe mapping must be verified before distributing any prebuilt adapted runtime.
 
 ## POSIX adapter
 

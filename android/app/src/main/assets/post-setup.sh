@@ -2877,7 +2877,7 @@ if [ "${ANDROCLAW_ANDROID_APP:-}" = 1 ]; then
     COMPAT_SRC="$OCA_DIR/patches/glibc-compat.js"
     if [ ! -s "$COMPAT_SRC" ]; then
         echo "Signed Android compatibility asset is missing. Reinstall the APK and retry setup." >&2
-        OA_TOOLS_ERROR=env; exit 1
+        OA_TOOLS_ERROR="env"; exit 1
     fi
 fi
 COMPAT_TMP="$OCA_DIR/lib/glibc-compat.js.tmp"
