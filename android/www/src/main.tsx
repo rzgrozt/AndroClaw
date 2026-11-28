@@ -5,6 +5,7 @@ import { ProductApp } from './product/ProductApp'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { LocaleContext, getLocale } from './i18n'
 import './styles/global.css'
+import { consumeBack } from './lib/backNavigation'
 import { applyAppearance } from './lib/appearance'
 
 applyAppearance()
@@ -26,6 +27,6 @@ function Root() {
   )
 }
 
-window.__oc = { emit(type, data) { window.dispatchEvent(new CustomEvent('native:' + type, { detail: data })) } }
+window.__oc = { emit(type, data) { window.dispatchEvent(new CustomEvent('native:' + type, { detail: data })) }, back: consumeBack }
 
 createRoot(document.getElementById('root')!).render(<Root />)

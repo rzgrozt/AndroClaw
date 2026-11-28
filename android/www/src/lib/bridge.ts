@@ -51,7 +51,7 @@ interface OpenClawBridge {
 declare global {
   interface Window {
     OpenClaw?: OpenClawBridge
-    __oc?: { emit(type: string, data: unknown): void }
+    __oc?: { emit(type: string, data: unknown): void; back?(): boolean }
   }
 }
 

@@ -128,7 +128,7 @@ class MainActivity : AppCompatActivity() {
                     resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
                         Configuration.UI_MODE_NIGHT_YES
             }
-        val color = Color.parseColor(if (dark) "#111a16" else "#f6f7f3")
+        val color = Color.parseColor(if (dark) "#0c141d" else "#edf3f7")
         window.statusBarColor = color
         window.navigationBarColor = color
         binding.webView.setBackgroundColor(color)
@@ -412,11 +412,19 @@ class MainActivity : AppCompatActivity() {
     override fun onBackPressed() {
         if (binding.terminalContainer.visibility == View.VISIBLE) {
             showWebView()
-        } else if (binding.webView.canGoBack()) {
-            binding.webView.goBack()
         } else {
-            super.onBackPressed()
+            binding.webView.evaluateJavascript(
+                "(function(){try{return !!(window.__oc && window.__oc.back && " +
+                    "window.__oc.back())}catch(e){return false}})()",
+            ) { handled ->
+                if (handled != "true" && !isFinishing && !isDestroyed) navigateBack()
+            }
         }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun navigateBack() {
+        if (binding.webView.canGoBack()) binding.webView.goBack() else super.onBackPressed()
     }
 
     // --- Extra Keys ---
