@@ -2,6 +2,19 @@
 
 This is an ongoing record, not a delivery acceptance sign-off. Updated: 2026-11-28. Earlier checkpoints below describe the evidence available at that time.
 
+## 0.1.1 provider/setup repair checkpoint — 2026-11-28
+
+- Fixed the reproduced login lock: `models.authLogin` admits a session without its first step. The app now immediately drives `wizard.next`, serializes attempts, closes input on cancellation, guards late replies, and restores only opaque session ownership. Codes, URLs, keys, and answers are not persisted by the login controller.
+- **27 frontend regression tests passed**: five existing conversation tests, twelve login lifecycle tests, seven endpoint/model-verification tests, and three installation projection tests. Frontend lint and production TypeScript/Vite build pass.
+- Full native regression run after the UI/native appearance changes: **2,038 tests, zero failures/errors/skips**, with detekt and ktlintCheck passing (`artifacts/qa/provider-fix-release.log`). An outdated bundle assertion was updated from provider-wide `models.probe` to exact-route `openclaw.setup.verify` plus wizard lifecycle calls.
+- Actual debug APK integration passed provider choice, API-key/sign-in switching, double-tap suppression, login admission/first-step retrieval, cancellation, custom endpoint save, live inference against the selected local mock model, model-change invalidation, and consumer onboarding through the assistant (`provider-setup-qa.json`).
+- All three advertised ChatGPT methods produced real sign-in links; device-code mode also displayed its code. The Android browser handoff and return/cancel path were checked. No personal account was authorized, and no complete OAuth token exchange or successful cloud inference is claimed.
+- An invalid fixture OpenAI key passed local format validation, was rejected by the provider, and failed the actual selected-model verification with an actionable message. No verified/Continue state was shown (`provider-rejection.json`). Only isolated emulator fixtures were used.
+- Found and repaired a second catalog defect: cached discovery snapshots could remain empty after saving credentials. Model selection now requests `view: all` with explicit refresh and a bounded discovery timeout. Provider auth-rejection metadata is shown, while background data refresh elsewhere retains its existing presentation.
+- Inspected actual light provider-picker and dark keyboard screenshots. The Android keyboard resized the form without horizontal overflow; system bars match the selected app appearance. Installation progress is a projection of native state, with completion withheld until the installer has exited.
+- After the final catalog refresh correction, all 27 frontend tests and lint/build passed again, four packaged-bundle contract tests passed, and the updated debug APK automatically discovered 15 OpenAI catalog models after saving the invalid fixture key; its rejection warning appeared with no false Continue state (`0.1.1-final-catalog.json`). The exact signed production APK was installed and its actual first-run welcome inspected.
+- Release package remains `com.androclaw.android`; version code increases to 101. Its signing fingerprint matches 0.1.0 for in-place updates. Physical ARM64/OEM operation, complete fresh runtime installation/recovery acceptance, real account completion, and the previously documented advanced-feature limits still require verification.
+
 ## 0.1.0 release checkpoint — 2026-11-28
 
 This is an early physical-device testing checkpoint. It does not satisfy the complete product goal.

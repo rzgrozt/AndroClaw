@@ -57,7 +57,7 @@ class AssistantGateway {
           store: value => { localStorage.setItem(`androclaw.token.${value.deviceId}`, JSON.stringify({ token: value.token, scopes: value.scopes })) },
           clear: ({ deviceId }) => { localStorage.removeItem(`androclaw.token.${deviceId}`) },
         } })
-      const clientInfo: ConnectParams['client'] = { id: 'openclaw-control-ui', version: 'androclaw-0.1.0', platform: 'android', mode: 'webchat', deviceFamily: 'Android' }
+      const clientInfo: ConnectParams['client'] = { id: 'openclaw-control-ui', version: 'androclaw-0.1.1', platform: 'android', mode: 'webchat', deviceFamily: 'Android' }
       this.client = new GatewayProtocolClient({
         createRequestId: () => crypto.randomUUID(),
         createSocket: handlers => {
