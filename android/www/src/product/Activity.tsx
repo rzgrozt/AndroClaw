@@ -44,7 +44,7 @@ export function Activity() {
     let current = true
     const generation = ++resultGeneration.current
     void gateway.request<{ entries?: Run[] }>('cron.runs', { id: targetJob, limit: 20 }).then(result => {
-      if (current && generation === resultGeneration.current) { setResultJob({ id: targetJob, name: 'Scheduled task' }); setRuns(result.entries || []) }
+      if (current && generation === resultGeneration.current) { setResultJob({ id: targetJob, name: 'Scheduled task' }); setRuns(result.entries || []); setRunsPending(false) }
     }).catch(e => { if (current) setError(errorText(e)) })
     return () => { current = false }
   }, [targetJob, connection, connection.status, connection.epoch])
