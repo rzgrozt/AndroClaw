@@ -186,6 +186,25 @@ val buildGlibcCompat by tasks.registering(Exec::class) {
     outputs.file(file("src/main/assets/libandroclaw-x86.so"))
 }
 
+val validateReleaseSigning by tasks.registering {
+    description = "Require a complete private signing configuration for release APKs"
+    doLast {
+        val config = android.signingConfigs.getByName("release")
+        check(
+            config.storeFile?.isFile == true &&
+                !config.storePassword.isNullOrBlank() &&
+                !config.keyAlias.isNullOrBlank() &&
+                !config.keyPassword.isNullOrBlank(),
+        ) {
+            "Release signing is missing. Configure android/local.properties; see docs/androclaw/RELEASING.md."
+        }
+    }
+}
+
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    dependsOn(validateReleaseSigning)
+}
+
 tasks.named("preBuild") {
     dependsOn(syncWwwAssets, buildGlibcCompat)
 }
