@@ -27,7 +27,7 @@ function notices() {
   const active = dump.split('  Notification attention state:')[0];
   return active.split('NotificationRecord(').slice(1).filter(block => block.split('\n')[0].includes(`pkg=${APP} `));
 }
-const hasNotice = (kind, tag) => notices().some(block => block.includes(`channel=androclaw_notice_${kind} `) && (!tag || block.includes(`tag=${tag} `)));
+const hasNotice = (kind, tag) => notices().some(block => new RegExp(`channel=androclaw_notice_${kind}(?:_quiet)? `).test(block) && (!tag || block.includes(`tag=${tag} `)));
 const key = () => app.evaluate('localStorage.getItem("androclaw.selectedSession")');
 const wake = () => { adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP'); adb('shell', 'wm', 'dismiss-keyguard'); };
 const away = () => { adb('shell', 'input', 'keyevent', 'KEYCODE_HOME'); adb('shell', 'input', 'keyevent', 'KEYCODE_SLEEP'); };
@@ -63,8 +63,21 @@ for label in nodes:
   expand=next((node for node in container.iter('node') if node.get('resource-id','').endswith('/expand_button') and node.get('content-desc')=='Expand'),None) if container is not None else None
   if expand is None: continue
   candidate=expand;action='expand'
- bounds=[int(number) for number in re.findall(r'\d+',candidate.get('bounds',''))]
+ bounds=[int(number) for number in re.findall(r'\\d+',candidate.get('bounds',''))]
  if len(bounds)==4: result={'action':action,'x':(bounds[0]+bounds[2])//2,'y':(bounds[1]+bounds[3])//2};break
+# Android can hide every child title in a collapsed automatic group. Expand
+# the app group using its visible header, then locate the actual child next poll.
+if result is None:
+ for row in root.iter('node'):
+  if not row.get('resource-id','').endswith('/expandableNotificationRow'): continue
+  descendants=list(row.iter('node'))
+  if not any(n.get('resource-id','').endswith('/notification_children_container') for n in descendants): continue
+  if not any(n.get('text')=='AndroClaw' for n in descendants): continue
+  expand=next((n for n in descendants if n.get('resource-id','').endswith('/expand_button') and n.get('content-desc')=='Expand' and n.get('clickable')=='true'),None)
+  if expand is None: continue
+  bounds=[int(number) for number in re.findall(r'\\d+',expand.get('bounds',''))]
+  if len(bounds)==4:
+   result={'action':'expand','x':(bounds[0]+bounds[2])//2,'y':(bounds[1]+bounds[3])//2};break
 print(json.dumps(result))
 `, title], { input: xml, encoding: 'utf8' }));
     if (!target) { adb('shell', 'cmd', 'statusbar', 'expand-notifications'); return false; }
@@ -74,6 +87,8 @@ print(json.dumps(result))
   writeFileSync(new URL('notification-shade.png', directory), execFileSync('adb', ['exec-out', 'screencap', '-p']));
   adb('shell', 'input', 'tap', String(target.x), String(target.y));
   await delay(500);
+  // A notification can recreate an Activity or a renderer. Reattach to the actual current screen.
+  app.close(); app = await waitDebugApp();
 }
 
 let saved;
@@ -117,7 +132,9 @@ try {
   const quietTag = 'approvals:' + digest(quiet.approval.id);
   await wait('quiet approval alert', () => hasNotice('approvals', quietTag));
   const quietBlock = notices().find(block => block.includes(`tag=${quietTag} `));
-  assert.ok(/groupKey=silent|group=silent|mGroupKey=silent/.test(quietBlock), 'Android must receive the silent notification group');
+  assert.ok(quietBlock.includes('channel=androclaw_notice_approvals_quiet '), 'Quiet hours use the dedicated low-importance channel');
+  assert.ok(/mSound=\s*null/.test(quietBlock), 'Quiet channel must have no sound');
+  assert.ok(/mVibration=\s*null/.test(quietBlock), 'Quiet channel must have no vibration');
   checked('all-day quiet hours produce an actual silent Android notification');
   await gateway.request('exec.approval.resolve', { id: quiet.approval.id, decision: 'deny' });
   wake(); adb('shell', 'am', 'start', '-n', `${APP}/com.openclaw.android.MainActivity`);
@@ -129,9 +146,43 @@ try {
   assert.ok((await gateway.request('exec.approval.list')).some(item => item.id === muted.approval.id));
   await gateway.request('exec.approval.resolve', { id: muted.approval.id, decision: 'deny' });
   checked('disabling approval alerts suppresses Android delivery while the canonical approval remains pending');
+  wake(); adb('shell', 'am', 'start', '-n', `${APP}/com.openclaw.android.MainActivity`);
+  await app.native('notificationPreferences', { approvals: true, quietEnabled: false });
+  const job = await gateway.request('cron.add', { name: 'Native scheduled-result fixture', enabled: true, schedule: { kind: 'at', at: new Date(Date.now() + 3600000).toISOString() }, sessionTarget: 'isolated', wakeMode: 'now', payload: { kind: 'agentTurn', message: 'Native scheduled-result fixture. Run the deterministic echo tool.' }, delivery: { mode: 'none' } });
+  jobs.add(job.id); away();
+  await gateway.request('cron.run', { id: job.id, mode: 'force' });
+  let taskRun;
+  await wait('actual stored scheduled result', async () => {
+    for (const item of await gateway.request('exec.approval.list')) {
+      if (item.request?.sessionKey?.includes(job.id)) await gateway.request('exec.approval.resolve', { id: item.id, decision: 'allow-once' });
+    }
+    taskRun = (await gateway.request('cron.runs', { id: job.id, limit: 5 })).entries?.find(run => run.action === 'finished' || run.status);
+    return !!taskRun;
+  }, 120000);
+  const taskTag = 'tasks:' + digest(taskRun.sessionKey || job.id);
+  await wait('scheduled-result notification', () => hasNotice('tasks', taskTag));
+  await tapNotice('Scheduled tasks');
+  await wait('scheduled-result deep link', () => app.evaluate(`location.hash.includes(${JSON.stringify(job.id)}) && !!document.querySelector('[role="dialog"]')`));
+  checked('real background cron execution stores a result and its Android alert opens the exact task result sheet');
+  // Android's Don't keep activities setting destroys the UI, leaving the foreground service intact.
+  const oldFinish = adb('shell', 'settings', 'get', 'global', 'always_finish_activities');
+  try {
+    adb('shell', 'settings', 'put', 'global', 'always_finish_activities', '1');
+    away(); await delay(1200); app.close();
+    const cold = await startTurn('Native Activity-destroyed notification fixture.');
+    await wait('alert with Activity destroyed', () => hasNotice('approvals', 'approvals:' + digest(cold.approval.id)));
+    await tapNotice('Approval needed');
+    await wait('cold approval navigation', () => app.evaluate(`location.hash.includes(${JSON.stringify(cold.approval.id)}) && !!document.querySelector('.focused-approval')`));
+    assert.ok((await gateway.request('exec.approval.list')).some(item => item.id === cold.approval.id));
+    await gateway.request('exec.approval.resolve', { id: cold.approval.id, decision: 'deny' });
+    checked('native observer delivers while Android destroys the Activity; tapping recreates the UI at the exact unapproved request');
+  } finally {
+    adb('shell', 'settings', oldFinish === 'null' ? 'delete' : 'put', 'global', 'always_finish_activities', ...(oldFinish === 'null' ? [] : [oldFinish]));
+    app.close(); app = await waitDebugApp();
+  }
   record.ok = true;
   console.log(JSON.stringify(record, null, 2));
-} finally {
+} catch (error) { record.error = error.message; throw error; } finally {
   record.routingAudit = await app.evaluate('window.__notificationQa').catch(() => []);
   for (const sessionKey of created) await gateway.request('chat.abort', { sessionKey }).catch(() => {});
   for (const id of jobs) await gateway.request('cron.remove', { id }).catch(() => {});

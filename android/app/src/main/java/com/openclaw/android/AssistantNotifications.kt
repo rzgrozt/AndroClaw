@@ -43,6 +43,14 @@ internal class AssistantNotifications(
                 manager.createNotificationChannel(
                     NotificationChannel(channel(id), name, NotificationManager.IMPORTANCE_DEFAULT),
                 )
+                // Quiet hours must also survive Android's automatic notification grouping.
+                // A silent child in an alerting channel can otherwise acquire an alerting summary.
+                manager.createNotificationChannel(
+                    NotificationChannel(channel(id, true), "$name · Quiet", NotificationManager.IMPORTANCE_LOW).apply {
+                        setSound(null, null)
+                        enableVibration(false)
+                    },
+                )
             }
         }
     }
@@ -102,7 +110,7 @@ internal class AssistantNotifications(
             val title = KINDS.getValue(notice.kind)
             val builder =
                 NotificationCompat
-                    .Builder(context, channel(notice.kind))
+                    .Builder(context, channel(notice.kind, silent))
                     .setSmallIcon(R.drawable.ic_notification)
                     .setContentTitle(title)
                     .setContentText(BODIES.getValue(notice.kind))
@@ -191,7 +199,10 @@ internal class AssistantNotifications(
                 "runtime" to "Open runtime settings to review the assistant's status.",
             )
 
-        private fun channel(kind: String) = "androclaw_notice_$kind"
+        private fun channel(
+            kind: String,
+            quiet: Boolean = false,
+        ) = "androclaw_notice_$kind" + if (quiet) "_quiet" else ""
 
         private fun digest(value: String) =
             MessageDigest.getInstance("SHA-256").digest(value.toByteArray()).joinToString("") {

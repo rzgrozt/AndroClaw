@@ -2,6 +2,10 @@
 
 This is an ongoing record, not a delivery acceptance sign-off. Updated: 2026-11-29. Earlier checkpoints below describe the evidence available at that time.
 
+## Expanded notifications — unreleased
+
+The actual native alert scenario passed seven checks: screen-off private approvals, exact approval navigation and explicit Deny, canonical reply navigation, genuinely silent quiet-hour delivery, category suppression without resolving the underlying request, a real background cron result and its exact result sheet, and notification handoff with Android's Don't keep activities enabled. Dedicated quiet channels prevent system grouping from turning silent children into an alerting group. The automation's collapsed-group/coordinate parsing and current-WebView reattachment were repaired. See [the notification record](NOTIFICATIONS.md) and `evidence/2026-11-29-notifications.json`. Discovery/runtime-failure, older Android, and physical-device acceptance remain pending.
+
 ## Native renderer recovery — unreleased
 
 Android's low-memory killer terminated the background Chromium renderer during notification QA. Chromium then killed the whole application because the missing `onRenderProcessGone` handler left that loss unhandled. The Activity now disposes the dead WebView, detaches its bridges, and recreates the screen immediately in the foreground or on return from the background. A pending notification route survives Activity recreation. Queued bridge events cannot evaluate a disposed WebView.

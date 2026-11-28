@@ -1,0 +1,61 @@
+{
+  "at": "2026-11-28T22:05:09.137Z",
+  "device": "API 36 x86_64 emulator, non-root app",
+  "provider": "isolated loopback mock only",
+  "checks": [
+    "actual pending approval posts while backgrounded with the screen off; notification contains no command or prompt",
+    "tapping approval alert opens and highlights the exact request, grants nothing, and Deny cancels its native alert",
+    "actual completed tool turn posts one private reply alert and its Android tap opens the canonical conversation",
+    "all-day quiet hours produce an actual silent Android notification",
+    "disabling approval alerts suppresses Android delivery while the canonical approval remains pending",
+    "real background cron execution stores a result and its Android alert opens the exact task result sheet",
+    "native observer delivers while Android destroys the Activity; tapping recreates the UI at the exact unapproved request"
+  ],
+  "ok": true,
+  "replySession": "agent:main:dashboard:ab2c79d8-c4c5-465d-bfd3-2385f60379e4",
+  "routingAudit": [
+    {
+      "route": {
+        "approvalId": "4a333f8d-52f5-4b93-a2eb-0d49c340d423",
+        "destination": "activity",
+        "sessionKey": "agent:main:dashboard:92e9644d-aa9e-4f5c-9d88-21453c7a6b11"
+      },
+      "hash": "#/activity?approval=a9985acd-30ea-442c-a5a8-f919b5933909"
+    },
+    {
+      "hash": "#/activity?approval=4a333f8d-52f5-4b93-a2eb-0d49c340d423"
+    },
+    {
+      "route": {
+        "destination": "assistant",
+        "sessionKey": "agent:main:dashboard:ab2c79d8-c4c5-465d-bfd3-2385f60379e4"
+      },
+      "hash": "#/activity?approval=4a333f8d-52f5-4b93-a2eb-0d49c340d423"
+    },
+    {
+      "hash": "#/assistant"
+    },
+    {
+      "route": {
+        "destination": "activity",
+        "jobId": "1fd671b9-7e5a-45f0-8200-469f485aac30",
+        "sessionKey": "agent:main:cron:1fd671b9-7e5a-45f0-8200-469f485aac30:run:319ab829-a5de-4afd-b376-645e203cc041"
+      },
+      "hash": "#/assistant"
+    },
+    {
+      "hash": "#/activity?job=1fd671b9-7e5a-45f0-8200-469f485aac30"
+    },
+    {
+      "route": {
+        "approvalId": "248ae6d3-1578-4811-a948-e87d8fe12068",
+        "destination": "activity",
+        "sessionKey": "agent:main:dashboard:95a67497-2647-4dee-aeb4-9c5b0c23138d"
+      },
+      "hash": "#/activity?job=1fd671b9-7e5a-45f0-8200-469f485aac30"
+    },
+    {
+      "hash": "#/activity?approval=248ae6d3-1578-4811-a948-e87d8fe12068"
+    }
+  ]
+}

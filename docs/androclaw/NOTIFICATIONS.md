@@ -10,11 +10,18 @@ Notifications omit message text, commands, paths, and credentials. They use priv
 
 Notification targets pass through a non-exported Activity and a bounded one-shot launch token before reaching the exported main Activity. Taps navigate to canonical state; approval decisions still require an explicit action inside the app. The implementation follows the official OpenClaw Android protected-handoff pattern; its MIT license is retained in APK assets.
 
-## Evidence and limits
+## API 36 emulator verification — unreleased
 
-- Six notification policy/routing unit tests have passed, covering quiet-hour boundaries, category switches, expired approval suppression, generic metadata, silent heartbeat filtering, and one-shot route tokens.
-- Actual approval posting while the debug app was backgrounded and the screen off was observed on API 36 x86_64. An earlier run also verified opening the exact approval and cancelling its alert after an explicit Deny.
-- Reply alerts have been observed. The complete scenario remains failing around notification-shade grouping/selection and reply-target verification. Current results do not prove reliable grouped-alert navigation.
-- Scheduled-result, discovery, critical-failure, quiet-hours delivery, Activity-destroyed operation, and OEM/physical-device notification acceptance remain unverified.
+The actual native notification scenario now passes seven checks using the real Gateway and an isolated deterministic model fixture:
 
-The 0.1 UI labels notifications experimental. Use Assistant history and Activity directly when a tap does not open the expected item. Remaining work belongs to the ongoing product backlog.
+- Screen-off pending approval delivery, with no prompt or command in the Android alert.
+- Android notification taps open and highlight the exact approval; opening grants no permission, and explicit Deny removes the alert.
+- A completed real tool turn posts a private reply alert whose Android tap opens its canonical conversation.
+- All-day quiet hours use a dedicated low-importance, soundless, vibration-free channel. This stays silent through Android automatic grouping; quiet delivery is checked against the actual notification record.
+- Disabling approval alerts suppresses delivery while the canonical request remains pending.
+- A real background cron run stores a result, and its alert opens that exact task result sheet.
+- With Android's Don't keep activities setting enabled, the native observer continues delivery and a tap recreates the UI at the exact unapproved request.
+
+The UI automation now handles collapsed Android notification groups, correct coordinate parsing, and reattaches to the current WebView after a notification tap. The test does not fabricate engine events or invoke PendingIntents directly. See `evidence/2026-11-29-notifications.json` and `tests/androclaw/run-notifications.mjs`.
+
+The observer also survived actual renderer loss in a separate fault-injection scenario; see TEST-REPORT.md. Discovery-event, critical-runtime-failure, older-Android, and OEM/physical-device acceptance remain pending. Notifications remain labelled experimental until those remaining paths are verified.
