@@ -1,10 +1,10 @@
+import './styles/global.css'
 import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Router } from './lib/router'
 import { ProductApp } from './product/ProductApp'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { LocaleContext, getLocale } from './i18n'
-import './styles/global.css'
 import { consumeBack } from './lib/backNavigation'
 import { applyAppearance } from './lib/appearance'
 
