@@ -36,6 +36,12 @@ export function ProductApp() {
     return () => gateway.disconnect()
   }, [onboarded])
   useEffect(() => {
+    const apply = () => { void native('appearance', { theme: localStorage.getItem('androclaw.theme') || 'system' }).catch(() => {}) }
+    const system = matchMedia('(prefers-color-scheme: dark)')
+    apply(); system.addEventListener('change', apply); window.addEventListener('androclaw:appearance', apply)
+    return () => { system.removeEventListener('change', apply); window.removeEventListener('androclaw:appearance', apply) }
+  }, [])
+  useEffect(() => {
     if (!onboarded) return
     let current = true
     const open = () => { void native<{ route?: { destination: string; sessionKey?: string; jobId?: string; approvalId?: string } }>('consumeNotificationRoute').then(({ route }) => {

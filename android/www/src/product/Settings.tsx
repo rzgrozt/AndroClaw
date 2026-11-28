@@ -25,7 +25,7 @@ export function Settings() {
   async function setPreference(name: string, value: boolean) {
     try { await native('preferences', { [name]: value }); setRuntime(await native<RuntimeState>('runtime')) } catch (e) { setError(errorText(e)) }
   }
-  function changeTheme(value: string) { setTheme(value); localStorage.setItem('androclaw.theme', value); document.documentElement.dataset.theme = value }
+  function changeTheme(value: string) { setTheme(value); localStorage.setItem('androclaw.theme', value); document.documentElement.dataset.theme = value; window.dispatchEvent(new Event('androclaw:appearance')) }
   if (panel === 'tools' || panel === 'diagnostics' || panel === 'storage') return <div className="legacy-panel"><button className="text-button" onClick={() => setPanel('')}>← Settings</button>{panel === 'tools' ? <SettingsTools /> : panel === 'diagnostics' ? <SettingsStatus /> : <SettingsStorage />}</div>
   return <div className="page-content">
     <div className="page-intro"><p className="eyebrow">SETTLE IN</p><h1>Just <em>your way.</em></h1><p>Your models, your boundaries, your little preferences.</p></div>

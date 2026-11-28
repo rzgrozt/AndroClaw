@@ -216,3 +216,46 @@ body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sa
 .verified-connection { display: flex; align-items: center; gap: 10px; padding: 16px 0; color: var(--green); font-size: 14px; }
 .provider-privacy { margin-top: 24px !important; }
 @media (max-width: 340px) { .provider-grid { grid-template-columns: 1fr; }.provider-card { min-height: 110px !important; }.chosen-provider { padding: 10px; gap: 8px; } }
+
+.onboarding { height: 100%; min-height: 0; max-width: 560px; padding: 0 22px 20px; overflow-y: auto; overscroll-behavior-y: contain; scroll-padding-top: 24px; }
+.setup-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 0 18px; flex-shrink: 0; }
+.setup-header > span { font-size: 9px; color: var(--quiet); letter-spacing: .09em; }
+.setup-header .brand { font-size: 16px; gap: 9px; }
+.setup-stepper { display: flex; list-style: none; padding: 0 0 20px; gap: 10px; border-bottom: 1px solid var(--line); margin: 0; flex-shrink: 0; }
+.setup-stepper li { display: flex; align-items: center; gap: 6px; flex: 1; color: var(--quiet); font-size: 10px; white-space: nowrap; }
+.setup-stepper li > span { display: grid; place-items: center; border: 1px solid var(--line); width: 21px; height: 21px; border-radius: 50%; font-size: 10px; flex-shrink: 0; }
+.setup-stepper .current { color: var(--ink); font-weight: 600; }
+.setup-stepper .current > span, .setup-stepper .complete > span { background: var(--green); color: var(--green-ink); border-color: var(--green); }
+.onboard-content { margin: 0; padding: 30px 0 24px; flex: 1 0 auto; }
+.androclaw .onboarding h1 { font-family: inherit; font-size: clamp(28px, 7.5vw, 36px); line-height: 1.18; font-weight: 600; letter-spacing: -.045em; }
+.androclaw .onboarding .lead { font-size: 14px; margin: 12px 0 26px; line-height: 1.65; }
+.androclaw .onboarding .eyebrow { font-size: 9px; margin-bottom: 12px; letter-spacing: .1em; }
+.androclaw .setup-welcome h1 { font-size: 41px; font-weight: 500; }
+.setup-illustration { display: flex; align-items: center; justify-content: center; position: relative; min-height: 120px; margin: 0 0 28px; border-radius: 20px; border: 1px solid var(--line); background: radial-gradient(ellipse at 50% 100%, var(--tint), transparent 75%); }
+.setup-phone { position: relative; display: grid; place-items: center; width: 53px; height: 80px; border: 1.5px solid var(--green); border-radius: 13px; color: var(--green); font: italic 38px Georgia, serif; transform: rotate(-9deg); background: var(--paper); }
+.setup-phone-dot { position: absolute; width: 15px; height: 3px; border-radius: 5px; background: var(--green); top: 7px; }
+.setup-orbit { position: absolute; top: 18px; left: calc(50% + 33px); color: var(--green); font-size: 26px; }
+.setup-facts { margin: 24px 0; display: grid; gap: 18px; }
+.setup-facts > div { display: flex; gap: 13px; }
+.setup-facts > div > span { font: 12px ui-monospace, monospace; color: var(--green); padding-top: 3px; }
+.setup-facts strong { display: block; font-size: 13px; font-weight: 600; }
+.setup-facts small { display: block; font-size: 12px; color: var(--quiet); line-height: 1.5; margin-top: 3px; }
+.setup-requirements { display: flex; flex-wrap: wrap; gap: 7px; padding: 15px 0; border-top: 1px solid var(--line); }
+.setup-requirements span { font-size: 10px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; color: var(--quiet); }
+.installation-card { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); padding: 19px 16px; margin-top: 22px; }
+.install-card-heading { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.androclaw .install-time { color: var(--quiet); font-size: 11px; margin: 12px 0 20px; }
+.install-checklist { list-style: none; padding: 0; display: grid; gap: 17px; }
+.install-checklist li { display: flex; align-items: flex-start; gap: 10px; color: var(--quiet); }
+.install-checklist li > span { width: 21px; height: 21px; border: 1px solid var(--line); border-radius: 50%; display: grid; place-items: center; font-size: 10px; flex-shrink: 0; }
+.install-checklist strong { display: block; font-size: 12px; font-weight: 500; }
+.install-checklist small { display: block; font-size: 11px; margin-top: 4px; line-height: 1.5; }
+.install-checklist .active { color: var(--ink); }
+.install-checklist .active > span { color: var(--green-ink); background: var(--green); border-color: var(--green); }
+.install-checklist .done { color: var(--green); }
+.install-checklist .done > span { background: var(--tint); border-color: transparent; }
+.installation-details { border: 1px solid var(--line); border-radius: 10px; padding: 14px; font: 11px/1.7 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--quiet); }
+.installation-card progress { width: 100%; height: 6px; accent-color: var(--green); margin-top: 18px; }
+.setup-ready-symbol { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; font-size: 28px; color: var(--green); background: var(--tint); margin-bottom: 28px; }
+.onboarding .onboard-footer { padding: 16px 0 0; flex-shrink: 0; font-size: 8px; letter-spacing: .08em; }
+@media (min-width: 700px) { .onboarding { padding: 0 32px 24px; }.onboard-content { padding-top: 36px; } }

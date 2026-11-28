@@ -86,14 +86,22 @@ class AssistantBridge(
             "dictate" -> activity.dictate(prefs.getBoolean("voice_prefer_offline", true))
             "copy" -> transferText(args, share = false)
             "share" -> transferText(args, share = true)
-            else -> notificationOperation(operation, args)
+            else -> interactionOperation(operation, args)
         }
 
-    private fun notificationOperation(
+    private fun appearance(args: JsonObject): Boolean {
+        val theme = args.get("theme")?.asString ?: "system"
+        require(theme in setOf("light", "dark", "system"))
+        activity.runOnUiThread { activity.applyAppearance(theme) }
+        return true
+    }
+
+    private fun interactionOperation(
         operation: String,
         args: JsonObject,
     ): Any =
         when (operation) {
+            "appearance" -> appearance(args)
             "notificationSettings" -> notifications.status()
             "notificationPreferences" -> {
                 notifications.update(args)

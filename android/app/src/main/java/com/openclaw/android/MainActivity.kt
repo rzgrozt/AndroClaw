@@ -6,6 +6,8 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.content.res.Configuration
+import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
 import android.view.Gravity
@@ -21,6 +23,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import com.openclaw.android.databinding.ActivityMainBinding
 import com.termux.terminal.TerminalSession
 import com.termux.terminal.TerminalSessionClient
@@ -65,6 +68,9 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applyAppearance(
+            getSharedPreferences(OpenClawService.PREFS, MODE_PRIVATE).getString("ui_theme", "system") ?: "system",
+        )
 
         bootstrapManager = BootstrapManager(this)
         eventBridge = EventBridge(binding.webView)
@@ -110,6 +116,27 @@ class MainActivity : AppCompatActivity() {
         }
         if (isInstalled) startInstalledTerminal(scriptUpdate)
         // else: WebView shows setup UI, user triggers startSetup via JsBridge
+    }
+
+    @Suppress("DEPRECATION")
+    internal fun applyAppearance(theme: String) {
+        val dark =
+            when (theme) {
+                "dark" -> true
+                "light" -> false
+                else ->
+                    resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+                        Configuration.UI_MODE_NIGHT_YES
+            }
+        val color = Color.parseColor(if (dark) "#111a16" else "#f6f7f3")
+        window.statusBarColor = color
+        window.navigationBarColor = color
+        binding.webView.setBackgroundColor(color)
+        WindowCompat.getInsetsController(window, binding.root).apply {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
+        }
+        getSharedPreferences(OpenClawService.PREFS, MODE_PRIVATE).edit().putString("ui_theme", theme).apply()
     }
 
     /**
