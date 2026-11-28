@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="480" viewBox="0 0 1280 480" role="img" aria-labelledby="title description">
+  <title id="title">AndroClaw — Your assistant. At home on Android.</title>
+  <desc id="description">Cream and sage AndroClaw branding. A personal assistant with an on-device OpenClaw runtime, local workspace, and multiple model providers.</desc>
+  <rect width="1280" height="480" rx="32" fill="#f7f8f2"/>
+  <rect x="20" y="20" width="1240" height="440" rx="22" fill="none" stroke="#dfe5d9"/>
+  <circle cx="78" cy="81" r="5" fill="#7f9b73"/>
+  <text x="94" y="86" font-family="Arial, sans-serif" font-size="13" letter-spacing="3" fill="#647360">A LITTLE MORE AT HOME</text>
+  <text x="70" y="210" font-family="Georgia, serif" font-size="98" letter-spacing="-5" fill="#283229">AndroClaw</text>
+  <text x="75" y="275" font-family="Georgia, serif" font-size="36" fill="#283229">Your assistant.</text>
+  <text x="75" y="323" font-family="Georgia, serif" font-style="italic" font-size="36" fill="#475e50">At home on Android.</text>
+  <g font-family="Arial, sans-serif" font-size="13" fill="#596751">
+    <rect x="74" y="377" width="139" height="36" rx="18" fill="#e9eee2"/>
+    <text x="94" y="400">Local workspace</text>
+    <rect x="225" y="377" width="188" height="36" rx="18" fill="#e9eee2"/>
+    <text x="245" y="400">No separate Termux app</text>
+    <rect x="425" y="377" width="133" height="36" rx="18" fill="#e9eee2"/>
+    <text x="445" y="400">Multi-provider</text>
+  </g>
+  <circle cx="1020" cy="218" r="128" fill="none" stroke="#dfe5d9"/>
+  <circle cx="1020" cy="218" r="157" fill="none" stroke="#e9ede3"/>
+  <g transform="translate(924 122) scale(1.78)">
+    <path fill="#475e50" d="M25 0H83Q108 0 108 25V83Q108 108 83 108H25Q0 108 0 83V25Q0 0 25 0Z"/>
+    <path fill="#faf8f1" fill-rule="evenodd" d="M57 36C45 33 31 44 31 59C31 71 40 77 51 73C56 71 59 68 61 65L59 73L69 73L78 36L68 36L66 43C64 39 61 37 57 36ZM54 46C60 46 62 51 60 58C58 65 53 68 48 66C41 64 42 58 44 53C46 48 49 46 54 46Z"/>
+  </g>
+  <text x="1020" y="404" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" letter-spacing="2.3" fill="#647360">A WORKSPACE OF YOUR OWN</text>
+</svg>

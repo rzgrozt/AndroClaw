@@ -1,0 +1,45 @@
+name: Device test / bug report
+description: Report a reproducible issue from AndroClaw on your Android device.
+title: "[0.1] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: "Thank you for testing. Remove keys, tokens, OAuth codes, personal messages, and private configuration from anything you share."
+  - type: input
+    id: device
+    attributes:
+      label: Phone and Android version
+      placeholder: "Phone model · Android version"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: AndroClaw version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: Provider and model
+      description: "Names only; never include credentials."
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: "Include the screen/action and whether the app was backgrounded or the screen was off."
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Redacted screenshots or observations
+      description: "Mention battery settings, network changes, and error messages. Review everything for private information."
