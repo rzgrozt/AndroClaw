@@ -6,6 +6,8 @@ import { errorText, useGateway } from './hooks'
 export function useConversation(sessionKey: string, revision: number) {
   const connection = useGateway()
   const [state, setState] = useState(() => emptyConversation(sessionKey))
+  const [loadedOwner, setLoadedOwner] = useState('')
+  const owner = `${connection.epoch}:${sessionKey}`
   useEffect(() => {
     if (!sessionKey || connection.status !== 'ready' || !connection.supported('sessions.messages.subscribe')) return
     const epoch = connection.epoch
@@ -29,9 +31,9 @@ export function useConversation(sessionKey: string, revision: number) {
       const read = ++reads
       const atStart = events
       void gateway.request<ChatHistory>('chat.history', { sessionKey, limit: 200 }).then(history => {
-        if (current && read === reads) setState(previous => adoptHistory(owned(previous), history, events === atStart))
+        if (current && read === reads) { setState(previous => adoptHistory(owned(previous), history, events === atStart)); setLoadedOwner(owner) }
       }).catch(error => {
-        if (current && read === reads) setState(previous => ({ ...owned(previous), readError: errorText(error) }))
+        if (current && read === reads) { setState(previous => ({ ...owned(previous), readError: errorText(error) })); setLoadedOwner(owner) }
       })
     }
     const stop = gateway.on(event => {
@@ -47,10 +49,10 @@ export function useConversation(sessionKey: string, revision: number) {
     })
     load()
     return () => { current = false; stop() }
-  }, [sessionKey, revision, connection, connection.status, connection.epoch])
+  }, [sessionKey, revision, connection, connection.status, connection.epoch, owner])
   const visible = state.sessionKey === sessionKey ? state : emptyConversation(sessionKey)
   return {
-    ...visible, error: visible.error || visible.readError,
+    ...visible, loading: !!sessionKey && connection.status === 'ready' && loadedOwner !== owner && !visible.messages.length && !visible.stream && !visible.runId && !visible.readError, error: visible.error || visible.readError,
     trackRun: (owner: string, runId: string) => setState(previous => ({ ...(previous.sessionKey === owner ? previous : emptyConversation(owner)), runId, error: '' })),
   }
 }
