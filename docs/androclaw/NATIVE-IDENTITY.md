@@ -1,0 +1,11 @@
+# Native Gateway device identity
+
+`NativeDeviceIdentity` stores a persistent Ed25519 seed encrypted with an AES-256-GCM key owned by Android Keystore. The non-exportable wrapping key uses alias `androclaw.notification.identity.v1`. The versioned envelope is an owner-only file named `notification-identity-v1.enc` in Android private application storage; replacement is atomic and generation is serialized across instances.
+
+`NativeDeviceSigner` uses Bouncy Castle's lightweight Ed25519 API without registering or replacing an Android security provider. Device IDs are SHA-256 fingerprints of the raw public key. The signed v3 payload binds the client ID/mode, role, requested scopes, timestamp, token, fresh Gateway nonce, platform and device family. Private seeds and signatures are kept out of diagnostics.
+
+The selected engine binds approval visibility to initiating or explicitly authorized reviewer devices. Cross-session notification observation requires the owner's administrative visibility. The consumer transport must restrict its methods to reads and subscriptions; this identity does not authorize automatic approval decisions. Transport and notification integration are tracked as a separate feature.
+
+This implementation follows the official OpenClaw Android [device identity store](https://github.com/openclaw/openclaw/blob/6ea542fd97e2876aa4c871ccc494ed5419a03c5c/apps/android/app/src/main/java/ai/openclaw/app/gateway/DeviceIdentityStore.kt) and [v3 payload contract](https://github.com/openclaw/openclaw/blob/6ea542fd97e2876aa4c871ccc494ed5419a03c5c/apps/android/app/src/main/java/ai/openclaw/app/gateway/DeviceAuthPayload.kt). OpenClaw's MIT notice and the Bouncy Castle dependency license are included in APK assets under `licenses/`.
+
+Verification on 2026-11-28: both `NativeDeviceSignerTest` cases passed on the host JVM. They check RFC 8032 section 7.1's independent Ed25519 vector and the exact v3 envelope, including changed-nonce signatures. The original vector fixture had one missing hex nibble; the failing test detected it, and the corrected published vector now passes. Android Keystore behavior and transport admission are separate emulator checks, not implied by these JVM results.
