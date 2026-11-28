@@ -1,0 +1,31 @@
+# Encrypted backup and restore implementation
+
+Status: in progress. This document records the intended invariants; it is not a completion claim.
+
+The payload remains an OpenClaw state/workspace archive, using its manifest and asset mapping. Android supplies passphrase encryption, system document pickers, pause/resume coordination, and transactional restoration. Conversations and memories remain in their canonical engine files.
+
+## Required behavior
+
+- Export a complete supported state snapshot, including provider credentials and conversation transcripts, encrypted before it leaves private app storage. Never export plaintext through the Android picker.
+- Use the existing Android backup adapter where practical; preserve the upstream canonical archive format. Stop the owned Gateway before a snapshot or state replacement and reject a competing installation/update. Do not stop an unrelated Gateway.
+- Derive a 256-bit key with PBKDF2-HMAC-SHA256 and a fresh random salt; use authenticated AES-GCM with a fresh nonce and authenticated version header. The existing Bouncy Castle dependency provides these operations on every supported Android API, including API 24/25. Never persist the passphrase or derived key.
+- Read and write with bounded buffers and enforce limits on actual bytes, archive expansion, entry count, and metadata. File-provider size metadata is not trusted.
+- Import only a user-selected document. Authenticate the entire encrypted payload before extracting it or changing canonical state. An incorrect passphrase, damaged/truncated archive, unsupported version, unsafe path/link, or insufficient storage leaves current data intact.
+- Validate the canonical manifest and restore into private staging first. Rewrite supported device-specific state/workspace paths. Reject unsupported mappings rather than silently dropping data.
+- Keep a recoverable previous state and a durable restore journal during replacement. Recover interruptions before restarting the Gateway. Preserve the previous runtime preference and restore it after the operation.
+- Show actual operation stages in a focused Settings detail view using the existing tokens, sheets, confirmation host, icons, and motion preferences. Require an explicit replacement confirmation after archive verification. Cancellation and failures need clear recovery actions.
+- Test wrong passphrases, tampering, truncation, oversized input, traversal, unsafe links, compatibility rejection, restore rollback/interruption, real document pickers, and an actual emulator state round trip.
+
+## References
+
+- [OpenClaw backup format and commands](https://docs.openclaw.ai/cli/backup)
+- [Android cryptography](https://developer.android.com/privacy-and-security/cryptography)
+- [Android document picker access](https://developer.android.com/training/data-storage/shared/documents-files)
+- [Android SecretKeyFactory algorithm availability](https://developer.android.com/reference/javax/crypto/SecretKeyFactory)
+- [OWASP password-based key derivation guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
+
+## Envelope implemented
+
+`BackupCipher.kt` implements format `ANDRBAK1`: an 8-byte ASCII version marker, 32-byte random salt, 12-byte random nonce, then AES-256-GCM ciphertext with a 128-bit tag. The complete header is authenticated additional data. The key uses PBKDF2-HMAC-SHA256 with 600,000 iterations and UTF-8 passphrase bytes. Current size bound is 2 GiB of archive plaintext. Processing uses bounded 64 KiB buffers; neither passphrases nor derived keys are written to storage.
+
+Eight native JVM tests passed: independent Python cryptography fixtures (ASCII and Unicode passphrases), standard-JCA interoperability, fresh salt/nonce, wrong passphrase, header/ciphertext/tag tampering, truncation, byte bounds, empty/multi-buffer streams, and passphrase bounds. Kotlin lint and detekt passed. Android document-picker export, authenticated staging, archive mapping, transactional restore, and product UI remain in progress; encryption unit tests do not establish backup/restore acceptance.
