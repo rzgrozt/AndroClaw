@@ -4,7 +4,7 @@ import { ArrowLeft, ChevronRight, Sparkles, type LucideIcon } from 'lucide-react
 import type { ReactNode } from 'react'
 
 export function PageHeader({ eyebrow, title, description, action, back }: { eyebrow: string; title: string; description?: string; action?: ReactNode; back?: () => void }) {
-  return <header className="page-header"><div className="page-header-top">{back ? <button className="icon-button" aria-label="Back to Settings" onClick={back}><ArrowLeft size={20} /></button> : <p className="eyebrow">{eyebrow}</p>}{action || <span className="brand-mark" aria-hidden="true">a</span>}</div><h1>{title}</h1>{description && <p>{description}</p>}</header>
+  return <header className="product-page-header"><div className="product-page-header-top">{back ? <button className="icon-button" aria-label="Back to Settings" onClick={back}><ArrowLeft size={20} /></button> : <p className="eyebrow">{eyebrow}</p>}{action || <span className="brand-mark" aria-hidden="true">a</span>}</div><h1>{title}</h1>{description && <p>{description}</p>}</header>
 }
 export function IconTile({ icon: Icon, tone = '' }: { icon: LucideIcon; tone?: string }) { return <span className={`icon-tile ${tone}`} aria-hidden="true"><Icon size={20} strokeWidth={1.7} /></span> }
 export function EmptyState({ icon: Icon, title, children, compact = false }: { icon: LucideIcon; title: string; children: ReactNode; compact?: boolean }) {
@@ -21,5 +21,6 @@ export function AssistantOrb() {
   return <div className="assistant-seal" aria-hidden="true"><svg viewBox="0 0 56 56" width="42" height="42" fill="none"><path d="M28 9c-9 0-16 8-16 18 0 9 6 16 13 16 9 0 12-10 10-17-2-8-10-12-16-8" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" /><path d="M43 16c-7-7-18-4-23 4-5 8-3 18 3 21 8 4 16-2 18-10 2-8-3-15-9-16" stroke="currentColor" strokeOpacity=".6" strokeWidth="2.3" strokeLinecap="round" /></svg><span><Sparkles size={11} /></span></div>
 }
 export function Segmented({ value, options, onChange, label, id }: { value: string; options: { value: string; label: string; icon?: LucideIcon }[]; onChange(value: string): void; label: string; id: string }) {
-  return <div className="segmented" role="group" aria-label={label}>{options.map(option => <button key={option.value} aria-pressed={value === option.value} onClick={() => onChange(option.value)}>{value === option.value && <motion.span className="segmented-active" layoutId={id} transition={transitions.navigation} />}{option.icon && <option.icon size={16} aria-hidden="true" />}{option.label}</button>)}</div>
+  const index = Math.max(0, options.findIndex(option => option.value === value))
+  return <div className="segmented" role="group" aria-label={label} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}><motion.span className="segmented-active" aria-hidden="true" style={{ width: `calc((100% - 8px) / ${options.length})` }} initial={false} animate={{ x: `${index * 100}%` }} transition={transitions.navigation} />{options.map(option => <button key={option.value} aria-pressed={value === option.value} onClick={() => onChange(option.value)}>{option.icon && <option.icon size={16} aria-hidden="true" />}{option.label}</button>)}</div>
 }

@@ -1,6 +1,6 @@
 import { transitions } from '../lib/motion'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { LayoutGroup, MotionConfig, motion } from 'motion/react'
+import { MotionConfig, motion } from 'motion/react'
 import { MessageCircle, Activity as ActivityIcon, BrainCircuit, SlidersHorizontal } from 'lucide-react'
 import { bridge } from '../lib/bridge'
 import { gateway } from '../lib/gateway'
@@ -56,10 +56,10 @@ export function ProductApp() {
     <div className="androclaw"><div className="ambient-layer" aria-hidden="true" />
       {!onboarded ? <Onboarding onComplete={() => { localStorage.setItem('androclaw.onboarded', '1'); setOnboarded(true); navigate('/assistant') }} /> : <div className="app-shell">
         <div className="destination">{destinations.map(destination => <motion.div key={destination} className="tab-surface" data-destination={destination} hidden={tab !== destination} initial={false} animate={tab === destination ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}>{pages[destination]}</motion.div>)}</div>
-        <div className="dock-wrap"><LayoutGroup id="androclaw-navigation"><nav className="bottom-nav glass-chrome" aria-label="Main navigation">{destinations.map(destination => {
+        <div className="dock-wrap"><nav className="bottom-nav glass-chrome" aria-label="Main navigation"><motion.span className="nav-active-surface" aria-hidden="true" initial={false} animate={{ x: `${destinations.indexOf(tab) * 100}%` }} transition={transitions.navigation} />{destinations.map(destination => {
           const Icon = navIcons[destination]
-          return <motion.button key={destination} whileTap={{ scale: .94 }} aria-current={tab === destination ? 'page' : undefined} className={tab === destination ? 'active' : ''} onClick={() => navigate(`/${destination}`)}>{tab === destination && <motion.span className="nav-active-surface" layoutId="active-destination" transition={transitions.navigation} />}<span className="nav-icon"><Icon size={21} strokeWidth={tab === destination ? 2 : 1.6} aria-hidden="true" />{destination === 'activity' && pendingApprovals.items.length > 0 && <span className="nav-badge" aria-label={`${pendingApprovals.items.length} pending approvals`}>{pendingApprovals.items.length}</span>}</span><span>{destination.charAt(0).toUpperCase() + destination.slice(1)}</span></motion.button>
-        })}</nav></LayoutGroup></div>
+          return <motion.button key={destination} whileTap={{ scale: .94 }} aria-current={tab === destination ? 'page' : undefined} className={tab === destination ? 'active' : ''} onClick={() => navigate(`/${destination}`)}><span className="nav-icon"><Icon size={21} strokeWidth={tab === destination ? 2 : 1.6} aria-hidden="true" />{destination === 'activity' && pendingApprovals.items.length > 0 && <span className="nav-badge" aria-label={`${pendingApprovals.items.length} pending approvals`}>{pendingApprovals.items.length}</span>}</span><span>{destination.charAt(0).toUpperCase() + destination.slice(1)}</span></motion.button>
+        })}</nav></div>
       </div>}
       <div className="overlay-layer" /><ConfirmationHost />
     </div>
