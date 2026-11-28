@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react'
 import { gateway } from '../lib/gateway'
-import { useResource, errorText } from './hooks'
+import { useResource, useGateway, errorText } from './hooks'
 import { ApprovalList } from './Approvals'
+import { useRoute } from '../lib/router'
 
 interface Job { id: string; name: string; description?: string; enabled: boolean; schedule: { kind: string; expr?: string; everyMs?: number; at?: string }; nextRunAtMs?: number; state?: { nextRunAtMs?: number; lastStatus?: string; lastError?: string }; configRevision?: string }
 interface ActivityRow { id: string; title: string; detail: string; at: number }
 export function Activity() {
+  const { path } = useRoute()
+  const connection = useGateway()
+  const target = new URLSearchParams(path.split('?')[1])
+  const targetJob = target.get('job') || ''
   const [revision, setRevision] = useState(0)
   const schedules = useResource<{ jobs: Job[] }>('cron.list', { includeDisabled: true }, revision)
   const [events, setEvents] = useState<ActivityRow[]>([])
@@ -17,6 +22,12 @@ export function Activity() {
   const [repeat, setRepeat] = useState('once')
   const [busy, setBusy] = useState(false)
   const [runs, setRuns] = useState<{ ts?: number; status?: string; summary?: string; error?: string }[]>([])
+  useEffect(() => {
+    if (!targetJob || connection.status !== 'ready') return
+    let current = true
+    void gateway.request<{ entries?: typeof runs }>('cron.runs', { id: targetJob, limit: 20 }).then(result => { if (current) setRuns(result.entries || []) }).catch(e => { if (current) setError(errorText(e)) })
+    return () => { current = false }
+  }, [targetJob, connection, connection.status, connection.epoch])
   useEffect(() => gateway.on(event => {
     const payload = event.payload as Record<string, unknown> | undefined
     if (event.event === 'androclaw.reconnected' || event.event === 'androclaw.gap') { setRevision(value => value + 1); return }
@@ -39,7 +50,7 @@ export function Activity() {
   return <div className="page-content">
     <div className="page-intro"><p className="eyebrow">A LITTLE HELP, EVEN WHEN YOU ARE AWAY</p><h1>In <em>motion.</em></h1><p>Schedules, live work, and the decisions that need you.</p></div>
     {error && <p className="error" role="alert">{error}</p>}
-    <ApprovalList />
+    <ApprovalList focusId={target.get('approval') || undefined} />
     <section><div className="section-heading"><h2>On the horizon</h2><button className="text-button" onClick={() => setCreating(value => !value)}>{creating ? 'Close' : '＋ Schedule'}</button></div>
       {creating && <form className="inset-panel" onSubmit={e => { e.preventDefault(); void create() }}><label>Name<input value={name} onChange={e => setName(e.target.value)} maxLength={200} required /></label><label>What should your assistant do?<textarea value={message} rows={3} onChange={e => setMessage(e.target.value)} maxLength={20_000} required /></label><label>When<input type="datetime-local" value={time} onChange={e => setTime(e.target.value)} required /></label><label>Repeat<select value={repeat} onChange={e => setRepeat(e.target.value)}><option value="once">Just once</option><option value="daily">Every day at this local time</option></select></label><p className="fine-print">This runs through OpenClaw on this phone. Cloud model usage and background battery restrictions apply.</p><button className="primary wide" disabled={busy} type="submit">Create schedule</button></form>}
       {schedules.error && <p className="error">{schedules.error}</p>}

@@ -7,6 +7,7 @@ import { errorText } from './hooks'
 import { SettingsStorage } from '../screens/SettingsStorage'
 import { SettingsTools } from '../screens/SettingsTools'
 import { SettingsStatus } from '../screens/SettingsStatus'
+import { NotificationSettings } from './NotificationSettings'
 
 export function Settings() {
   const [runtime, setRuntime] = useState<RuntimeState | null>(null)
@@ -35,6 +36,7 @@ export function Settings() {
       <div className="setting-row"><span><b>Keep the phone awake</b><small>Optional partial wake lock; uses more battery</small></span><button className={`toggle ${runtime?.wakeLock ? 'on' : ''}`} aria-label="Keep the phone awake" aria-pressed={!!runtime?.wakeLock} onClick={() => void setPreference('wakeLock', !runtime?.wakeLock)}><span /></button></div>
       <button className="setting-row" onClick={() => bridge.call('requestBatteryOptimizationExclusion')}><span><b>Battery preferences</b><small>Review Android restrictions on background work</small></span><span>↗</span></button><p className="fine-print">Force-stop, Doze, and manufacturer battery management can interrupt background work. A foreground notification does not guarantee a healthy Gateway.</p>
     </section>
+    <NotificationSettings />
     <section><h2>A familiar voice</h2><p>Dictation uses your Android speech service and only fills the message draft. You choose when to send it. Your speech service may process audio online.</p>
       <div className="setting-row"><span><b>Prefer offline dictation</b><small>Requests an offline recognizer when your Android service supports it</small></span><button className={`toggle ${runtime?.preferOfflineVoice !== false ? 'on' : ''}`} aria-label="Prefer offline dictation" aria-pressed={runtime?.preferOfflineVoice !== false} onClick={() => void setPreference('preferOfflineVoice', runtime?.preferOfflineVoice === false)}><span /></button></div>
     </section>

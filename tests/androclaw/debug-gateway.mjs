@@ -5,7 +5,7 @@ import WebSocket from '../../android/www/node_modules/ws/wrapper.mjs';
 import { GatewayProtocolClient, GatewayBrowserDeviceAuthLifecycle, MIN_CLIENT_PROTOCOL_VERSION, PROTOCOL_VERSION } from '../../android/www/node_modules/@openclaw/gateway-client/dist/browser.mjs';
 import { adb, waitDebugApp } from './android-webview.mjs';
 
-export async function connectDebugGateway() {
+export async function connectDebugGateway({ backend = false } = {}) {
   assert.equal(adb('shell', 'getprop', 'ro.kernel.qemu'), '1', 'Integration writes are emulator-only');
   const page = await waitDebugApp();
   let connection;
@@ -16,7 +16,7 @@ export async function connectDebugGateway() {
   const raw = publicKey.export({ type: 'spki', format: 'der' }).subarray(-32);
   const identity = { deviceId: createHash('sha256').update(raw).digest('hex'), publicKey: raw.toString('base64url'), sign: async payload => sign(null, Buffer.from(payload), privateKey).toString('base64url') };
   const auth = new GatewayBrowserDeviceAuthLifecycle({ loadIdentity: async () => identity, tokenStore: { load: () => null, store: () => {}, clear: () => {} } });
-  const info = { id: 'openclaw-control-ui', version: 'androclaw-integration', platform: 'android', mode: 'webchat' };
+  const info = { id: backend ? 'gateway-client' : 'openclaw-control-ui', version: 'androclaw-integration', platform: 'android', mode: backend ? 'backend' : 'webchat' };
   const listeners = new Set();
   let resolve, reject;
   const ready = new Promise((yes, no) => { resolve = yes; reject = no; });
@@ -29,6 +29,7 @@ export async function connectDebugGateway() {
       return { isOpen: () => socket.readyState === WebSocket.OPEN, send: data => socket.send(data), close: (code, reason) => socket.close(code, reason) };
     },
     buildConnectPlan: async ({ nonce, challengeTs }) => {
+      if (backend) return { params: { minProtocol: MIN_CLIENT_PROTOCOL_VERSION, maxProtocol: PROTOCOL_VERSION, client: info, role: 'operator', scopes: ['operator.read', 'operator.approvals'], auth: { ...(connection.token ? { token: connection.token } : {}), ...(connection.password ? { password: connection.password } : {}) }, caps: ['approvals', 'health-summary'] } };
       const plan = await auth.buildPlan({ client: info, role: 'operator', defaultScopes: ['operator.admin', 'operator.read', 'operator.write', 'operator.approvals', 'operator.pairing'], token: connection.token, password: connection.password, nonce, challengeTs });
       return { ...plan, params: { minProtocol: MIN_CLIENT_PROTOCOL_VERSION, maxProtocol: PROTOCOL_VERSION, client: info, role: plan.role, scopes: plan.scopes, device: plan.device, auth: plan.auth, caps: ['tool-events'] } };
     },

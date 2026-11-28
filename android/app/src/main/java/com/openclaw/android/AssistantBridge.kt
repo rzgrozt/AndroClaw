@@ -21,6 +21,7 @@ class AssistantBridge(
     private val gson = Gson()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val prefs = activity.getSharedPreferences(OpenClawService.PREFS, Context.MODE_PRIVATE)
+    private val notifications = AssistantNotifications(activity)
 
     @JavascriptInterface
     fun request(
@@ -85,6 +86,31 @@ class AssistantBridge(
             "dictate" -> activity.dictate(prefs.getBoolean("voice_prefer_offline", true))
             "copy" -> transferText(args, share = false)
             "share" -> transferText(args, share = true)
+            else -> notificationOperation(operation, args)
+        }
+
+    private fun notificationOperation(
+        operation: String,
+        args: JsonObject,
+    ): Any =
+        when (operation) {
+            "notificationSettings" -> notifications.status()
+            "notificationPreferences" -> {
+                notifications.update(args)
+                OpenClawService.request(activity, prefs.getBoolean(OpenClawService.ENABLED, false))
+                true
+            }
+            "consumeNotificationRoute" -> mapOf("route" to activity.consumeNotificationRoute())
+            "openNotificationSettings" -> {
+                activity.runOnUiThread {
+                    activity.startActivity(
+                        Intent(
+                            android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS,
+                        ).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, activity.packageName),
+                    )
+                }
+                true
+            }
             else -> error("Unknown operation")
         }
 

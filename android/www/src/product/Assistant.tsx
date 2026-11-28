@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { gateway } from '../lib/gateway'
@@ -45,13 +45,18 @@ export function Assistant() {
       const next = update(draftRef.current); draftRef.current = next; setDraft(next)
     } else drafts.current.set(owner, update(drafts.current.get(owner) || emptyDraft()))
   }
-  function choose(key: string, suppliedDraft?: Draft) {
+  const choose = useCallback((key: string, suppliedDraft?: Draft) => {
     drafts.current.set(selectedRef.current, draftRef.current)
     const next = suppliedDraft || drafts.current.get(key) || emptyDraft()
     draftRef.current = next; setDraft(next)
     selectedRef.current = key; setSelected(key); setDrawer(false); setError('')
     localStorage.setItem('androclaw.selectedSession', key)
-  }
+  }, [])
+  useEffect(() => {
+    const listener = (event: Event) => { const key = (event as CustomEvent<string>).detail; if (typeof key === 'string' && key.length <= 2048) { choose(key); follow.current = true; setRevision(value => value + 1) } }
+    window.addEventListener('androclaw:selectSession', listener)
+    return () => window.removeEventListener('androclaw:selectSession', listener)
+  }, [choose])
   async function createSession(initialDraft?: Draft): Promise<string> {
     const created = await gateway.request<{ key: string }>('sessions.create', { displayName: 'New conversation', agentId: 'main', permissionMode: 'guarded', idempotencyKey: crypto.randomUUID() })
     choose(created.key, initialDraft); setRevision(value => value + 1); return created.key

@@ -56,7 +56,12 @@ export async function waitDebugApp() {
   assert.match(adb('shell', 'id'), /uid=2000\(shell\)/, 'Run adb unroot before integration QA');
   const until = Date.now() + 20000;
   while (Date.now() < until) {
-    try { return await connectDebugApp(); } catch { await new Promise(resolve => setTimeout(resolve, 250)); }
+    try {
+      const client = await connectDebugApp();
+      if (await client.evaluate('document.readyState === "complete" && !!window.__oc && !!window.AndroClaw')) return client;
+      client.close();
+    } catch { /* The native WebView may still be attaching its signed page. */ }
+    await new Promise(resolve => setTimeout(resolve, 250));
   }
   throw new Error('Launch the debug APK and wait for its trusted WebView before QA');
 }

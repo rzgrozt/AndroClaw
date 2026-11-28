@@ -1,12 +1,14 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { approvals } from '../lib/approvals'
 import { errorText, useGateway } from './hooks'
 
-export function ApprovalList({ sessionKey }: { sessionKey?: string }) {
+export function ApprovalList({ sessionKey, focusId }: { sessionKey?: string; focusId?: string }) {
   const connection = useGateway()
   const state = useSyncExternalStore(approvals.subscribe, approvals.snapshot)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
+  const focus = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (focusId) focus.current?.scrollIntoView({ block: 'center' }) }, [focusId, state.items])
   const items = state.items.filter(item => !sessionKey || item.request?.sessionKey === sessionKey)
   async function decide(item: typeof items[number], decision: 'allow-once' | 'deny') {
     setBusy(item.id); setError('')
@@ -14,7 +16,7 @@ export function ApprovalList({ sessionKey }: { sessionKey?: string }) {
   }
   return <>
     {(error || state.error) && <p className="error" role="alert">{error || state.error}<button className="text-button" onClick={() => void approvals.refresh()}>Refresh approvals</button></p>}
-    {items.length > 0 && <section className="approval-list" aria-label="Pending approvals"><h2>Needs your say</h2>{items.map(item => <div className="approval" key={item.id}>
+    {items.length > 0 && <section className="approval-list" aria-label="Pending approvals"><h2>Needs your say</h2>{items.map(item => <div className={`approval ${item.id === focusId ? 'focused-approval' : ''}`} key={item.id} ref={item.id === focusId ? focus : undefined}>
       <h3>Allow this command?</h3><pre>{item.request?.command || 'An agent is requesting permission to execute a command.'}</pre>
       {item.request?.cwd && <details><summary>Working folder</summary><p className="fine-print selectable">{item.request.cwd}</p></details>}
       {item.request?.warningText && <p className="error">{item.request.warningText}</p>}

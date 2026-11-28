@@ -53,6 +53,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var jsBridge: JsBridge
     private lateinit var assistantBridge: AssistantBridge
     private lateinit var userInputs: UserInputs
+    private var notificationRoute: NotificationRoute? = null
 
     private var currentTextSize = DEFAULT_TEXT_SIZE
     private var ctrlDown = false
@@ -71,6 +72,7 @@ class MainActivity : AppCompatActivity() {
         jsBridge = JsBridge(this, sessionManager, bootstrapManager, eventBridge)
         userInputs = UserInputs(this, eventBridge)
         assistantBridge = AssistantBridge(this, eventBridge)
+        acceptNotificationIntent(intent)
 
         // The bundled UI is copied in before the WebView is asked to load it from there: loading
         // while the copy overwrites the same files can hand the page a half-written script.
@@ -293,6 +295,27 @@ class MainActivity : AppCompatActivity() {
 
     suspend fun dictate(preferOffline: Boolean): UserInputs.Dictation = userInputs.dictate(preferOffline)
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        acceptNotificationIntent(intent)
+        eventBridge.emit("notification_route", emptyMap<String, Any>())
+    }
+
+    @Synchronized private fun acceptNotificationIntent(intent: Intent?) {
+        if (intent?.action != NotificationLaunchActivity.ACTION) return
+        NotificationLaunches
+            .take(
+                intent.getStringExtra(NotificationLaunchActivity.TOKEN),
+            )?.let { notificationRoute = it }
+    }
+
+    @Synchronized internal fun consumeNotificationRoute(): NotificationRoute? =
+        notificationRoute.also {
+            notificationRoute =
+                null
+        }
+
     // --- View switching ---
 
     fun showTerminal() {
@@ -331,11 +354,13 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
+        NativeUiPresence.visible = false
         leftWindow = true
     }
 
     override fun onResume() {
         super.onResume()
+        NativeUiPresence.visible = true
         onBackToWindow()
     }
 

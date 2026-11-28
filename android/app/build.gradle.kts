@@ -131,6 +131,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.gson)
+    implementation(libs.okhttp)
     implementation(libs.bcprov)
     // WebView + @JavascriptInterface — Android SDK built-in, no extra dependency
 

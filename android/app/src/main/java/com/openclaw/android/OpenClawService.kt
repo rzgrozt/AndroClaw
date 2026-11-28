@@ -33,11 +33,15 @@ class OpenClawService : Service() {
     private var ownershipToken = ""
     private var wakeLock: PowerManager.WakeLock? = null
     private lateinit var supervisor: RuntimeSupervisor
+    private lateinit var assistantNotifications: AssistantNotifications
+    private lateinit var eventObserver: GatewayEventObserver
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private val prefs by lazy { getSharedPreferences(PREFS, MODE_PRIVATE) }
 
     override fun onCreate() {
         super.onCreate()
+        assistantNotifications = AssistantNotifications(this)
+        eventObserver = GatewayEventObserver(this, scope, assistantNotifications)
         val manager = getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             manager.createNotificationChannel(
@@ -181,6 +185,8 @@ class OpenClawService : Service() {
 
     private fun publish() {
         snapshot = supervisor.state
+        eventObserver.ready(snapshot.phase == "running")
+        assistantNotifications.runtime(snapshot)
         getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification(snapshot.message))
     }
 
@@ -226,6 +232,7 @@ class OpenClawService : Service() {
             }
         }
         scope.cancel()
+        eventObserver.close()
         snapshot = RuntimeSupervisor.State("stopping", "Stopping the local Gateway", supervisor.state.restarts)
         Thread {
             val stopped = runCatching { supervisor.enable(false) }

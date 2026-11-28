@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { bridge } from '../lib/bridge'
 import { gateway } from '../lib/gateway'
 import { approvals } from '../lib/approvals'
+import { native } from '../lib/native'
 import { useRoute } from '../lib/router'
 import { Assistant } from './Assistant'
 import { Activity } from './Activity'
@@ -34,6 +35,20 @@ export function ProductApp() {
     if (onboarded) void gateway.connect()
     return () => gateway.disconnect()
   }, [onboarded])
+  useEffect(() => {
+    if (!onboarded) return
+    let current = true
+    const open = () => { void native<{ route?: { destination: string; sessionKey?: string; jobId?: string; approvalId?: string } }>('consumeNotificationRoute').then(({ route }) => {
+      if (!current || !route) return
+      if (route.destination === 'assistant' && route.sessionKey) window.dispatchEvent(new CustomEvent('androclaw:selectSession', { detail: route.sessionKey }))
+      const query = new URLSearchParams()
+      if (route.jobId) query.set('job', route.jobId)
+      if (route.approvalId) query.set('approval', route.approvalId)
+      navigate(`/${route.destination}${query.size ? `?${query}` : ''}`)
+    }).catch(() => {}) }
+    open(); window.addEventListener('native:notification_route', open)
+    return () => { current = false; window.removeEventListener('native:notification_route', open) }
+  }, [onboarded, navigate])
   return <div className="androclaw">
     {!onboarded ? <Onboarding onComplete={() => { localStorage.setItem('androclaw.onboarded', '1'); setOnboarded(true); navigate('/assistant') }} /> : <div className="app-shell">
       <div className="destination">
