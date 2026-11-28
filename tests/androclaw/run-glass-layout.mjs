@@ -1,0 +1,24 @@
+// Actual emulator WebView layout checks. Runtime remains the isolated mock fixture.
+import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { adb, waitDebugApp } from './android-webview.mjs';
+assert.equal(adb('shell','getprop','ro.kernel.qemu'),'1');
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const results=[];
+let page;
+try {
+ for (const [name,size,width] of [['small','840x1680',320],['large','2016x2688',768]]) {
+  adb('shell','wm','size',size);await delay(1500);page=await waitDebugApp();
+  assert.equal(await page.evaluate('innerWidth'),width);
+  for(const tab of ['Assistant','Activity','Mind','Settings']) {
+   await page.evaluate(`[...document.querySelectorAll('[aria-label="Main navigation"] button')].find(b=>b.textContent==='${tab}').click()`,true);await delay(800);
+   const metrics=await page.evaluate(`(()=>{const e=document.querySelector('.tab-surface:not([hidden])');const nav=document.querySelector('.bottom-nav').getBoundingClientRect();return {width:innerWidth,height:innerHeight,documentOverflow:document.documentElement.scrollWidth>innerWidth+1,pageOverflow:e.scrollWidth>e.clientWidth+1,navBottom:nav.bottom,minTarget:Math.min(...[...document.querySelectorAll('.bottom-nav button')].map(b=>b.getBoundingClientRect().height))}})()`);
+   assert.equal(metrics.documentOverflow,false,`${name} ${tab} document`);assert.equal(metrics.pageOverflow,false,`${name} ${tab} page`);assert.ok(metrics.navBottom<=metrics.height+1);assert.ok(metrics.minTarget>=44);
+   results.push({name,tab,...metrics});
+   writeFileSync(`artifacts/qa/glass-${name}-${tab.toLowerCase()}.png`,execFileSync('adb',['exec-out','screencap','-p']));
+  }
+  page.close();page=null;
+ }
+ writeFileSync('artifacts/qa/glass-layout-qa.json',JSON.stringify({ok:true,results},null,2));console.log(JSON.stringify({ok:true,results}));
+} finally {page?.close();adb('shell','wm','size','reset')}

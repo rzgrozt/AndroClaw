@@ -187,18 +187,18 @@ internal class ToolsFailureDetailContractTest {
     @Test
     fun `the shipped bundle shows the experimental line from the same list, with no install condition`() {
         val m =
-            Regex("""(\w+)=\["claude-code","codex-cli"]""").find(shippedBundle)
+            Regex("""([\w$]+)=\["claude-code","codex-cli"]""").find(shippedBundle)
         assertNotNull(m, "bundle lacks the EXPERIMENTAL list (rebuild www)")
         val v = Regex.escape(m!!.groupValues[1])
         assertTrue(
             Regex(
-                """[(,{]$v\.includes\((\w+)\.id\)&&\w+\.jsx\("div",\{className:"card-desc",""" +
-                    """children:\w+\("tool_experimental"\)}\)""",
+                """[(,{]$v\.includes\(([\w$]+)\.id\)&&[\w$]+\.jsx\("div",\{className:"card-desc",""" +
+                    """children:[\w$]+\("tool_experimental"\)}\)""",
             ).containsMatchIn(shippedBundle),
             "bundle does not show tool_experimental on the list alone (rebuild www)",
         )
         assertFalse(
-            Regex("""$v\.includes\(\w+\.id\)&&!""").containsMatchIn(shippedBundle),
+            Regex("""$v\.includes\([\w$]+\.id\)&&!""").containsMatchIn(shippedBundle),
             "bundle still conditions tool_experimental on something else (rebuild www)",
         )
     }

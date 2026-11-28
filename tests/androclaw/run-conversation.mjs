@@ -32,7 +32,7 @@ try {
   assert.equal(config.models.providers['androclaw-custom'].baseUrl, 'http://127.0.0.1:18080/v1');
   assert.deepEqual(config.agents.defaults.model.fallbacks, [], 'Never fall back to a personal provider');
   assert.equal((await (await fetch('http://127.0.0.1:18080/health')).json()).command, 'echo androclaw-fixture');
-  await wait('Gateway UI ready', () => app.evaluate('document.querySelector(".conversation-title")?.innerText.includes("Here with you")'));
+  await wait('Gateway UI ready', () => app.evaluate('document.querySelector(".conversation-title")?.innerText.includes("Connected")'));
   assert.equal(await app.evaluate('getComputedStyle(document.querySelector("input[type=file]")).display'), 'none');
   record.checks.push('native file input stays hidden');
   const before = await key();

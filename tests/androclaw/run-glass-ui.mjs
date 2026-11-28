@@ -1,0 +1,43 @@
+// Actual signed-debug APK, actual native bridge and Gateway; isolated emulator fixtures only.
+import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { adb, waitDebugApp } from './android-webview.mjs';
+assert.equal(adb('shell','getprop','ro.kernel.qemu'),'1');
+const page=await waitDebugApp();const checks=[];const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const wait=async(expression,label,timeout=30000)=>{const end=Date.now()+timeout;while(Date.now()<end){if(await page.evaluate(expression))return;await delay(200)}throw Error(`UI timeout: ${label}`)};
+const click=async text=>{assert.ok(await page.evaluate(`(()=>{const element=[...document.querySelectorAll('button')].find(b=>!b.disabled&&(b.textContent.trim()===${JSON.stringify(text)}||b.querySelector('b')?.textContent===${JSON.stringify(text)}));if(!element)return false;element.click();return true})()`,true),`Button ${text}`);await delay(300)};
+const shot=name=>writeFileSync(`artifacts/qa/glass-${name}.png`,execFileSync('adb',['exec-out','screencap','-p']));
+const nav=async(name)=>{await page.evaluate(`[...document.querySelectorAll('[aria-label="Main navigation"] button')].find(b=>b.textContent===${JSON.stringify(name)}).click()`,true);await delay(450);await wait(`(()=>{const a=document.querySelector('.bottom-nav [aria-current=page]').getBoundingClientRect();const b=document.querySelector('.nav-active-surface').getBoundingClientRect();return Math.abs(a.left-b.left)<2&&Math.abs(a.width-b.width)<2})()`,'dock indicator alignment',3000);const overflow=await page.evaluate(`({document:document.documentElement.scrollWidth>innerWidth+1,page:(()=>{const e=document.querySelector('.tab-surface:not([hidden])');return e.scrollWidth>e.clientWidth+1})()})`);assert.deepEqual(overflow,{document:false,page:false});checks.push(`${name}: no horizontal overflow`)};
+const back=async()=>{adb('shell','input','keyevent','KEYCODE_BACK');await delay(450)};
+const setText=async(selector,value)=>page.evaluate(`(()=>{const input=document.querySelector(${JSON.stringify(selector)});Object.getOwnPropertyDescriptor(input.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype,'value').set.call(input,${JSON.stringify(value)});input.dispatchEvent(new Event('input',{bubbles:true}))})()`,true);
+try{
+ assert.match(await page.evaluate('OpenClaw.getAppInfo()'),/0\.1\.2/);
+ await page.evaluate(`localStorage.setItem('androclaw.theme','dark');localStorage.removeItem('androclaw.reduceMotion');localStorage.removeItem('androclaw.reduceTransparency');document.documentElement.dataset.theme='dark';document.documentElement.dataset.motion='system';document.documentElement.dataset.glass='full';window.dispatchEvent(new Event('androclaw:appearance'));location.hash='/assistant';true`);
+ await wait(`!!document.querySelector('[aria-label="Main navigation"]')`,'main navigation');
+ await wait(`document.querySelector('.conversation-title')?.innerText.includes('Connected')`,'real local Gateway');await delay(400);assert.equal(await page.evaluate(`getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()`),'#8de2d1');shot('assistant-dark');
+ await setText('textarea[aria-label="Message your assistant"]','An unsent thought kept across destinations.');
+ await nav('Activity');await wait(`!document.querySelector('.tab-surface[data-destination="activity"] .inline-status')`,'schedules');shot('activity-dark');
+ await click('New task');await wait(`!!document.querySelector('[role="dialog"]')`,'schedule sheet');shot('schedule-sheet');
+ await back();assert.equal(await page.evaluate(`!!document.querySelector('[role="dialog"]')`),false);assert.equal(await page.evaluate(`location.hash`),'#/activity');checks.push('Android Back closes schedule sheet before navigating');
+ await nav('Mind');await wait(`document.querySelectorAll('.memory-tile').length>0`,'canonical workspace files');shot('mind-dark');
+ await page.evaluate(`[...document.querySelectorAll('.memory-tile')].find(b=>b.textContent.includes('SOUL.md')).click()`,true);
+ await wait(`!!document.querySelector('textarea[aria-label="Edit SOUL.md"]')`,'file editor');const original=await page.evaluate(`document.querySelector('textarea[aria-label="Edit SOUL.md"]').value`);await delay(400);shot('memory-editor');
+ await setText('textarea[aria-label="Edit SOUL.md"]',original+'\nUnsent UI regression draft.');await back();
+ await wait(`document.body.innerText.includes('Discard unsaved changes?')`,'discard confirmation');shot('discard-dialog');await back();
+ assert.equal(await page.evaluate(`document.body.innerText.includes('Discard unsaved changes?')`),false);assert.ok(await page.evaluate(`document.querySelector('textarea[aria-label="Edit SOUL.md"]').value.endsWith('Unsent UI regression draft.')`));checks.push('Nested Android Back cancels discard and preserves the unsaved memory draft');
+ await back();await wait(`document.body.innerText.includes('Discard unsaved changes?')`,'second discard');await click('Discard edits');
+ await wait(`!document.querySelector('textarea[aria-label="Edit SOUL.md"]')`,'editor closed');
+ await click('Skills');await wait(`document.querySelectorAll('.skill-card').length>0`,'real installed skills');shot('skills-dark');
+ await nav('Settings');shot('settings-dark');await click('Appearance');await wait(`!!document.querySelector('.theme-options')`,'appearance details');shot('appearance-dark');
+ await page.evaluate(`document.querySelector('button[aria-label="Reduce transparency"]').click()`,true);await delay(200);assert.equal(await page.evaluate(`getComputedStyle(document.querySelector('.bottom-nav')).backdropFilter`),'none');checks.push('Reduced transparency disables actual chrome backdrop filtering');
+ await page.evaluate(`document.querySelector('button[aria-label="Reduce transparency"]').click();document.querySelector('button[aria-label="Reduce motion"]').click()`,true);await delay(250);assert.equal(await page.evaluate(`document.documentElement.dataset.motion`),'reduced');checks.push('Reduced motion preference is applied and persisted');
+ await click('Light');assert.equal(await page.evaluate(`getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()`),'#096f68');checks.push('Both themes use the shared design tokens rather than legacy root colors');assert.equal(await page.evaluate(`document.documentElement.dataset.theme`),'light');await back();assert.ok(await page.evaluate(`!!document.querySelector('.workspace-identity')`));checks.push('Android Back closes Settings detail before leaving Settings');shot('settings-light');
+ await nav('Assistant');assert.equal(await page.evaluate(`document.querySelector('textarea[aria-label="Message your assistant"]').value`),'An unsent thought kept across destinations.');checks.push('Draft survives all destination changes and appearance changes');
+ await setText('textarea[aria-label="Message your assistant"]','');shot('assistant-light');
+ await page.evaluate(`document.querySelector('button[aria-label="Conversation history"]').click()`,true);await wait(`!!document.querySelector('.history-sheet')`,'history sheet');await delay(300);shot('history-light');await back();assert.equal(await page.evaluate(`!!document.querySelector('.history-sheet')`),false);checks.push('History sheet closes with Android Back');
+ const point=await page.evaluate(`(()=>{const r=document.querySelector('.composer textarea').getBoundingClientRect();return {x:(r.left+r.width/2)*devicePixelRatio,y:(r.top+r.height/2+(screen.height-innerHeight)/2)*devicePixelRatio}})()`);adb('shell','input','tap',String(Math.round(point.x)),String(Math.round(point.y)));await delay(700);
+ const keyboard=await page.evaluate(`({viewport:innerHeight,composerBottom:document.querySelector('.composer').getBoundingClientRect().bottom,messageHeight:document.querySelector('.messages').clientHeight,overflow:document.documentElement.scrollWidth>innerWidth})`);assert.ok(keyboard.messageHeight>=0&&keyboard.composerBottom<=keyboard.viewport+1&&!keyboard.overflow);shot('keyboard-light');checks.push('Real Android keyboard leaves the composer visible and scroll area bounded');await back();
+ await nav('Settings');await click('Appearance');await page.evaluate(`document.querySelector('button[aria-label="Reduce motion"]').click()`,true);await back();await nav('Assistant');
+ const result={ok:true,device:'API 36 x86_64 emulator',checks,keyboard};writeFileSync('artifacts/qa/glass-ui-qa.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result));
+}catch(error){writeFileSync('artifacts/qa/glass-ui-qa.json',JSON.stringify({ok:false,checks,error:error.message},null,2));throw error}finally{page.close()}
