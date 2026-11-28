@@ -2,6 +2,20 @@
 
 This is an ongoing record, not a delivery acceptance sign-off. Updated: 2026-11-28. Earlier checkpoints below describe the evidence available at that time.
 
+## 0.1.0 release checkpoint — 2026-11-28
+
+This is an early physical-device testing checkpoint. It does not satisfy the complete product goal.
+
+- `detekt ktlintCheck testDebugUnitTest assembleRelease assembleDebug` completed successfully using the documented local toolchain. Native XML results: **2,038 tests, 0 failures, 0 errors, 0 skipped** (app 1,893; terminal-emulator 145). Local log: `artifacts/qa/release-0.1-build.log`.
+- Five conversation projection/reconnect tests passed with `node --test tests/androclaw/conversation.test.mjs`. Frontend ESLint and the TypeScript/Vite production build passed. Release README and new guides passed Markdown lint; changed workflows and the issue template parsed as YAML.
+- The actual production APK passed `apksigner verify`: RSA 3072-bit identity, APK Signature Scheme v2. `aapt dump badging` confirms `com.androclaw.android`, version `0.1.0`, code `100`, minimum API 24, target API 28, ARM64/x86_64, and no debuggable flag. The private signing key is outside the checkout; only the public certificate fingerprint is published.
+- The signed production APK was installed successfully alongside the isolated debug app on API 36 x86_64. A cold launch returned `Status: ok`; the real first-run welcome screen was visually inspected and saved as `readme/welcome.png`. This is an install/launch check, not a complete fresh production runtime setup test.
+- README Assistant and Mind screenshots are actual debug APK screens using an isolated test workspace; they were visually inspected. Earlier checkpoints below contain the managed-runtime, conversation, attachment, approval, and background recovery evidence.
+- Notification unit tests pass and screen-off/background posting has been observed, but the complete grouped-alert/deep-link scenario is **still failing**. See [NOTIFICATIONS.md](NOTIFICATIONS.md); the app labels this feature experimental.
+- No physical ARM64 device, personal OAuth, paid/cloud model, successful speech recognition, or real vision inference was verified. Encrypted backup/restore, safe engine updates, and complete background/OEM acceptance remain unfinished. Follow [DEVICE-TESTING.md](DEVICE-TESTING.md) for this release's manual test scope.
+
+The selected engine remains OpenClaw 2026.10.2 / Node 24.21.0. GitHub CI is a separate environment; local checks above do not imply a completed hosted CI run. Earlier counts and pending statements below are historical checkpoints.
+
 ## Automated checks actually executed
 
 - Kotlin/Android Gradle build: debug APK assembled with JDK 21, Gradle 9.3.1, Android compileSdk 36, NDK 28.2.13676358.

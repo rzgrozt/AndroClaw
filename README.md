@@ -33,6 +33,8 @@ AndroClaw brings an on-device OpenClaw runtime into a focused Android app. There
 ## A look inside
 
 <p align="center">
+  <img src="docs/androclaw/readme/welcome.png" alt="Signed release first-run welcome screen" width="31%">
+  &nbsp;&nbsp;
   <img src="docs/androclaw/readme/assistant.png" alt="Assistant home with a conversation composer and four-tab navigation" width="31%">
   &nbsp;&nbsp;
   <img src="docs/androclaw/readme/mind.png" alt="Mind screen with memory search, identity, and personal instruction files" width="31%">
