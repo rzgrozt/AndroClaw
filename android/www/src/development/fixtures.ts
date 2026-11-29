@@ -88,7 +88,12 @@ export function installFixtures(scenario: Scenario) {
   if (window.AndroClaw || window.OpenClaw) throw new Error('Never replace a native Android bridge')
   const mock = new MockGateway(scenario)
   Object.assign(gateway, { connect: mock.connect, disconnect: mock.disconnect, on: mock.on, request: mock.request.bind(mock), supported: mock.supported })
-  window.OpenClaw = { getSetupStatus: () => JSON.stringify({ platformInstalled: scenario !== 'Interrupted onboarding' }) } as typeof window.OpenClaw
+  window.OpenClaw = {
+    getSetupStatus: () => JSON.stringify({ bootstrapInstalled: true, platformInstalled: scenario !== 'Interrupted onboarding' }),
+    getSetupState: () => JSON.stringify({ running: false, phase: 'done' }),
+    getRunState: () => JSON.stringify(scenario === 'Interrupted onboarding' ? { kind: 'SETUP', phase: 'failed', reason: 'INTERRUPTED', stage: 4 } : {}),
+    getSetupResult: () => JSON.stringify({ managed: true }),
+  } as NonNullable<Window['OpenClaw']>
   window.AndroClaw = { request(id, operation) {
     const values: Record<string, unknown> = {
       runtime: { state: { phase: 'running', message: 'Development fixture', restarts: 0 }, enabled: true, boot: false, wakeLock: false },
