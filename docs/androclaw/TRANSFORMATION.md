@@ -155,3 +155,14 @@ journeys through schedules, assistant management, connections and browser states
 Browser status is an observation, not evidence that Chromium works on Android.
 No generated page is executed in the privileged WebView. External browser
 intents are not represented as agent-browser integration.
+
+## Verification/refinement milestone
+
+Estimated overall progress is about 80%. Source `071d84b` passed eleven expanded
+browser journeys, Kotlin checks, all 2,094 native tests and APK assembly. The
+cloud emulator is running the actual fresh-install and integration suite.
+Remaining work is concentrated on that acceptance, targeted visual review,
+final artifact provenance and documentation. Later minimal frontend refinements
+clear a closed task deep-link target, initialize optional syntax grammars lazily
+with plain-text recovery, and disclose completed tool output without parsing
+hidden Markdown. They require a final source checkpoint before delivery.

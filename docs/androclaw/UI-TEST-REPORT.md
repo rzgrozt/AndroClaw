@@ -71,3 +71,10 @@ scripted navigation steps took 79–102ms on that runner. These timings include
 Playwright/dev-server overhead and are not production Android benchmarks.
 Native/APK/device acceptance for this checkpoint was still in progress when
 this browser record was added; no result is inferred from the browser pass.
+
+The same `071d84b` checkpoint subsequently passed Kotlin checks, full native
+regression and debug APK assembly. Its XML artifact contains **2,094 tests in
+152 suites, zero failures/errors/skips**. The two migrated onboarding source
+contracts passed while retaining terminal/update prohibitions.
+[Native evidence](evidence/2026-11-30-expanded-ui-native.json) records this result
+independently of the ongoing emulator job.

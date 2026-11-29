@@ -1,0 +1,14 @@
+{
+  "source": "071d84b2c6c3590fe3e026efd2dc312003a72523",
+  "run": "https://github.com/rzgrozt/AndroClaw/actions/runs/46315567360",
+  "native": {
+    "suites": 152,
+    "tests": 2094,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "kotlinChecks": "passed",
+  "debugApkAssembly": "passed",
+  "boundary": "Read from the source-bound native-test-reports artifact. Android emulator acceptance is separate and was still in progress."
+}
