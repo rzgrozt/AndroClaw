@@ -9,6 +9,7 @@ let page = await waitDebugApp();
 const gateway = await connectDebugGateway();
 const record = { at: new Date().toISOString(), provider: 'isolated deterministic fixture', checks: [], ok: false };
 let created;
+let skillRestore;
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function wait(description, predicate, timeout = 60000) {
   const end = Date.now() + timeout;
@@ -96,11 +97,37 @@ try {
   await page.evaluate("location.hash='#/workspace/skills'");
   await wait('installed skills', () => page.evaluate("location.hash==='#/workspace/skills' && !document.querySelector('[data-destination=workspace] .inline-status') && document.querySelectorAll('[data-destination=workspace] .skill-card').length>0"));
   record.checks.push('Workspace reads actual scoped files and installed skill eligibility from OpenClaw');
+  if (methods.has('skills.update')) {
+    const status = await gateway.request('skills.status', { agentId: 'main' });
+    const skill = status.skills.find(skill => skill.skillKey && skill.eligible) || status.skills.find(skill => skill.skillKey);
+    if (skill) {
+      skillRestore = { skillKey: skill.skillKey, enabled: !skill.disabled };
+      await field('[aria-label="Search workspace skills"]', skill.name);
+      await wait('skill detail', () => page.evaluate(`!![...document.querySelectorAll('[data-destination=workspace] .skill-card')].find(card=>card.querySelector('h3')?.textContent===${JSON.stringify(skill.name)})`));
+      await page.evaluate(`[...document.querySelectorAll('[data-destination=workspace] .skill-card')].find(card=>card.querySelector('h3')?.textContent===${JSON.stringify(skill.name)}).querySelector('summary').click()`, true);
+      const selector = `button[aria-label=${JSON.stringify('Enable skill ' + skill.name)}]`;
+      await wait('skill preference control', () => page.evaluate(`!!document.querySelector(${JSON.stringify(selector)}) && !document.querySelector(${JSON.stringify(selector)}).disabled`));
+      await click(selector);
+      await wait('canonical skill preference changes', async () => {
+        const current = await gateway.request('skills.status', { agentId: 'main' }).catch(() => null);
+        return current?.skills.find(item=>item.skillKey===skill.skillKey)?.disabled === !skill.disabled;
+      });
+      await wait('skill preference reread', () => page.evaluate(`document.querySelector(${JSON.stringify(selector)})?.getAttribute('aria-checked')===${JSON.stringify(String(!!skill.disabled))} && !document.querySelector(${JSON.stringify(selector)}).disabled`));
+      await click(selector);
+      await wait('canonical skill preference restored', async () => {
+        const current = await gateway.request('skills.status', { agentId: 'main' }).catch(() => null);
+        return current?.skills.find(item=>item.skillKey===skill.skillKey)?.disabled === !!skill.disabled;
+      });
+      skillRestore = null;
+      record.checks.push('Advertised skill preferences update canonical configuration and restore the original state');
+    }
+  }
   writeFileSync('artifacts/qa/ui-workspace.png', execFileSync('adb', ['exec-out','screencap','-p']));
   record.ok = true;
   console.log(JSON.stringify(record));
 } catch (error) { record.failure = error.message; throw error; }
 finally {
+  if (skillRestore) await gateway.request('skills.update', skillRestore).catch(() => {});
   if (created) await gateway.request('chat.abort', { sessionKey: created }).catch(() => {});
   writeFileSync('artifacts/qa/ui-refactor.json', JSON.stringify(record, null, 2) + '\n');
   page.close(); await gateway.close();
