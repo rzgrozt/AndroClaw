@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { gateway } from '../../lib/gateway'
 import { useRoute } from '../../lib/router'
-import { parseProductRoute } from '../../app/navigation/routes'
+import { parseProductRoute, routePath } from '../../app/navigation/routes'
 import { confirmAction } from '../../lib/confirmAction'
 import { useResource, useGateway, errorText } from '../../product/hooks'
 import { ActivityService, type Job, type Run } from './activity.service'
@@ -15,7 +15,7 @@ interface ActivityRow {
 const activityService = new ActivityService(gateway)
 
 export function useActivityController() {
-  const { path } = useRoute()
+  const { path, navigate } = useRoute()
   const connection = useGateway()
   const target = parseProductRoute(path)
   const targetJob = target.jobId || ''
@@ -277,6 +277,10 @@ export function useActivityController() {
       resultGeneration.current++
       setResultJob(null)
       setRunsPending(false)
+      if (targetJob)
+        navigate(
+          routePath({ destination: 'activity', approvalId: target.approvalId }),
+        )
     },
   }
 }

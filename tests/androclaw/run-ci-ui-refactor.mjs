@@ -161,6 +161,12 @@ try {
       return job?.name===taskName+' edited' && !job.enabled && job.schedule.expr==='0 9 1 1 *';
     });
     record.checks.push('Schedule UI creates explicit canonical recurrence, pauses it and edits without changing unrelated state');
+    await wait('schedule editor closes after save', () => page.evaluate("!document.querySelector('.schedule-fields')"));
+    await page.evaluate(`location.hash='#/activity?job='+encodeURIComponent(${JSON.stringify(scheduleCreated)})`);
+    await wait('canonical job detail deep link', () => page.evaluate("!!document.querySelector('[role=dialog]') && document.querySelector('[role=dialog]').textContent.includes('No results yet')"));
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
+    await wait('job detail Back clears its route', () => page.evaluate("location.hash==='#/activity' && !document.querySelector('[role=dialog]')"));
+    record.checks.push('Task deep links open canonical results and native Back clears the modal target');
     await gateway.request('cron.remove', { id: scheduleCreated });
     scheduleCreated = null;
   }
