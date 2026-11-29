@@ -124,6 +124,28 @@ class BackupArchiveWriterTest {
         assertEquals(setOf(".openclaw", "work", "other"), plan.assets.map { it.directory.name }.toSet())
     }
 
+    @Test fun `database snapshots replace only their canonical bytes and omit only matching sidecars`() {
+        val home = home()
+        put(home, ".openclaw/state/openclaw.sqlite", "source database")
+        put(home, ".openclaw/state/openclaw.sqlite-wal", "committed pages")
+        put(home, ".openclaw/state/openclaw.sqlite-shm", "shared memory")
+        put(home, ".openclaw/state/other.sqlite-wal", "unrelated sidecar")
+        put(home, ".openclaw/agents/main/sessions/a.jsonl", "original transcript")
+        val snapshot = File(directory, "snapshot.sqlite").apply { writeText("consistent database") }
+        val source = File(home, ".openclaw/state/openclaw.sqlite")
+        val exporter = BackupArchiveWriter({ null }, mapOf(source.path to snapshot))
+        val archive = File(directory, "snapshot.tgz")
+        exporter.create(BackupSnapshotPlan.create(home, JsonObject()), "2026.10.2", archive)
+        val stage = File(directory, "stage").apply { mkdir() }
+        stager.extract(archive, stage)
+        assertEquals("consistent database", File(stage, "state/openclaw.sqlite").readText())
+        assertFalse(File(stage, "state/openclaw.sqlite-wal").exists())
+        assertFalse(File(stage, "state/openclaw.sqlite-shm").exists())
+        assertEquals("unrelated sidecar", File(stage, "state/other.sqlite-wal").readText())
+        assertEquals("original transcript", File(stage, "agents/main/sessions/a.jsonl").readText())
+        assertEquals("source database", source.readText())
+    }
+
     @Test fun `unarchived agent or session storage and workspace parents are refused`() {
         val home = home()
         val cases =

@@ -40,7 +40,8 @@ internal class BackupWorkspace(
         withHostPaused {
             stage("snapshot")
             val plan = BackupSnapshotPlan.create(home, readJson(File(transaction.state, "openclaw.json")))
-            BackupArchiveWriter(AndroidBackupFiles::linkTarget).create(plan, version(), archive)
+            val snapshots = snapshotDatabases(plan)
+            BackupArchiveWriter(AndroidBackupFiles::linkTarget, snapshots).create(plan, version(), archive)
             stage("verifying")
             verifyArchive(archive)
         }
@@ -177,6 +178,28 @@ internal class BackupWorkspace(
         val executable = CommandRunner.findExecutable("openclaw", env) ?: error("Engine executable is missing")
         val result = BackupHelpers.execute(executable, listOf("backup", "verify", archive.path), env, home, MIGRATE_MS)
         check(result.exitCode == 0) { "The installed engine refused the backup archive" }
+    }
+
+    private fun snapshotDatabases(plan: BackupSnapshotPlan): Map<String, File> {
+        val script = File(cache, "backup-snapshot.cjs")
+        context.assets.open("backup-snapshot.cjs").use { input -> privateOutput(script).use { copy(input, it) } }
+        val sources = File(cache, "sources.json")
+        privateOutput(sources).use { it.write(gson.toJson(plan.assets.map { source -> source.directory.path }).toByteArray()) }
+        val mapping = File(cache, "snapshots.json")
+        val env = EnvironmentBuilder.build(context)
+        val node = CommandRunner.findExecutable("node", env) ?: error("Node executable is missing")
+        val result = BackupHelpers.execute(node, listOf(script.path, sources.path, cache.path, mapping.path), env, home, MIGRATE_MS)
+        check(result.exitCode == 0 && result.stdout.lineSequence().any { it == "ANDROCLAW_SNAPSHOTTED" }) {
+            "Private database snapshot could not finish"
+        }
+        return readJson(mapping).entrySet().associate { (source, value) ->
+            val original = File(source)
+            val target = File(value.asString)
+            check(original.isFile && original.canonicalFile == original)
+            check(plan.assets.any { source.startsWith(it.directory.path + "/") })
+            check(target.parentFile == cache && target.isFile && target.canonicalFile == target)
+            source to target
+        }
     }
 
     private fun relocate(

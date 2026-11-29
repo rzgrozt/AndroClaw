@@ -17,6 +17,7 @@ import java.util.zip.GZIPOutputStream
 /** Canonical schema-1 archive, including transcripts and SQLite sidecars. Caller must quiesce the host first. */
 internal class BackupArchiveWriter(
     private val linkTarget: (File) -> String?,
+    private val snapshots: Map<String, File> = emptyMap(),
 ) {
     fun create(
         plan: BackupSnapshotPlan,
@@ -82,6 +83,7 @@ internal class BackupArchiveWriter(
         val relative = location.relative
         val state = location.state
         if (excluded(relative, state)) return
+        if (listOf("-wal", "-shm", "-journal").any { file.path.endsWith(it) && file.path.removeSuffix(it) in snapshots }) return
         if (Thread.currentThread().isInterrupted) throw InterruptedIOException("Backup stopped")
         val link = linkTarget(file)
         budget.entry(archived, link == null && file.isDirectory)
@@ -101,7 +103,7 @@ internal class BackupArchiveWriter(
                     append(tar, Location(child, "$archived/${child.name}", suffix, state), budget)
                 }
             }
-            file.isFile -> appendFile(tar, file, archived, budget)
+            file.isFile -> appendFile(tar, snapshots[file.path] ?: file, archived, budget)
             else -> throw IOException("Unsupported backup source type")
         }
     }
