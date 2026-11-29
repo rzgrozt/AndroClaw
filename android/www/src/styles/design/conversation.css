@@ -86,3 +86,7 @@
 .message-action-menu > summary { display: flex; align-items: center; gap: var(--space-2); width: fit-content; min-height: var(--touch-min); cursor: pointer; color: var(--muted); font-size: var(--font-size-caption); list-style: none; }
 .message-action-menu .message-actions { margin: 0; padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--field-fill); }
 .message-action-menu .message-actions button { min-height: var(--touch-min); font-size: var(--font-size-caption); }
+.markdown .hljs-keyword, .markdown .hljs-literal, .markdown .hljs-selector-tag { color: var(--violet); }
+.markdown .hljs-string, .markdown .hljs-attr, .markdown .hljs-tag { color: var(--accent); }
+.markdown .hljs-number, .markdown .hljs-title, .markdown .hljs-built_in { color: var(--blue); }
+.markdown .hljs-comment, .markdown .hljs-meta { color: var(--muted); }

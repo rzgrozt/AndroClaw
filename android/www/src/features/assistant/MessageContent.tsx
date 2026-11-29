@@ -5,6 +5,24 @@ import { Copy } from 'lucide-react'
 import { bridge } from '../../lib/bridge'
 import { native } from '../../lib/native'
 import { externalMessageLink } from './messageLinks'
+import { highlightCode } from './syntax'
+import type { RootContent } from 'hast'
+
+function syntaxNode(node: RootContent, key: string): ReactNode {
+  if (node.type === 'text') return node.value
+  if (node.type !== 'element' || node.tagName !== 'span') return null
+  const classes = node.properties.className
+  const className = Array.isArray(classes)
+    ? classes.filter((value) => typeof value === 'string').join(' ')
+    : ''
+  return (
+    <span key={key} className={className}>
+      {node.children.map((child, index) =>
+        syntaxNode(child, `${key}-${index}`),
+      )}
+    </span>
+  )
+}
 
 function CodeBlock({ children }: { children?: ReactNode }) {
   const [status, setStatus] = useState('')
@@ -15,6 +33,14 @@ function CodeBlock({ children }: { children?: ReactNode }) {
     : undefined
   const text = typeof code?.children === 'string' ? code.children : ''
   const language = code?.className?.replace(/^language-/, '') || 'Code'
+  const syntax = highlightCode(text, language)
+  const displayed = syntax ? (
+    <code className={code?.className}>
+      {syntax.map((node, index) => syntaxNode(node, String(index)))}
+    </code>
+  ) : (
+    children
+  )
   const lines = text.trimEnd().split('\n').length
   async function copy() {
     try {
@@ -40,10 +66,10 @@ function CodeBlock({ children }: { children?: ReactNode }) {
       {lines > 40 ? (
         <details>
           <summary>Show {lines} lines</summary>
-          <pre>{children}</pre>
+          <pre>{displayed}</pre>
         </details>
       ) : (
-        <pre>{children}</pre>
+        <pre>{displayed}</pre>
       )}
       {status && (
         <p className="fine-print" role="status">

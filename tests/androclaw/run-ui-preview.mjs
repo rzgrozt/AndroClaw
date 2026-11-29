@@ -25,6 +25,7 @@ try {
   record.checks.push('All four primary destinations render through the actual application shell');
   await page.getByLabel('Scenario', { exact: true }).selectOption('Long Markdown');
   await frame.locator('.code-block').waitFor();
+  await frame.locator('.code-block .hljs-keyword').waitFor();
   await frame.getByRole('button', { name: 'Copy code', exact: true }).click();
   await frame.getByText('Copied', { exact: true }).waitFor();
   await frame.getByRole('button', { name: 'Conversation model', exact: true }).click();
