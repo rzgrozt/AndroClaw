@@ -4,9 +4,9 @@ import {
   type Draft,
 } from '../../lib/attachments.ts'
 
-export interface AssistantClient {
-  request<T = unknown>(method: string, params?: unknown): Promise<T>
-}
+import type { GatewayClient } from '../../services/gateway/contracts'
+
+export type AssistantClient = GatewayClient
 
 export interface Session {
   key: string

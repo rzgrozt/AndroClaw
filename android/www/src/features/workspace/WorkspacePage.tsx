@@ -14,13 +14,8 @@ import { parseProductRoute, routePath } from '../../app/navigation/routes'
 import { useResource, errorText } from '../../product/hooks'
 import { PageHeader, EmptyState, Segmented } from '../../product/ui/Primitives'
 import { Sheet } from '../../product/ui/Sheet'
+import { WorkspaceService, type WorkspaceFile } from './workspace.service'
 
-interface WorkspaceFile {
-  name: string
-  missing?: boolean
-  content?: string
-  size?: number
-}
 interface Skill {
   name: string
   description?: string
@@ -28,6 +23,8 @@ interface Skill {
   eligible?: boolean
   skillKey?: string
 }
+
+const workspaceService = new WorkspaceService(gateway)
 
 export function WorkspacePage() {
   const { path, navigate } = useRoute()
@@ -69,10 +66,7 @@ export function WorkspacePage() {
     setPending(true)
     setError('')
     try {
-      const result = await gateway.request<{ file: WorkspaceFile }>(
-        'agents.files.get',
-        { agentId, name: file.name },
-      )
+      const result = await workspaceService.file(agentId, file.name)
       if (request.current === generation) setContent(result.file.content || '')
     } catch (cause) {
       if (request.current === generation) setError(errorText(cause))
