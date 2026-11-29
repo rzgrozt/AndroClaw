@@ -57,3 +57,6 @@
 .androclaw .integration-card { margin-bottom: var(--space-3); }
 .androclaw .integrations-panel .section-heading, .androclaw .browser-panel .section-heading { flex-wrap: wrap; }
 @media (max-width: 420px) { #workspace-tabs button { flex-direction: column; gap: 4px; padding: 8px 2px; font-size: 11px; } }
+.androclaw .about-metadata { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--space-3); margin: var(--space-4) 0; font-size: var(--font-size-body); }
+.androclaw .about-metadata dt { color: var(--muted); }
+.androclaw .about-metadata dd { margin: 0; overflow-wrap: anywhere; }

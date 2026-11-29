@@ -22,6 +22,7 @@ import {
   Accessibility,
   ExternalLink,
   Archive,
+  Info,
 } from 'lucide-react'
 import { bridge } from '../lib/bridge'
 import { useAppearance, setAppearance } from '../lib/appearance'
@@ -32,9 +33,14 @@ import { SettingsStatus } from '../screens/SettingsStatus'
 import { NotificationSettings } from './NotificationSettings'
 import { BackupSettings } from './BackupSettings'
 import { PageHeader, SettingRow, Switch } from './ui/Primitives'
+import { AboutPanel } from '../features/settings/AboutPanel'
 import { useSettingsController } from '../features/settings/useSettingsController'
 
 const panels: Record<string, { title: string; description: string }> = {
+  about: {
+    title: 'About AndroClaw',
+    description: 'Application identity, source and bundled notices.',
+  },
   backup: {
     title: 'Backup & restore',
     description: 'An encrypted copy. A little peace of mind.',
@@ -104,6 +110,7 @@ export function Settings() {
                   {error}
                 </p>
               )}
+              {panel === 'about' && <AboutPanel />}
               {panel === 'providers' && <Providers />}
               {panel === 'backup' && <BackupSettings />}
               {panel === 'appearance' && (
@@ -446,6 +453,12 @@ export function Settings() {
                     title="Tools & integrations"
                     detail="Optional capabilities in your runtime"
                     onClick={() => open('tools')}
+                  />
+                  <SettingRow
+                    icon={Info}
+                    title="About AndroClaw"
+                    detail="App version, source and license notices"
+                    onClick={() => open('about')}
                   />
                   <SettingRow
                     icon={Terminal}

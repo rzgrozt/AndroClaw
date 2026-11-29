@@ -118,6 +118,7 @@ export function installFixtures(scenario: Scenario) {
   const mock = new MockGateway(scenario)
   Object.assign(gateway, { connect: mock.connect, disconnect: mock.disconnect, on: mock.on, request: mock.request.bind(mock), supported: mock.supported })
   window.OpenClaw = {
+    getAppInfo: () => JSON.stringify({ versionName: 'UI fixture', versionCode: 0, packageName: 'development.fixture.only' }),
     getSetupStatus: () => JSON.stringify({ bootstrapInstalled: true, platformInstalled: scenario !== 'Interrupted onboarding' }),
     getSetupState: () => JSON.stringify({ running: false, phase: 'done' }),
     getRunState: () => JSON.stringify(scenario === 'Interrupted onboarding' ? { kind: 'SETUP', phase: 'failed', reason: 'INTERRUPTED', stage: 4 } : {}),

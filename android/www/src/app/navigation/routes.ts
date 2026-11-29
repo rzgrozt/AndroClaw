@@ -17,6 +17,7 @@ export const settingsPanels = [
   'backup',
   'diagnostics',
   'tools',
+  'about',
 ] as const
 export type SettingsPanel = (typeof settingsPanels)[number]
 export const workspaceSections = [
