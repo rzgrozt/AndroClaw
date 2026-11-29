@@ -90,3 +90,4 @@
 .markdown .hljs-string, .markdown .hljs-attr, .markdown .hljs-tag { color: var(--accent); }
 .markdown .hljs-number, .markdown .hljs-title, .markdown .hljs-built_in { color: var(--blue); }
 .markdown .hljs-comment, .markdown .hljs-meta { color: var(--muted); }
+.markdown .code-block { padding: 0; font-family: inherit; }
