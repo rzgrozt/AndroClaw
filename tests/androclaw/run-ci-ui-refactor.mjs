@@ -10,6 +10,7 @@ const gateway = await connectDebugGateway();
 const record = { at: new Date().toISOString(), provider: 'isolated deterministic fixture', checks: [], ok: false };
 let created;
 let skillRestore;
+let scheduleCreated;
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function wait(description, predicate, timeout = 60000) {
   const end = Date.now() + timeout;
@@ -129,10 +130,72 @@ try {
     }
   }
   writeFileSync('artifacts/qa/ui-workspace.png', execFileSync('adb', ['exec-out','screencap','-p']));
+  if (['cron.add', 'cron.list', 'cron.update', 'cron.remove'].every(method=>methods.has(method))) {
+    await page.evaluate("location.hash='#/activity'");
+    await wait('schedule creation', () => page.evaluate("!!document.querySelector('[aria-label=\"Create schedule\"]') && !document.querySelector('[aria-label=\"Create schedule\"]').disabled"));
+    await click('[aria-label="Create schedule"]');
+    await wait('schedule form', () => page.evaluate("!!document.querySelector('.schedule-fields')"));
+    const taskName = 'UI schedule acceptance ' + Date.now();
+    await field('[role=dialog] input[maxlength="200"]', taskName);
+    await field('[role=dialog] textarea', 'Read this isolated UI fixture when scheduled.');
+    await page.evaluate("(()=>{const select=document.querySelector('.schedule-fields select');select.value='cron';select.dispatchEvent(new Event('change',{bubbles:true}))})()", true);
+    await field('[aria-label="Cron expression"]', '0 9 1 1 *');
+    await field('[aria-label="Timezone"]', 'UTC');
+    await click('[role=dialog] button[type=submit]');
+    await wait('canonical schedule created', async () => {
+      const job = (await gateway.request('cron.list', { includeDisabled: true })).jobs.find(job=>job.name===taskName);
+      if (!job) return false;
+      scheduleCreated = job.id;
+      return job.schedule.expr === '0 9 1 1 *' && job.schedule.tz === 'UTC' && job.payload.message === 'Read this isolated UI fixture when scheduled.';
+    });
+    await wait('schedule card refreshed', () => page.evaluate(`!![...document.querySelectorAll('.schedule-card')].find(card=>card.querySelector('h3')?.textContent===${JSON.stringify(taskName)}) && !document.querySelector('.schedule-fields')`));
+    await page.evaluate(`[...document.querySelectorAll('.schedule-card')].find(card=>card.querySelector('h3')?.textContent===${JSON.stringify(taskName)}).querySelector('button[role=switch]').click()`, true);
+    await wait('schedule paused canonically', async () => (await gateway.request('cron.list', { includeDisabled: true })).jobs.find(job=>job.id===scheduleCreated)?.enabled === false);
+    await wait('schedule mutation finished', () => page.evaluate(`(()=>{const toggle=[...document.querySelectorAll('.schedule-card')].find(card=>card.querySelector('h3')?.textContent===${JSON.stringify(taskName)})?.querySelector('button[role=switch]');return toggle&&!toggle.disabled&&toggle.getAttribute('aria-checked')==='false'})()`));
+    await page.evaluate(`[...[...document.querySelectorAll('.schedule-card')].find(card=>card.querySelector('h3')?.textContent===${JSON.stringify(taskName)}).querySelectorAll('button')].find(button=>button.textContent.trim()==='Edit').click()`, true);
+    await wait('edit schedule form', () => page.evaluate("!!document.querySelector('.schedule-fields')"));
+    await field('[role=dialog] input[maxlength="200"]', taskName + ' edited');
+    await click('[role=dialog] button[type=submit]');
+    await wait('canonical schedule edited without resuming', async () => {
+      const job = (await gateway.request('cron.list', { includeDisabled: true })).jobs.find(job=>job.id===scheduleCreated);
+      return job?.name===taskName+' edited' && !job.enabled && job.schedule.expr==='0 9 1 1 *';
+    });
+    record.checks.push('Schedule UI creates explicit canonical recurrence, pauses it and edits without changing unrelated state');
+    await gateway.request('cron.remove', { id: scheduleCreated });
+    scheduleCreated = null;
+  }
+  await page.evaluate("location.hash='#/mind'");
+  await wait('Mind assistant navigation', () => page.evaluate("!!document.querySelector('#mind-tabs')"));
+  await page.evaluate("[...document.querySelectorAll('#mind-tabs button')].find(button=>button.textContent==='Assistants').click()", true);
+  const canonicalAgents = (await gateway.request('agents.list')).agents;
+  await wait('canonical assistant cards', () => page.evaluate(`document.querySelectorAll('.agent-card').length===${canonicalAgents.length}`));
+  record.checks.push('Mind assistant cards render the canonical agent roster');
+  if (methods.has('channels.status')) {
+    await page.evaluate("location.hash='#/workspace/integrations'");
+    await wait('connection status loaded', () => page.evaluate("!!document.querySelector('.integrations-panel') && !document.querySelector('.integrations-panel .inline-status')"));
+    const status = await gateway.request('channels.status', { probe: false, timeoutMs: 10000 });
+    assert.equal(await page.evaluate("document.querySelectorAll('.integration-card').length"), status.channelOrder.length);
+    record.checks.push('Workspace connection inventory matches actual installed channel plugins');
+  }
+  if (methods.has('browser.request')) {
+    await page.evaluate("location.hash='#/workspace/browser'");
+    await wait('browser status loaded', () => page.evaluate("!!document.querySelector('.browser-panel') && !document.querySelector('.browser-panel .inline-status')"));
+    try {
+      const status = await gateway.request('browser.request', { target: 'host', method: 'GET', path: '/', timeoutMs: 10000 });
+      record.browser = { enabled: status.enabled, running: status.running, detected: !!(status.detectedBrowser || status.chosenBrowser), attachOnly: !!status.attachOnly };
+      assert.equal(await page.evaluate(`document.querySelector('.browser-panel')?.textContent.includes(${JSON.stringify(status.running ? 'Running' : status.enabled ? 'Stopped' : 'Disabled in OpenClaw')})`), true);
+      record.checks.push('Browser UI reflects the actual local engine status without launching or embedding page content');
+    } catch (error) {
+      record.browser = { unavailable: true, code: error.code || 'request-failed' };
+      assert.equal(await page.evaluate("!!document.querySelector('.browser-panel .error')"), true, 'The product must expose the actual unavailable state');
+      record.checks.push('Existing local browser API is unavailable and the UI exposes the error');
+    }
+  }
   record.ok = true;
   console.log(JSON.stringify(record));
 } catch (error) { record.failure = error.message; throw error; }
 finally {
+  if (scheduleCreated) await gateway.request('cron.remove', { id: scheduleCreated }).catch(() => {});
   if (skillRestore) await gateway.request('skills.update', skillRestore).catch(() => {});
   if (created) await gateway.request('chat.abort', { sessionKey: created }).catch(() => {});
   writeFileSync('artifacts/qa/ui-refactor.json', JSON.stringify(record, null, 2) + '\n');

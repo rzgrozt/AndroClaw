@@ -43,6 +43,45 @@ try {
   await frame.getByRole('button', { name: 'Next files', exact: true }).click();
   await frame.getByText('101–151 of 151', { exact: true }).waitFor();
   record.checks.push('Scoped workspace folders, readable previews, route restoration and file pagination use the actual UI');
+  await page.getByLabel('Scenario', { exact: true }).selectOption('Scheduled results');
+  await frame.getByRole('button', { name: 'Create schedule', exact: true }).click();
+  const scheduleDialog = frame.getByRole('dialog', { name: 'Schedule a task', exact: true });
+  await scheduleDialog.getByLabel('Name', { exact: true }).fill('Weekly research');
+  await scheduleDialog.getByLabel('What should your assistant do?', { exact: true }).fill('Review the project notes.');
+  await scheduleDialog.getByLabel('Repeat', { exact: true }).selectOption('weekdays');
+  await scheduleDialog.getByLabel('Wed', { exact: true }).check();
+  await scheduleDialog.getByLabel('Timezone', { exact: true }).fill('UTC');
+  await scheduleDialog.getByRole('button', { name: 'Create schedule', exact: true }).click();
+  const task = frame.locator('.schedule-card').filter({ has: frame.getByRole('heading', { name: 'Weekly research', exact: true }) });
+  await task.getByText('Mon, Wed at 09:00 · UTC', { exact: true }).waitFor();
+  await task.getByRole('button', { name: 'Edit', exact: true }).click();
+  const editor = frame.getByRole('dialog', { name: 'Edit scheduled task', exact: true });
+  await editor.getByLabel('Name', { exact: true }).fill('Weekly review');
+  await editor.getByRole('button', { name: 'Save changes', exact: true }).click();
+  await frame.getByRole('heading', { name: 'Weekly review', exact: true }).waitFor();
+  record.checks.push('Schedule creation and editing preserve explicit recurrence through the shared feature UI');
+  await frame.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Mind', exact: true }).click();
+  await frame.getByRole('button', { name: 'Assistants', exact: true }).click();
+  await frame.getByRole('button', { name: 'New assistant', exact: true }).click();
+  const agentDialog = frame.getByRole('dialog', { name: 'New assistant', exact: true });
+  await agentDialog.getByLabel('Name', { exact: true }).fill('Research assistant');
+  await agentDialog.getByRole('button', { name: 'Create assistant', exact: true }).click();
+  await frame.getByRole('heading', { name: 'Research assistant', exact: true }).waitFor();
+  record.checks.push('Assistant creation and canonical roster refresh share the real Mind UI');
+  await page.getByLabel('Scenario', { exact: true }).selectOption('Connected channels');
+  await frame.getByRole('heading', { name: 'Development channel', exact: true }).waitFor();
+  await frame.getByText('Connected', { exact: true }).waitFor();
+  await page.getByLabel('Scenario', { exact: true }).selectOption('Browser tabs');
+  await frame.getByRole('heading', { name: 'Research notes', exact: true }).waitFor();
+  await frame.getByText('https://example.com/report', { exact: true }).waitFor();
+  assert.equal(await frame.locator('.browser-panel').evaluate(element=>element.textContent.includes('token=fixture')), false);
+  await page.getByLabel('Scenario', { exact: true }).selectOption('Browser unavailable');
+  await frame.getByText(/No compatible local browser was detected/).waitFor();
+  assert.equal(await frame.getByRole('button', { name: 'Start browser', exact: true }).count(), 0);
+  record.checks.push('Connections and browser state stay truthful; browser page metadata does not expose URL credentials');
+
+
+
 
   await page.getByLabel('Scenario', { exact: true }).selectOption('Long Markdown');
   await frame.locator('.code-block').waitFor();

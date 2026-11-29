@@ -3,8 +3,10 @@ import type { AssistantClient } from '../features/assistant/assistant.service'
 import type { ChatHistory } from '../lib/conversation'
 import { gateway } from '../lib/gateway'
 import { approvals } from '../lib/approvals'
+import type { Job } from '../features/activity/activity.service'
+import type { AgentSummary } from '../features/agents/agents.service'
 
-export const scenarios = ['Conversation', 'Long Markdown', 'Streaming', 'Tool execution', 'Approval required', 'Failed tool', 'Offline', 'Reconnecting', 'Scheduled results', 'Provider failure', 'Empty memory', 'Populated memory', 'Large file list', 'Interrupted onboarding'] as const
+export const scenarios = ['Conversation', 'Long Markdown', 'Streaming', 'Tool execution', 'Approval required', 'Failed tool', 'Offline', 'Reconnecting', 'Scheduled results', 'Provider failure', 'Empty memory', 'Populated memory', 'Large file list', 'Connected channels', 'Browser tabs', 'Browser unavailable', 'Interrupted onboarding'] as const
 export type Scenario = typeof scenarios[number]
 const sessionKey = 'agent:main:showcase'
 const longResponse = `## A little room to think\n\nHere is a practical starting point.\n\n- Write down the decision.\n- Identify what you can change.\n- Leave space for new information.\n\n> A good plan can change as you learn.\n\n| Step | Outcome |\n| --- | --- |\n| Explore | Options |\n| Decide | One next action |\n\n\`\`\`typescript\nconst nextStep = { action: 'Explore', ready: true }\n\`\`\`\n\n[Read more](https://docs.openclaw.ai/)`
@@ -15,10 +17,13 @@ export class MockGateway implements AssistantClient {
   private scenario: Scenario
   private model = ''
   private sessions = [{ key: sessionKey, displayName: 'A little room to think', updatedAt: Date.now() }]
+  private jobs: Job[] = []
+  private agents: AgentSummary[] = [{ id: 'main', name: 'Personal assistant', workspace: 'Development fixture workspace' }]
   private history: ChatHistory
 
   constructor(scenario: Scenario) {
     this.scenario = scenario
+    if (scenario === 'Scheduled results') this.jobs = [{ id: 'fixture-job', name: 'Morning briefing', enabled: true, schedule: { kind: 'cron', expr: '0 9 * * *', tz: 'UTC' }, payload: { kind: 'agentTurn', message: 'Prepare a morning briefing.' }, state: { nextRunAtMs: Date.now() + 3600000 } }]
     this.history = {
       messages: [
         { role: 'user', content: 'Help me make a little room for focused work.', __openclaw: { id: 'fixture-user' } },
@@ -38,15 +43,16 @@ export class MockGateway implements AssistantClient {
     if (gateway.status === 'ready') void approvals.refresh()
   }
   disconnect = () => { gateway.status = 'offline'; window.dispatchEvent(new Event('androclaw:gateway')) }
-  supported = (method: string) => ['sessions.list', 'models.list', 'agents.list', 'cron.list', 'models.authStatus', 'sessions.fork', 'sessions.messages.subscribe', 'sessions.messages.unsubscribe', 'agents.files.get', 'agents.files.list', 'agents.workspace.list', 'agents.workspace.get', 'skills.status', 'exec.approval.list', 'exec.approval.resolve'].includes(method)
+  supported = (method: string) => ['sessions.list', 'models.list', 'agents.list', 'agents.create', 'agents.update', 'sessions.create', 'cron.list', 'cron.runs', 'cron.add', 'cron.update', 'cron.remove', 'cron.run', 'models.authStatus', 'sessions.fork', 'sessions.messages.subscribe', 'sessions.messages.unsubscribe', 'agents.files.get', 'agents.files.list', 'agents.workspace.list', 'agents.workspace.get', 'skills.status', 'channels.status', 'browser.request', 'exec.approval.list', 'exec.approval.resolve'].includes(method)
   async request<T = unknown>(method: string, params: unknown = {}): Promise<T> {
     const input = params as Record<string, unknown>
     if (gateway.status !== 'ready') throw new Error('Development fixture: assistant is offline.')
+    if (method === 'browser.request' && input.method !== 'GET') throw new Error('Development fixture: browser lifecycle operations are not executed.')
     const resources: Record<string, unknown> = {
       'sessions.list': { sessions: this.sessions.map(session => ({ ...session, ...(this.model ? { modelProvider: 'fixture', model: this.model.replace('fixture/', '') } : {}) })) },
       'chat.history': this.history,
       'models.list': { models: [{ provider: 'fixture', id: 'calm', name: 'Calm assistant', available: true }, { provider: 'fixture', id: 'focus', name: 'Focused assistant', available: true }, { provider: 'fixture', id: 'unavailable', name: 'Unavailable model', available: false, unavailableReason: 'Sign-in required' }] },
-      'agents.list': { agents: [{ id: 'main', name: 'Personal assistant' }] },
+      'agents.list': { defaultId: 'main', agents: this.agents },
       'agents.files.list': { files: this.scenario === 'Empty memory' ? [] : Array.from({ length: this.scenario === 'Large file list' ? 150 : 5 }, (_, index) => ({ name: ['USER.md', 'SOUL.md', 'IDENTITY.md', 'MEMORY.md', 'AGENTS.md'][index] || `Reference ${index}.md`, size: 1024 })) },
       'agents.files.get': { file: { name: input.name, content: this.scenario === 'Empty memory' ? '' : '# Personal assistant\n\nThoughtful, practical, and curious.\n\nThese are development fixtures.' } },
       'agents.workspace.list': (() => {
@@ -64,14 +70,22 @@ export class MockGateway implements AssistantClient {
       })(),
       'agents.workspace.get': { agentId: input.agentId, file: { path: input.path, name: String(input.path).split('/').at(-1), size: 1024, updatedAtMs: Date.now(), mimeType: 'text/markdown', encoding: 'utf8', content: '# Development workspace\n\nA scoped file preview fixture.' } },
 
+      'channels.status': { channelOrder: this.scenario === 'Connected channels' ? ['fixture'] : [], channelLabels: { fixture: 'Development channel' }, channelAccounts: { fixture: [{ accountId: 'fixture-account', configured: true, linked: true, running: true, connected: true, dmPolicy: 'pairing' }] } },
+      'browser.request': input.path === '/tabs' ? { running: true, tabs: [{ targetId: 'fixture-tab', title: 'Research notes', url: 'https://example.com/report?token=fixture#private' }] } : { enabled: true, running: this.scenario === 'Browser tabs', profile: 'openclaw', detectedBrowser: this.scenario === 'Browser tabs' ? 'chromium' : null, attachOnly: false },
       'skills.status': { skills: [{ name: 'Workspace search', description: 'Find relevant information in assistant files.', eligible: true }, { name: 'Web research', description: 'Search and collect sources.', eligible: false }] },
-      'cron.list': { jobs: this.scenario === 'Scheduled results' ? [{ id: 'fixture-job', name: 'Morning briefing', enabled: true, schedule: { kind: 'cron', expr: '0 9 * * *' }, state: { nextRunAtMs: Date.now() + 3600000 } }] : [] },
-      'cron.runs': { entries: [{ ts: Date.now(), status: 'ok', summary: 'Development fixture: your briefing is ready.' }] },
+      'cron.list': { jobs: this.jobs },
+      'cron.runs': { entries: this.scenario === 'Scheduled results' ? [{ jobId: 'fixture-job', jobName: 'Morning briefing', ts: Date.now(), status: 'ok', summary: 'Development fixture: your briefing is ready.' }] : [] },
       'exec.approval.list': this.scenario === 'Approval required' ? [{ id: 'fixture-approval', request: { command: 'echo development-fixture', sessionKey }, createdAtMs: Date.now(), expiresAtMs: Date.now() + 300000 }] : [],
       'health': { ok: true },
     }
     if (method === 'models.authStatus' && this.scenario === 'Provider failure') throw new Error('Development fixture: provider authorization has expired.')
     if (Object.hasOwn(resources, method)) return resources[method] as T
+    if (method === 'agents.create') { const agent = { id: `fixture-${crypto.randomUUID()}`, name: String(input.name), workspace: 'Development fixture workspace', ...(typeof input.model === 'string' ? { model: { primary: input.model } } : {}) }; this.agents.push(agent); return { agentId: agent.id } as T }
+    if (method === 'agents.update') { const agent = this.agents.find(agent => agent.id === input.agentId); if (!agent) throw new Error('Development assistant not found'); if (typeof input.name === 'string') agent.name = input.name; if ('model' in input) agent.model = typeof input.model === 'string' ? { primary: input.model } : undefined; return {} as T }
+    if (method === 'cron.add') { const job = { ...input, id: crypto.randomUUID() } as unknown as Job; this.jobs.push(job); return job as T }
+    if (method === 'cron.update') { const job = this.jobs.find(job => job.id === input.id); if (!job) throw new Error('Development schedule not found'); Object.assign(job, input.patch); return job as T }
+    if (method === 'cron.remove') { this.jobs = this.jobs.filter(job => job.id !== input.id); return {} as T }
+    if (method === 'cron.run') throw new Error('Development fixture: scheduled inference is not executed.')
     if (method === 'sessions.create') {
       const key = `agent:main:fixture-${crypto.randomUUID()}`
       this.sessions.push({ key, displayName: 'New conversation', updatedAt: Date.now() })

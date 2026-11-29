@@ -47,6 +47,7 @@ if (frame) {
   localStorage.setItem('androclaw.reduceMotion', query.get('reduced') === '1' ? '1' : '0')
   applyAppearance()
   const destination = scenario === 'Scheduled results' || scenario === 'Approval required' ? '/activity'
+    : scenario === 'Connected channels' ? '/workspace/integrations' : scenario.startsWith('Browser') ? '/workspace/browser'
     : scenario.includes('memory') ? '/mind' : scenario === 'Large file list' ? '/workspace'
       : scenario === 'Provider failure' ? '/settings/providers' : '/assistant'
   location.hash = destination
