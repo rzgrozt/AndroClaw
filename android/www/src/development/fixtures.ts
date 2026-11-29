@@ -1,0 +1,100 @@
+import type { EventFrame } from '@openclaw/gateway-client/browser'
+import type { AssistantClient } from '../features/assistant/assistant.service'
+import type { ChatHistory } from '../lib/conversation'
+import { gateway } from '../lib/gateway'
+
+export const scenarios = ['Conversation', 'Long Markdown', 'Streaming', 'Tool execution', 'Approval required', 'Failed tool', 'Offline', 'Reconnecting', 'Scheduled results', 'Provider failure', 'Empty memory', 'Populated memory', 'Large file list', 'Interrupted onboarding'] as const
+export type Scenario = typeof scenarios[number]
+const sessionKey = 'agent:main:showcase'
+const longResponse = `## A little room to think\n\nHere is a practical starting point.\n\n- Write down the decision.\n- Identify what you can change.\n- Leave space for new information.\n\n> A good plan can change as you learn.\n\n| Step | Outcome |\n| --- | --- |\n| Explore | Options |\n| Decide | One next action |\n\n\`\`\`typescript\nconst nextStep = { action: 'Explore', ready: true }\n\`\`\`\n\n[Read more](https://docs.openclaw.ai/)`
+
+/** Deterministic UI-only protocol adapter. It never opens a socket or sends inference. */
+export class MockGateway implements AssistantClient {
+  private listeners = new Set<(event: EventFrame) => void>()
+  private scenario: Scenario
+  private model = ''
+  private sessions = [{ key: sessionKey, displayName: 'A little room to think', updatedAt: Date.now() }]
+  private history: ChatHistory
+
+  constructor(scenario: Scenario) {
+    this.scenario = scenario
+    this.history = {
+      messages: [
+        { role: 'user', content: 'Help me make a little room for focused work.', __openclaw: { id: 'fixture-user' } },
+        { role: 'assistant', content: scenario === 'Long Markdown' ? longResponse : 'Let’s start with one useful step. What would make the biggest difference today?', __openclaw: { id: 'fixture-assistant' } },
+      ],
+      ...(scenario === 'Streaming' ? { inFlightRun: { runId: 'fixture-run', text: 'Let’s work through this together…' } } : {}),
+      ...(scenario === 'Tool execution' || scenario === 'Failed tool' ? { inFlightRun: { runId: 'fixture-tool', events: [{ stream: 'tool', data: { name: 'workspace search', phase: scenario === 'Failed tool' ? 'error' : 'start' } }] } } : {}),
+    }
+  }
+  on = (listener: (event: EventFrame) => void) => { this.listeners.add(listener); return () => this.listeners.delete(listener) }
+  private emit(event: string, payload: unknown) { this.listeners.forEach(listener => listener({ type: 'event', event, payload })) }
+  connect = async () => {
+    gateway.status = this.scenario === 'Offline' ? 'offline' : this.scenario === 'Reconnecting' ? 'connecting' : 'ready'
+    gateway.epoch++
+    window.dispatchEvent(new Event('androclaw:gateway'))
+    this.emit('androclaw.reconnected', {})
+  }
+  disconnect = () => { gateway.status = 'offline'; window.dispatchEvent(new Event('androclaw:gateway')) }
+  supported = (method: string) => ['sessions.fork', 'sessions.messages.subscribe', 'sessions.messages.unsubscribe', 'agents.files.get', 'agents.files.list', 'skills.status'].includes(method)
+  async request<T = unknown>(method: string, params: unknown = {}): Promise<T> {
+    const input = params as Record<string, unknown>
+    if (gateway.status !== 'ready') throw new Error('Development fixture: assistant is offline.')
+    const resources: Record<string, unknown> = {
+      'sessions.list': { sessions: this.sessions.map(session => ({ ...session, ...(this.model ? { modelProvider: 'fixture', model: this.model.replace('fixture/', '') } : {}) })) },
+      'chat.history': this.history,
+      'models.list': { models: [{ provider: 'fixture', id: 'calm', name: 'Calm assistant', available: true }, { provider: 'fixture', id: 'focus', name: 'Focused assistant', available: true }, { provider: 'fixture', id: 'unavailable', name: 'Unavailable model', available: false, unavailableReason: 'Sign-in required' }] },
+      'agents.list': { agents: [{ id: 'main', name: 'Personal assistant' }] },
+      'agents.files.list': { files: this.scenario === 'Empty memory' ? [] : Array.from({ length: this.scenario === 'Large file list' ? 150 : 5 }, (_, index) => ({ name: ['USER.md', 'SOUL.md', 'IDENTITY.md', 'MEMORY.md', 'AGENTS.md'][index] || `Reference ${index}.md`, size: 1024 })) },
+      'agents.files.get': { file: { name: input.name, content: this.scenario === 'Empty memory' ? '' : '# Personal assistant\n\nThoughtful, practical, and curious.\n\nThese are development fixtures.' } },
+      'skills.status': { skills: [{ name: 'Workspace search', description: 'Find relevant information in assistant files.', eligible: true }, { name: 'Web research', description: 'Search and collect sources.', eligible: false }] },
+      'cron.list': { jobs: this.scenario === 'Scheduled results' ? [{ id: 'fixture-job', name: 'Morning briefing', enabled: true, schedule: { kind: 'cron', expr: '0 9 * * *' }, state: { nextRunAtMs: Date.now() + 3600000 } }] : [] },
+      'cron.runs': { entries: [{ ts: Date.now(), status: 'ok', summary: 'Development fixture: your briefing is ready.' }] },
+      'exec.approval.list': this.scenario === 'Approval required' ? [{ id: 'fixture-approval', request: { command: 'echo development-fixture', sessionKey }, createdAtMs: Date.now(), expiresAtMs: Date.now() + 300000 }] : [],
+      'health': { ok: true },
+    }
+    if (method === 'models.authStatus' && this.scenario === 'Provider failure') throw new Error('Development fixture: provider authorization has expired.')
+    if (Object.hasOwn(resources, method)) return resources[method] as T
+    if (method === 'sessions.create') {
+      const key = `agent:main:fixture-${crypto.randomUUID()}`
+      this.sessions.push({ key, displayName: 'New conversation', updatedAt: Date.now() })
+      this.history = { messages: [] }
+      return { key } as T
+    }
+    if (method === 'sessions.patch') { if (typeof input.model === 'string') this.model = input.model; return {} as T }
+    if (method === 'sessions.messages.subscribe' || method === 'sessions.messages.unsubscribe') return {} as T
+    if (method === 'chat.abort') { this.history.inFlightRun = undefined; this.emit('chat', { sessionKey: input.sessionKey, runId: input.runId, state: 'aborted' }); return {} as T }
+    if (method === 'chat.send') {
+      const runId = crypto.randomUUID()
+      this.history.messages?.push({ role: 'user', content: String(input.message), __openclaw: { id: crypto.randomUUID() } })
+      this.history.inFlightRun = { runId, text: 'A development response…' }
+      this.emit('session.message', { sessionKey: input.sessionKey })
+      setTimeout(() => {
+        this.history.messages?.push({ role: 'assistant', content: 'This response comes from the isolated UI fixture. No model request was made.', __openclaw: { id: crypto.randomUUID() } })
+        this.history.inFlightRun = undefined
+        this.emit('chat', { sessionKey: input.sessionKey, runId, state: 'final' })
+      }, 1800)
+      return { runId } as T
+    }
+    throw new Error(`Development fixture does not implement ${method}.`)
+  }
+}
+
+export function installFixtures(scenario: Scenario) {
+  if (!import.meta.env.DEV) throw new Error('Fixtures are development-only')
+  if (window.AndroClaw || window.OpenClaw) throw new Error('Never replace a native Android bridge')
+  const mock = new MockGateway(scenario)
+  Object.assign(gateway, { connect: mock.connect, disconnect: mock.disconnect, on: mock.on, request: mock.request.bind(mock), supported: mock.supported })
+  window.OpenClaw = { getSetupStatus: () => JSON.stringify({ platformInstalled: scenario !== 'Interrupted onboarding' }) } as typeof window.OpenClaw
+  window.AndroClaw = { request(id, operation) {
+    const values: Record<string, unknown> = {
+      runtime: { state: { phase: 'running', message: 'Development fixture', restarts: 0 }, enabled: true, boot: false, wakeLock: false },
+      appearance: {}, backupStatus: {}, consumeNotificationRoute: {}, copy: {}, share: {}, dictate: { status: 'unavailable' },
+    }
+    queueMicrotask(() => window.dispatchEvent(new CustomEvent('native:assistant_result', { detail: {
+      id, ...(Object.hasOwn(values, operation) ? { value: values[operation] } : { error: 'Unavailable in this development fixture.' }),
+    } })))
+  } }
+  localStorage.setItem('androclaw.onboarded', '1')
+  localStorage.setItem('androclaw.selectedSession', sessionKey)
+}

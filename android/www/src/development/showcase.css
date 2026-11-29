@@ -1,0 +1,10 @@
+.showcase { height: 100dvh; overflow-y: auto; background: var(--canvas); color: var(--ink); }
+.showcase-toolbar { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 18px; padding: 18px 24px; background: var(--surface-solid); border-bottom: 1px solid var(--line); }
+.showcase-toolbar h1 { font-size: 20px; margin: 0 0 4px; }.showcase-toolbar p { font-size: 12px; color: var(--muted); }
+.showcase-toolbar label { display: grid; gap: 4px; font-size: 12px; }.showcase-toolbar select { min-height: 40px; padding: 8px; background: var(--canvas); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; }
+.showcase-preview { display: grid; justify-items: center; padding: 28px; overflow-x: auto; }
+.showcase-preview iframe { height: 820px; border: 1px solid var(--line); border-radius: 24px; background: var(--canvas); flex-shrink: 0; }
+.showcase-foundations { position: static; height: auto; min-height: 0; max-width: 980px; margin: 0 auto; padding: 24px; }
+.showcase-foundations h2 { margin: 20px 0 12px; }.showcase-foundations p { margin-bottom: 16px; }
+.showcase-colors { display: flex; flex-wrap: wrap; gap: 18px; }.showcase-colors > div { font-size: 12px; }
+.showcase-colors span { display: block; width: 80px; height: 60px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; }
