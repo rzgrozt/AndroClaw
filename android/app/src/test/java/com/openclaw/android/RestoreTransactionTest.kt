@@ -41,6 +41,17 @@ class RestoreTransactionTest {
         assertFalse(File(directory, ".androclaw-restore/incoming").exists())
     }
 
+    @Test fun `discarding staging deletes dangling links without touching their missing targets`() {
+        old()
+        val transaction = RestoreTransaction(directory, {})
+        val stage = transaction.stage()
+        val link = File(stage, "dangling").toPath()
+        Files.createSymbolicLink(link, File("missing-target").toPath())
+        transaction.discardStage()
+        assertFalse(Files.exists(link, java.nio.file.LinkOption.NOFOLLOW_LINKS))
+        assertEquals("old configuration", File(current(), "openclaw.json").readText())
+    }
+
     @Test fun `successful replacement preserves a safety copy and syncs both rename parents`() {
         old()
         val synced = mutableListOf<String>()

@@ -173,7 +173,7 @@ internal class RestoreTransaction(
             val children = file.listFiles() ?: throw IOException("Cannot read private staging")
             children.forEach(::removeTree)
         }
-        check((!file.exists() && !link) || file.delete()) { "Cannot clear private staging" }
+        check(file.delete() || (!file.exists() && !link)) { "Cannot clear private staging" }
     }
 
     companion object {
