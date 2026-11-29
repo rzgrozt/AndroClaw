@@ -37,6 +37,11 @@
   --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
+  --font-size-caption: .75rem;
+  --font-size-body: .875rem;
+  --font-size-title: 1.625rem;
+  --line-height-body: 1.7;
+  --touch-min: 44px;
   --ease-out: cubic-bezier(.22, 1, .36, 1);
   --motion-fast: 140ms;
   --motion-normal: 240ms;

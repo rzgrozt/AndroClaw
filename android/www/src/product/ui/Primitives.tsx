@@ -3,8 +3,8 @@ import { motion } from 'motion/react'
 import { ArrowLeft, ChevronRight, Sparkles, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-export function PageHeader({ eyebrow, title, description, action, back }: { eyebrow: string; title: string; description?: string; action?: ReactNode; back?: () => void }) {
-  return <header className="product-page-header"><div className="product-page-header-top">{back ? <button className="icon-button" aria-label="Back to Settings" onClick={back}><ArrowLeft size={20} /></button> : <p className="eyebrow">{eyebrow}</p>}{action || <span className="brand-mark" aria-hidden="true">a</span>}</div><h1>{title}</h1>{description && <p>{description}</p>}</header>
+export function PageHeader({ title, description, action, back }: { eyebrow?: string; title: string; description?: string; action?: ReactNode; back?: () => void }) {
+  return <header className="product-page-header"><div className="product-page-header-top">{back && <button className="icon-button" aria-label="Back to Settings" onClick={back}><ArrowLeft size={20} /></button>}<h1>{title}</h1>{action}</div>{description && <p>{description}</p>}</header>
 }
 export function IconTile({ icon: Icon, tone = '' }: { icon: LucideIcon; tone?: string }) { return <span className={`icon-tile ${tone}`} aria-hidden="true"><Icon size={20} strokeWidth={1.7} /></span> }
 export function EmptyState({ icon: Icon, title, children, compact = false }: { icon: LucideIcon; title: string; children: ReactNode; compact?: boolean }) {

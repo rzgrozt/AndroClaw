@@ -27,3 +27,6 @@
 .settings-detail-copy { margin-top: 10px !important; }
 
 .backup-settings > * + * { margin-top: 16px; }.backup-intro > .icon-tile { margin-bottom: 14px; }.backup-status { display: flex; align-items: flex-start; gap: 12px; font-size: 13px; color: var(--muted); }.backup-status > svg { color: var(--accent); flex-shrink: 0; margin-top: 2px; }.backup-form > h2, .backup-review > h2 { margin-top: 18px; }.backup-form > .primary, .backup-review > .primary { margin-top: 20px; }.backup-review dl { margin: 18px 0; }.backup-review dl > div { display: flex; justify-content: space-between; gap: 18px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 12px; }.backup-review dt { color: var(--muted); flex-shrink: 0; }.backup-review dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.androclaw .search-form, .androclaw .search-field { display: flex; align-items: center; gap: var(--space-2); }
+.androclaw .search-form input, .androclaw .search-field input { flex: 1; min-width: 0; min-height: var(--touch-min); width: auto; border: 0; background: transparent; box-shadow: none; padding: var(--space-2) 0; margin: 0; font-size: var(--font-size-body); }
+.androclaw .search-form > svg, .androclaw .search-field > svg { flex-shrink: 0; }

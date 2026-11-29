@@ -12,10 +12,10 @@
 .page-content { width: 100%; max-width: 760px; margin: 0 auto; padding: 26px 20px 24px; }
 .page-intro, .product-page-header { margin-bottom: 26px; }
 .page-intro > p:last-child, .product-page-header > p:last-child { color: var(--muted); margin-top: 11px; font-size: 13px; max-width: 34em; }
-.product-page-header-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.product-page-header-top { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-min); }
 .product-page-header-top .eyebrow { margin: 0; }
 .product-page-header-top > .icon-button { background: var(--glass-fill); border: 1px solid var(--glass-edge); box-shadow: var(--shadow-soft); }
-.product-page-header h1 { font-size: 32px; }
+.product-page-header h1 { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: var(--font-size-title); font-weight: 600; line-height: 1.25; margin: 0; }
 .page-content > section { margin: 24px 0; }
 .page-content > section > h2 { margin-bottom: 12px; }
 .segmented { position: relative; display: grid; padding: 4px; border: 1px solid var(--glass-edge); background: var(--glass-fill); border-radius: 18px; gap: 0; margin: 20px 0; }
