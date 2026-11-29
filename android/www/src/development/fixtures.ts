@@ -6,7 +6,7 @@ import { approvals } from '../lib/approvals'
 import type { Job } from '../features/activity/activity.service'
 import type { AgentSummary } from '../features/agents/agents.service'
 
-export const scenarios = ['Conversation', 'Long Markdown', 'Streaming', 'Tool execution', 'Approval required', 'Failed tool', 'Offline', 'Reconnecting', 'Scheduled results', 'Provider failure', 'Empty memory', 'Populated memory', 'Large file list', 'Connected channels', 'Browser tabs', 'Browser unavailable', 'Interrupted onboarding'] as const
+export const scenarios = ['Conversation', 'Long Markdown', 'Long conversation', 'Streaming', 'Tool execution', 'Approval required', 'Failed tool', 'Offline', 'Reconnecting', 'Scheduled results', 'Provider failure', 'Empty memory', 'Populated memory', 'Large file list', 'Connected channels', 'Browser tabs', 'Browser unavailable', 'Interrupted onboarding'] as const
 export type Scenario = typeof scenarios[number]
 const sessionKey = 'agent:main:showcase'
 const longResponse = `## A little room to think\n\nHere is a practical starting point.\n\n- Write down the decision.\n- Identify what you can change.\n- Leave space for new information.\n\n> A good plan can change as you learn.\n\n| Step | Outcome |\n| --- | --- |\n| Explore | Options |\n| Decide | One next action |\n\n\`\`\`typescript\nconst nextStep = { action: 'Explore', ready: true }\n\`\`\`\n\n[Read more](https://docs.openclaw.ai/)`
@@ -32,6 +32,7 @@ export class MockGateway implements AssistantClient {
       ...(scenario === 'Streaming' ? { inFlightRun: { runId: 'fixture-run', text: 'Let’s work through this together…' } } : {}),
       ...(scenario === 'Tool execution' || scenario === 'Failed tool' ? { inFlightRun: { runId: 'fixture-tool', events: [{ stream: 'tool', data: { name: 'workspace search', phase: scenario === 'Failed tool' ? 'error' : 'start' } }] } } : {}),
     }
+    if (scenario === 'Long conversation') this.history.messages = Array.from({ length: 120 }, (_, index) => ({ role: index % 2 ? 'assistant' : 'user', content: index % 2 ? `## Workspace note ${index}\n\n${'A development fixture paragraph with readable context and a practical next step. '.repeat(16)}\n\n` + '```typescript\nconst nextStep = { ready: true }\n```' : `Review development note ${index}.`, __openclaw: { id: `fixture-history-${index}` } }))
     if (scenario === 'Tool execution') this.history.messages?.splice(1, 0, { role: 'toolResult', toolName: 'workspace search', content: 'Development fixture: found three relevant workspace notes.' })
   }
   on = (listener: (event: EventFrame) => void) => { this.listeners.add(listener); return () => this.listeners.delete(listener) }

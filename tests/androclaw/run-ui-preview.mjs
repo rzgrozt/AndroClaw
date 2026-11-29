@@ -144,6 +144,16 @@ try {
   assert.ok(rail.height > rail.width, 'Wide previews use the adaptive navigation rail');
   await viewport(1280);
   await frame.getByRole('complementary', { name: 'Conversation history' }).waitFor();
+  const transcriptBeganAt = performance.now();
+  await page.getByLabel('Scenario', { exact: true }).selectOption('Long conversation');
+  await page.waitForFunction(() => document.querySelector('iframe')?.contentDocument?.querySelectorAll('.message').length === 120);
+  record.longTranscript = await frame.locator('.messages').evaluate(element => ({ messages: element.querySelectorAll('.message').length, scrollHeight: element.scrollHeight, viewportHeight: element.clientHeight, overflow: element.scrollWidth > element.clientWidth + 1 }));
+  record.longTranscript.readyWallMs = Math.round(performance.now() - transcriptBeganAt);
+  assert.equal(record.longTranscript.overflow, false);
+  assert.ok(record.longTranscript.scrollHeight > record.longTranscript.viewportHeight);
+  await frame.locator('.messages').evaluate(element => { element.scrollTop = 0; element.dispatchEvent(new Event('scroll')); });
+  await frame.getByRole('button', { name: 'Jump to latest', exact: true }).click();
+  record.checks.push('A 120-message transcript renders and scrolls with bounded content widths; preview timing is recorded');
   await page.getByLabel('Scenario', { exact: true }).selectOption('Interrupted onboarding');
   await frame.getByRole('button', { name: 'Resume installation' }).waitFor();
   record.checks.push('Wide navigation adapts to a rail; interrupted setup presents an explicit recovery action');

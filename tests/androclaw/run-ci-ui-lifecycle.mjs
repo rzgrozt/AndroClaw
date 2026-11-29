@@ -6,7 +6,7 @@ import { adb, APP, waitDebugApp } from './android-webview.mjs';
 import { connectDebugGateway } from './debug-gateway.mjs';
 assert.equal(process.env.GITHUB_ACTIONS, 'true');
 assert.equal(adb('shell', 'getprop', 'ro.kernel.qemu'), '1');
-const record = { checks: [], ok: false, boundary: 'Same-source debug APK reinstall, isolated local model; no release signing or cross-version migration claim' };
+const record = { checks: [], recoveryWallMs: [], ok: false, boundary: 'Same-source debug APK reinstall, isolated local model; no release signing or cross-version migration claim' };
 let page = await waitDebugApp();
 let gateway;
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -19,9 +19,11 @@ const selection = () => page.evaluate("localStorage.getItem('androclaw.selectedS
 const draft = 'Lifecycle UI acceptance: preserve this unsent text.';
 let session;
 async function launch() {
+  const beganAt = performance.now();
   adb('shell', 'am', 'start', '-n', `${APP}/com.openclaw.android.MainActivity`);
   page = await waitDebugApp();
   await wait('trusted UI and Gateway recovered', () => page.evaluate("document.querySelector('.conversation-title')?.innerText.includes('Connected')"));
+  record.recoveryWallMs.push(Math.round(performance.now() - beganAt));
   assert.equal(await selection(), session);
   assert.equal(await page.evaluate("document.querySelector('[aria-label=\"Message your assistant\"]')?.value"), draft);
   assert.equal(await page.evaluate("localStorage.getItem('androclaw.onboarded')"), '1');
@@ -53,6 +55,8 @@ try {
   assert.deepEqual(config.agents.defaults.model.fallbacks, []);
   assert.ok((await gateway.request('sessions.list', { limit: 100 })).sessions.some(item=>item.key===session));
   record.checks.push('Same-APK replacement retains canonical sessions, configured fixture model and unsent draft without onboarding reset');
+  record.webViewJsHeap = await page.evaluate('(()=>{const m=performance.memory;return m?{usedBytes:m.usedJSHeapSize,totalBytes:m.totalJSHeapSize}:null})()');
+  record.measurementBoundary = 'Recovery wall time includes adb/CDP polling and Gateway startup; JS heap is a browser estimate, not total Android/WebView process memory.';
   record.ok = true;
   console.log(JSON.stringify(record));
 } catch (error) { record.failure = error.message; throw error; }
