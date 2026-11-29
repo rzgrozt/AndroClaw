@@ -37,3 +37,7 @@
 .legacy-panel .btn { min-height: var(--touch-min); font-size: var(--font-size-body); }
 .skill-preference { display: flex; align-items: center; gap: var(--space-4); padding-top: var(--space-4); margin-top: var(--space-4); border-top: 1px solid var(--line); }
 .skill-preference > span { flex: 1; min-width: 0; }.skill-preference b { font-size: var(--font-size-body); font-weight: 550; }.skill-preference small { display: block; margin-top: var(--space-1); color: var(--muted); font-size: var(--font-size-caption); }
+.workspace-breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin-bottom: var(--space-3); }
+.workspace-breadcrumbs > span { display: inline-flex; align-items: center; gap: var(--space-1); min-width: 0; }.workspace-breadcrumbs button { color: var(--accent); font-size: var(--font-size-caption); overflow-wrap: anywhere; text-align: left; }
+.workspace-files .setting-copy b { overflow-wrap: anywhere; }
+.workspace-image { display: block; max-width: 100%; max-height: 65vh; object-fit: contain; margin: 0 auto; }
