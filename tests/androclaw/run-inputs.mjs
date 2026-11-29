@@ -118,6 +118,8 @@ try {
   assert.deepEqual(await names(), ['AndroClaw-image.png']);
   record.checks.push('dictation cancellation/unavailability preserves the unsent draft and never sends it');
   await app.evaluate(`document.querySelector('button[aria-label="Settings"]').click()`, true);
+  await wait('voice settings entry', () => app.evaluate("[...document.querySelectorAll('[data-destination=settings] .setting-row')].some(button=>button.textContent.includes('Voice input'))"));
+  await app.evaluate("[...document.querySelectorAll('[data-destination=settings] .setting-row')].find(button=>button.textContent.includes('Voice input')).click()", true);
   await wait('voice preference loaded', () => app.evaluate('!!document.querySelector(\'button[aria-label="Prefer offline dictation"]\')'));
   const before = (await app.native('runtime')).value.preferOfflineVoice;
   await click('button[aria-label="Prefer offline dictation"]');

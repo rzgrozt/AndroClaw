@@ -8,7 +8,12 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const results=[];
 let page;
 try {
- for (const [name,size,width] of [['small','840x1680',320],['large','2016x2688',768]]) {
+ page=await waitDebugApp();
+ const ratio=await page.evaluate('devicePixelRatio');
+ assert.ok(Number.isFinite(ratio)&&ratio>0);
+ page.close();page=null;
+ for (const [name,width,height] of [['small',320,640],['large',768,1024]]) {
+  const size=`${Math.round(width*ratio)}x${Math.round(height*ratio)}`;
   adb('shell','wm','size',size);await delay(1500);page=await waitDebugApp();
   assert.equal(await page.evaluate('innerWidth'),width);
   for(const tab of ['Assistant','Activity','Mind','Workspace','Settings']) {
