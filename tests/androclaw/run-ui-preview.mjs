@@ -45,6 +45,10 @@ try {
   await page.getByLabel('Scenario', { exact: true }).selectOption('Approval required');
   await frame.locator('[data-destination="activity"] .approval').waitFor();
   record.checks.push('Offline state disables sending; the approval fixture uses the real approval presentation');
+  await page.getByLabel('Scenario', { exact: true }).selectOption('Failed tool');
+  await frame.locator('.execution-card summary').click();
+  await frame.getByText('Reported an error', { exact: true }).waitFor();
+  record.checks.push('Execution details display observed tool failure without fabricated progress stages');
   assert.deepEqual(errors, []);
   assert.deepEqual(external, [], 'The development preview must not contact any external service');
   record.ok = true;
