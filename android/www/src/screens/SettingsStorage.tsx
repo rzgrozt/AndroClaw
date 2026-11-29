@@ -18,8 +18,8 @@ function formatBytes(bytes: number): string {
 }
 
 const STORAGE_COLORS = {
-  bootstrap: '#58a6ff',
-  www: '#3fb950',
+  bootstrap: 'var(--blue)',
+  www: 'var(--accent)',
   free: 'var(--bg-tertiary)',
 }
 

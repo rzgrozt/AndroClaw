@@ -30,3 +30,8 @@
 .androclaw .search-form, .androclaw .search-field { display: flex; align-items: center; gap: var(--space-2); }
 .androclaw .search-form input, .androclaw .search-field input { flex: 1; min-width: 0; min-height: var(--touch-min); width: auto; border: 0; background: transparent; box-shadow: none; padding: var(--space-2) 0; margin: 0; font-size: var(--font-size-body); }
 .androclaw .search-form > svg, .androclaw .search-field > svg { flex-shrink: 0; }
+.legacy-panel > .page { padding: 0; min-height: 0; background: transparent; }
+.legacy-panel > .page > .page-header { display: none; }
+.legacy-panel .card-row .card-label { color: var(--ink); font-size: var(--font-size-body); font-weight: 600; }
+.legacy-panel .card-row .card-desc { color: var(--muted); font-size: var(--font-size-caption); }
+.legacy-panel .btn { min-height: var(--touch-min); font-size: var(--font-size-body); }
