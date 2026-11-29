@@ -108,3 +108,27 @@ milestones. Continue with Activity/provider/onboarding separation, shared design
 controls and execution presentation, legacy-panel consolidation, supported
 Workspace refinements and final cloud/visual acceptance. Native implementation
 files are byte-unchanged from the starting HEAD.
+
+## Workspace and controller checkpoint — 2026-11-30
+
+Estimated overall progress is about 60–65%; implementation and acceptance remain
+separate. Activity, providers, onboarding and Settings now have feature
+controllers. Shared skills show canonical eligibility and capability-gated global
+preferences. Wide Assistant layouts retain a history sidebar; message commands
+use contextual disclosure and bounded syntax highlighting.
+
+Run `46309424213` (`53778d4`) passed the frontend/browser job, native checks and
+APK assembly. Its graphical install, provider fixture, attachment/dictation/input
+journey and UI-refactor journey passed. Conversation acceptance failed its strict
+real echo-result assertion (a denied tool result was saved); layout capture hit
+Node's screenshot buffer. Neither is counted as accepted. The next checkpoint
+retains the echo assertion, records approval resolution/timing metadata without
+credentials, checks the decision button is enabled, removes a redundant capture
+and increases the large-layout screenshot buffer.
+
+Workspace now calls the pinned engine's existing `agents.workspace.list/get`
+contracts, with scoped folders, URL restoration, pagination, source/readable text
+and safe raster previews. Unsupported engines retain canonical assistant-file
+browsing; advertised method failures remain explicit, with a user-selected
+assistant-files alternative. No native implementation or runtime version changed.
+These latest changes await GitHub Actions verification.
