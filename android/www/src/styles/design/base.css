@@ -5,20 +5,20 @@ html, body, #root { width: 100%; height: 100%; background: var(--canvas); }
   --bg-primary: var(--canvas); --bg-secondary: var(--glass-fill); --bg-tertiary: var(--accent-wash);
   --text-primary: var(--ink); --text-secondary: var(--muted); --border: var(--line); --radius: var(--radius-sm);
   position: relative; isolation: isolate; height: 100%; overflow: hidden; color: var(--ink);
-  background: var(--canvas); font: 400 14px/1.6 system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--canvas); font: 400 0.875rem/1.6 system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   letter-spacing: -.015em; -webkit-font-smoothing: antialiased;
 }
 .ambient-layer { position: absolute; inset: 0; pointer-events: none; z-index: -1; background: radial-gradient(ellipse 95% 52% at 0 0, var(--ambient-a), transparent 78%), radial-gradient(ellipse 70% 50% at 110% 25%, var(--ambient-b), transparent 80%), radial-gradient(ellipse 90% 55% at 40% 110%, var(--ambient-c), transparent 80%); }
 :root[data-glass="reduced"] .ambient-layer { opacity: .25; }
 .androclaw *, .androclaw *::before, .androclaw *::after { box-sizing: border-box; }
 .androclaw h1, .androclaw h2, .androclaw h3, .androclaw p { margin: 0; }
-.androclaw h1 { font-size: clamp(29px, 8vw, 38px); font-weight: 650; letter-spacing: -.055em; line-height: 1.15; }
+.androclaw h1 { font-size: clamp(1.8125rem, 8vw, 2.375rem); font-weight: 650; letter-spacing: -.055em; line-height: 1.15; }
 .androclaw h1 em { color: var(--accent); font-family: inherit; font-style: normal; font-weight: inherit; }
-.androclaw h2 { font-size: 17px; font-weight: 650; letter-spacing: -.035em; line-height: 1.4; }
-.androclaw h3 { font-size: 14px; font-weight: 600; line-height: 1.5; }
-.androclaw .eyebrow { color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: .12em; line-height: 1.5; margin-bottom: 10px; }
-.androclaw .lead { color: var(--muted); font-size: 14px; line-height: 1.65; margin: 14px 0 24px; max-width: 40em; }
-.androclaw .fine-print { color: var(--muted); font-size: 11px; line-height: 1.65; margin: 10px 0; }
+.androclaw h2 { font-size: 1.0625rem; font-weight: 650; letter-spacing: -.035em; line-height: 1.4; }
+.androclaw h3 { font-size: 0.875rem; font-weight: 600; line-height: 1.5; }
+.androclaw .eyebrow { color: var(--muted); font-size: 0.625rem; font-weight: 600; letter-spacing: .12em; line-height: 1.5; margin-bottom: 10px; }
+.androclaw .lead { color: var(--muted); font-size: 0.875rem; line-height: 1.65; margin: 14px 0 24px; max-width: 40em; }
+.androclaw .fine-print { color: var(--muted); font-size: 0.6875rem; line-height: 1.65; margin: 10px 0; }
 .androclaw .muted { color: var(--muted); }
 .androclaw .selectable, .androclaw .markdown, .androclaw pre, .androclaw input, .androclaw textarea { -webkit-user-select: text; user-select: text; }
 .androclaw button, .androclaw input, .androclaw textarea, .androclaw select { font: inherit; letter-spacing: inherit; }
@@ -28,20 +28,20 @@ html, body, #root { width: 100%; height: 100%; background: var(--canvas); }
 .androclaw button:focus-visible, .androclaw input:focus-visible, .androclaw select:focus-visible, .androclaw textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .androclaw button:not(:disabled):active { filter: brightness(.96); }
 .androclaw svg { flex-shrink: 0; }
-.androclaw .primary, .androclaw .secondary { min-height: 48px; padding: 12px 18px; border-radius: var(--radius-md); display: inline-flex; align-items: center; justify-content: center; gap: 9px; font-size: 13px; font-weight: 600; }
+.androclaw .primary, .androclaw .secondary { min-height: 48px; padding: 12px 18px; border-radius: var(--radius-md); display: inline-flex; align-items: center; justify-content: center; gap: 9px; font-size: 0.8125rem; font-weight: 600; }
 .androclaw .primary { color: var(--accent-text); background: var(--accent); box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 12%, transparent), inset 0 1px 0 rgb(255 255 255 / 15%); }
 .androclaw .secondary { background: var(--glass-fill); border: 1px solid var(--glass-edge); box-shadow: var(--shadow-soft); }
 .androclaw .wide { display: flex; width: 100%; justify-content: space-between; margin-top: 12px; }
-.androclaw .text-button { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); text-align: left; font-size: 12px; font-weight: 550; padding: 8px 3px; }
+.androclaw .text-button { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); text-align: left; font-size: 0.75rem; font-weight: 550; padding: 8px 3px; }
 .androclaw .danger { color: var(--danger); }
 .button-row { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
-.androclaw label { display: block; margin: 18px 0; color: var(--ink); font-size: 12px; font-weight: 550; }
-.androclaw input, .androclaw select, .androclaw textarea { display: block; width: 100%; min-width: 0; min-height: 48px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--field-fill); padding: 13px 14px; margin-top: 7px; color: var(--ink); font-size: 15px; font-weight: 400; line-height: 1.5; box-shadow: inset 0 1px 2px rgb(20 50 65 / 2%); }
+.androclaw label { display: block; margin: 18px 0; color: var(--ink); font-size: 0.75rem; font-weight: 550; }
+.androclaw input, .androclaw select, .androclaw textarea { display: block; width: 100%; min-width: 0; min-height: 48px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--field-fill); padding: 13px 14px; margin-top: 7px; color: var(--ink); font-size: 0.9375rem; font-weight: 400; line-height: 1.5; box-shadow: inset 0 1px 2px rgb(20 50 65 / 2%); }
 .androclaw input::placeholder, .androclaw textarea::placeholder { color: var(--faint); opacity: 1; }
 .androclaw input:focus, .androclaw select:focus, .androclaw textarea:focus { border-color: var(--accent); }
 .androclaw textarea { resize: vertical; }
 .androclaw option { background: var(--surface-solid); color: var(--ink); }
-.androclaw .error, .androclaw .notice { padding: 13px 15px; border-radius: var(--radius-md); font-size: 12px; line-height: 1.65; overflow-wrap: anywhere; margin: 12px 0; }
+.androclaw .error, .androclaw .notice { padding: 13px 15px; border-radius: var(--radius-md); font-size: 0.75rem; line-height: 1.65; overflow-wrap: anywhere; margin: 12px 0; }
 .androclaw .error { color: var(--danger); background: var(--danger-wash); border: 1px solid color-mix(in srgb, var(--danger) 17%, transparent); }
 .androclaw .notice { color: var(--accent); background: var(--accent-wash); border: 1px solid color-mix(in srgb, var(--accent) 12%, transparent); }
 .androclaw .error p + p { margin-top: 7px; }
@@ -51,8 +51,8 @@ html, body, #root { width: 100%; height: 100%; background: var(--canvas); }
 .glass-chrome { background: var(--glass-raised); border: 1px solid var(--glass-edge); box-shadow: var(--shadow-float); }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass-chrome { background: var(--glass-fill); backdrop-filter: blur(20px) saturate(1.18); -webkit-backdrop-filter: blur(20px) saturate(1.18); } }
 :root[data-glass="reduced"] .glass-chrome { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--surface-solid); }
-.brand { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 650; letter-spacing: -.045em; }
-.brand-mark { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 12px; color: var(--accent); background: var(--glass-fill); border: 1px solid var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-edge); font: italic 30px/1 Georgia, serif; padding-bottom: 4px; flex-shrink: 0; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 1rem; font-weight: 650; letter-spacing: -.045em; }
+.brand-mark { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 12px; color: var(--accent); background: var(--glass-fill); border: 1px solid var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-edge); font: italic 1.875rem/1 Georgia, serif; padding-bottom: 4px; flex-shrink: 0; }
 .icon-button { width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 15px; flex-shrink: 0; }
 .icon-button:hover { background: var(--glass-fill); }
 .icon-tile { width: 44px; height: 44px; border-radius: 16px; display: grid; place-items: center; background: var(--accent-wash); color: var(--accent); flex-shrink: 0; }
@@ -60,15 +60,15 @@ html, body, #root { width: 100%; height: 100%; background: var(--canvas); }
 .icon-tile.blue { background: color-mix(in srgb, var(--blue) 12%, transparent); color: var(--blue); }
 .icon-tile.amber { background: var(--warning-wash); color: var(--warning); }
 .section-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
-.section-heading h2 + p { color: var(--muted); font-size: 11px; margin-top: 4px; }
+.section-heading h2 + p { color: var(--muted); font-size: 0.6875rem; margin-top: 4px; }
 .status-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--faint); flex-shrink: 0; }
 .status-dot.good { background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent); }
 .status-dot.bad { background: var(--danger); }
-.tag { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 550; line-height: 1.5; padding: 4px 8px; border-radius: 8px; background: var(--accent-wash); color: var(--accent); white-space: nowrap; }
+.tag { display: inline-flex; align-items: center; gap: 5px; font-size: 0.625rem; font-weight: 550; line-height: 1.5; padding: 4px 8px; border-radius: 8px; background: var(--accent-wash); color: var(--accent); white-space: nowrap; }
 .tag.quiet { color: var(--muted); background: var(--field-fill); }
 .spinner { display: inline-block; width: 17px; height: 17px; border: 1.5px solid var(--line); border-top-color: var(--accent); border-radius: 50%; flex-shrink: 0; animation: ac-spin 1s linear infinite; }
 @keyframes ac-spin { to { transform: rotate(360deg); } }
-.inline-status, .connection-banner { display: flex; align-items: center; gap: 10px; padding: 13px 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.inline-status, .connection-banner { display: flex; align-items: center; gap: 10px; padding: 13px 0; font-size: 0.75rem; color: var(--muted); overflow-wrap: anywhere; }
 .connection-banner { padding: 14px; background: var(--glass-fill); border-radius: var(--radius-md); border: 1px solid var(--glass-edge); margin-bottom: 16px; }
 .androclaw .switch { position: relative; min-height: 44px; width: 48px; display: flex; align-items: center; padding: 0; flex-shrink: 0; }
 .switch-track { display: block; width: 46px; height: 28px; padding: 3px; border-radius: 20px; background: var(--line); box-shadow: inset 0 1px 2px rgb(0 0 0 / 6%); transition: background-color var(--motion-fast); }
@@ -88,3 +88,4 @@ html, body, #root { width: 100%; height: 100%; background: var(--canvas); }
 @media (prefers-reduced-transparency: reduce) { .glass-chrome, .surface-panel, .modal-surface { background: var(--surface-solid); backdrop-filter: none; -webkit-backdrop-filter: none; } }
 @media (prefers-reduced-motion: reduce) { .androclaw button:not(:disabled):active { transform: none; } }
 :root[data-motion="reduced"] .androclaw button:not(:disabled):active { transform: none; }
+.section-heading > h2, .section-heading > h3, .section-heading > div { min-width: 0; overflow-wrap: anywhere; }
