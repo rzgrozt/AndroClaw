@@ -16,7 +16,7 @@ import {
 import { AssistantOrb } from './ui/Primitives'
 import { HistoryDrawer } from '../features/assistant/HistoryDrawer'
 import { gateway } from '../lib/gateway'
-import { native } from '../lib/native'
+import { native, transferText } from '../lib/native'
 import { messageText, messageTools } from '../lib/conversation'
 import { ChatComposer } from './ChatComposer'
 import { ApprovalList } from './Approvals'
@@ -228,17 +228,17 @@ export function Assistant() {
                       label: 'Copy',
                       icon: Copy,
                       run: () =>
-                        void native('copy', {
-                          text: messageText(message),
-                        }).catch((cause) => setError(errorText(cause))),
+                        void transferText('copy', messageText(message)).catch(
+                          (cause) => setError(errorText(cause)),
+                        ),
                     },
                     {
                       label: 'Share',
                       icon: Share2,
                       run: () =>
-                        void native('share', {
-                          text: messageText(message),
-                        }).catch((cause) => setError(errorText(cause))),
+                        void transferText('share', messageText(message)).catch(
+                          (cause) => setError(errorText(cause)),
+                        ),
                     },
                     ...(gateway.supported('sessions.fork')
                       ? [

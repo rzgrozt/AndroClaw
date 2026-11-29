@@ -3,7 +3,7 @@ import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Copy } from 'lucide-react'
 import { bridge } from '../../lib/bridge'
-import { native } from '../../lib/native'
+import { transferText } from '../../lib/native'
 import { externalMessageLink } from './messageLinks'
 import { highlightCode } from './syntax'
 import type { RootContent } from 'hast'
@@ -44,7 +44,7 @@ function CodeBlock({ children }: { children?: ReactNode }) {
   const lines = text.trimEnd().split('\n').length
   async function copy() {
     try {
-      await native('copy', { text })
+      await transferText('copy', text)
       setStatus('Copied')
     } catch {
       setStatus('Copy could not finish. Select the code and try again.')
