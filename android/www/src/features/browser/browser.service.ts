@@ -37,7 +37,7 @@ export function browserPageAddress(value = ''): string {
     const url = new URL(value)
     return ['https:', 'http:'].includes(url.protocol)
       ? `${url.protocol}//${url.host}${url.pathname}`
-      : url.protocol === 'about:'
+      : url.protocol === 'about:' && url.pathname === 'blank'
         ? 'about:blank'
         : 'Internal browser page'
   } catch {
