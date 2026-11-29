@@ -22,6 +22,7 @@ import { ChatComposer } from './ChatComposer'
 import { ApprovalList } from './Approvals'
 import { errorText } from './hooks'
 import { useAssistantController } from '../features/assistant/useAssistantController'
+import { ToolResult } from '../features/assistant/ToolResult'
 import { MessageContent } from '../features/assistant/MessageContent'
 import { ToolActivity } from '../features/assistant/ToolActivity'
 import { MessageActions } from '../features/assistant/MessageActions'
@@ -190,7 +191,11 @@ export function Assistant() {
                     ? message.toolName || 'Tool result'
                     : 'AndroClaw'}
               </p>
-              <MessageContent text={messageText(message)} />
+              {message.role === 'toolResult' ? (
+                <ToolResult text={messageText(message)} />
+              ) : (
+                <MessageContent text={messageText(message)} />
+              )}
               {messageTools(message).map((tool, i) => (
                 <p key={i} className="message-tool">
                   ⌘ {tool}

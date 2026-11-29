@@ -91,3 +91,5 @@
 .markdown .hljs-number, .markdown .hljs-title, .markdown .hljs-built_in { color: var(--blue); }
 .markdown .hljs-comment, .markdown .hljs-meta { color: var(--muted); }
 .markdown .code-block { padding: 0; font-family: inherit; }
+.tool-result { border-left: 2px solid var(--line); padding-left: var(--space-3); }
+.tool-result > summary { min-height: var(--touch-min); display: flex; align-items: center; color: var(--muted); cursor: pointer; font-size: var(--font-size-body); }
