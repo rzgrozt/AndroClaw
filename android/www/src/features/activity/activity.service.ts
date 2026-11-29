@@ -6,6 +6,8 @@ export interface Schedule {
   everyMs?: number
   at?: string
   tz?: string
+  anchorMs?: number
+  staggerMs?: number
 }
 export interface Job {
   id: string
@@ -13,14 +15,28 @@ export interface Job {
   description?: string
   enabled: boolean
   schedule: Schedule
+  configRevision?: string
+  payload?: { kind: string; message?: string }
   nextRunAtMs?: number
-  state?: { nextRunAtMs?: number; lastStatus?: string; lastError?: string }
+  state?: {
+    nextRunAtMs?: number
+    runningAtMs?: number
+    lastRunStatus?: string
+    lastStatus?: string
+    lastError?: string
+  }
 }
 export interface Run {
   ts?: number
   status?: string
   summary?: string
   error?: string
+  jobId?: string
+  jobName?: string
+  sessionKey?: string
+  runAtMs?: number
+  durationMs?: number
+  runId?: string
 }
 
 /** Existing canonical scheduler APIs; the frontend owns no task scheduler. */
@@ -50,6 +66,26 @@ export class ActivityService {
     return this.client.request('cron.update', {
       id: job.id,
       patch: { enabled: !job.enabled },
+    })
+  }
+  update(
+    job: Job,
+    name: string,
+    message: string | undefined,
+    schedule: Schedule,
+  ) {
+    return this.client.request('cron.update', {
+      id: job.id,
+      ...(job.configRevision
+        ? { expectedConfigRevision: job.configRevision }
+        : {}),
+      patch: {
+        name: name.trim(),
+        schedule,
+        ...(message === undefined
+          ? {}
+          : { payload: { kind: 'agentTurn', message: message.trim() } }),
+      },
     })
   }
   run(id: string) {
