@@ -19,10 +19,26 @@ try {
   const frame = page.frameLocator('iframe');
   await frame.getByRole('navigation', { name: 'Main navigation' }).waitFor();
   for (const destination of ['Activity', 'Mind', 'Workspace', 'Assistant']) {
-    await frame.getByRole('navigation').getByRole('button', { name: destination, exact: true }).click();
+    await frame.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: destination, exact: true }).click();
     await frame.locator(`[data-destination="${destination.toLowerCase()}"]`).waitFor({ state: 'visible' });
   }
   record.checks.push('All four primary destinations render through the actual application shell');
+  await frame.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Workspace', exact: true }).click();
+  await frame.locator('[data-workspace-browser="scoped"]').waitFor();
+  await frame.locator('.workspace-files .setting-row').filter({ hasText: 'outputs' }).click();
+  await frame.locator('.workspace-files .setting-row').filter({ hasText: 'Report.md' }).click();
+  await frame.locator('.workspace-preview .markdown').getByText('A scoped file preview fixture.').waitFor();
+  await frame.getByRole('button', { name: 'Close Report.md', exact: true }).click();
+  await frame.getByRole('button', { name: 'Settings', exact: true }).click();
+  await frame.getByRole('button', { name: 'Close settings', exact: true }).click();
+  await frame.getByRole('navigation', { name: 'Workspace folders' }).getByRole('button', { name: 'outputs', exact: true }).waitFor();
+  await frame.getByRole('navigation', { name: 'Workspace folders' }).getByRole('button', { name: 'Workspace', exact: true }).click();
+  await page.getByLabel('Scenario', { exact: true }).selectOption('Large file list');
+  await frame.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Workspace', exact: true }).click();
+  await frame.getByRole('button', { name: 'Next files', exact: true }).click();
+  await frame.getByText('101–151 of 151', { exact: true }).waitFor();
+  record.checks.push('Scoped workspace folders, readable previews, route restoration and file pagination use the actual UI');
+
   await page.getByLabel('Scenario', { exact: true }).selectOption('Long Markdown');
   await frame.locator('.code-block').waitFor();
   await frame.locator('.code-block .hljs-keyword').waitFor();

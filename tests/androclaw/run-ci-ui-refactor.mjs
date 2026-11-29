@@ -28,7 +28,7 @@ async function reload() {
 try {
   const methods = new Set(gateway.hello.features.methods);
   record.capabilities = Object.fromEntries(Object.entries({
-    workspace: ['agents.files.list', 'agents.files.get', 'agents.files.set'],
+    workspace: ['agents.files.list', 'agents.files.get', 'agents.files.set', 'agents.workspace.list', 'agents.workspace.get'],
     agents: ['agents.list', 'agents.create', 'agents.update', 'agents.delete'],
     skills: ['skills.status', 'skills.update', 'skills.install'],
     integrations: ['channels.status', 'channels.logout'],
@@ -89,8 +89,14 @@ try {
   record.checks.push('Readable memory files retain Markdown editing and nested Back preserves unsaved input before explicit discard');
   await page.evaluate("location.hash='#/workspace'");
   await wait('canonical workspace files', () => page.evaluate("document.querySelector('[data-destination=workspace]')?.innerText.includes('SOUL.md')"));
+  if (methods.has('agents.workspace.list') && methods.has('agents.workspace.get')) {
+    assert.equal(await page.evaluate("document.querySelector('.workspace-files')?.dataset.workspaceBrowser"), 'scoped');
+    assert.ok((await gateway.request('agents.workspace.list', { agentId: 'main', path: '', limit: 100 })).entries.some(entry=>entry.path==='SOUL.md'));
+  }
   await page.evaluate("[...document.querySelectorAll('[data-destination=workspace] .setting-row')].find(b=>b.textContent.includes('SOUL.md')).click()", true);
   const expected = (await gateway.request('agents.files.get', { agentId: 'main', name: 'SOUL.md' })).file.content;
+  await wait('workspace preview loaded', () => page.evaluate("!!document.querySelector('.workspace-preview .markdown') || !!document.querySelector('.workspace-file-content')"));
+  if (await page.evaluate("!!document.querySelector('#workspace-file-mode')")) await page.evaluate("[...document.querySelectorAll('#workspace-file-mode button')].find(button=>button.textContent==='Source').click()", true);
   await wait('canonical file preview', () => page.evaluate(`document.querySelector('.workspace-file-content')?.textContent===${JSON.stringify(expected || 'This file is empty.')}`));
   adb('shell','input','keyevent','KEYCODE_BACK');
   await wait('file sheet closes', () => page.evaluate("!document.querySelector('.workspace-file-content')"));

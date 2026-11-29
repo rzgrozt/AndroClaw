@@ -38,7 +38,7 @@ export class MockGateway implements AssistantClient {
     if (gateway.status === 'ready') void approvals.refresh()
   }
   disconnect = () => { gateway.status = 'offline'; window.dispatchEvent(new Event('androclaw:gateway')) }
-  supported = (method: string) => ['sessions.list', 'models.list', 'agents.list', 'cron.list', 'models.authStatus', 'sessions.fork', 'sessions.messages.subscribe', 'sessions.messages.unsubscribe', 'agents.files.get', 'agents.files.list', 'skills.status', 'exec.approval.list', 'exec.approval.resolve'].includes(method)
+  supported = (method: string) => ['sessions.list', 'models.list', 'agents.list', 'cron.list', 'models.authStatus', 'sessions.fork', 'sessions.messages.subscribe', 'sessions.messages.unsubscribe', 'agents.files.get', 'agents.files.list', 'agents.workspace.list', 'agents.workspace.get', 'skills.status', 'exec.approval.list', 'exec.approval.resolve'].includes(method)
   async request<T = unknown>(method: string, params: unknown = {}): Promise<T> {
     const input = params as Record<string, unknown>
     if (gateway.status !== 'ready') throw new Error('Development fixture: assistant is offline.')
@@ -49,6 +49,21 @@ export class MockGateway implements AssistantClient {
       'agents.list': { agents: [{ id: 'main', name: 'Personal assistant' }] },
       'agents.files.list': { files: this.scenario === 'Empty memory' ? [] : Array.from({ length: this.scenario === 'Large file list' ? 150 : 5 }, (_, index) => ({ name: ['USER.md', 'SOUL.md', 'IDENTITY.md', 'MEMORY.md', 'AGENTS.md'][index] || `Reference ${index}.md`, size: 1024 })) },
       'agents.files.get': { file: { name: input.name, content: this.scenario === 'Empty memory' ? '' : '# Personal assistant\n\nThoughtful, practical, and curious.\n\nThese are development fixtures.' } },
+      'agents.workspace.list': (() => {
+        const current = typeof input.path === 'string' ? input.path : ''
+        const all = current ? [{ path: `${current}/Report.md`, name: 'Report.md', kind: 'file', size: 1024 }] : [
+          { path: 'outputs', name: 'outputs', kind: 'directory' },
+          ...Array.from({ length: this.scenario === 'Large file list' ? 150 : 5 }, (_, index) => {
+            const name = ['USER.md', 'SOUL.md', 'IDENTITY.md', 'MEMORY.md', 'AGENTS.md'][index] || `Reference ${index}.md`
+            return { path: name, name, kind: 'file', size: 1024 }
+          }),
+        ]
+        const offset = typeof input.offset === 'number' ? input.offset : 0
+        const limit = typeof input.limit === 'number' ? input.limit : 100
+        return { agentId: input.agentId, path: current, parentPath: '', entries: all.slice(offset, offset + limit), totalEntries: all.length, offset }
+      })(),
+      'agents.workspace.get': { agentId: input.agentId, file: { path: input.path, name: String(input.path).split('/').at(-1), size: 1024, updatedAtMs: Date.now(), mimeType: 'text/markdown', encoding: 'utf8', content: '# Development workspace\n\nA scoped file preview fixture.' } },
+
       'skills.status': { skills: [{ name: 'Workspace search', description: 'Find relevant information in assistant files.', eligible: true }, { name: 'Web research', description: 'Search and collect sources.', eligible: false }] },
       'cron.list': { jobs: this.scenario === 'Scheduled results' ? [{ id: 'fixture-job', name: 'Morning briefing', enabled: true, schedule: { kind: 'cron', expr: '0 9 * * *' }, state: { nextRunAtMs: Date.now() + 3600000 } }] : [] },
       'cron.runs': { entries: [{ ts: Date.now(), status: 'ok', summary: 'Development fixture: your briefing is ready.' }] },
