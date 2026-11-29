@@ -14,6 +14,11 @@ await page.route('**/*', route => {
   return route.continue();
 });
 mkdirSync('artifacts/qa', { recursive: true });
+async function viewport(width) {
+  await page.getByLabel('Viewport', { exact: true }).selectOption(String(width));
+  await page.waitForFunction(expected => document.querySelector('iframe')?.contentWindow?.innerWidth === expected, width);
+}
+
 try {
   await page.goto('http://127.0.0.1:5173/showcase.html');
   const frame = page.frameLocator('iframe');
@@ -51,7 +56,7 @@ try {
   for (const theme of ['light', 'dark']) {
     await page.getByLabel('Theme', { exact: true }).selectOption(theme);
     await frame.locator(`html[data-theme="${theme}"]`).waitFor();
-    await page.getByLabel('Viewport', { exact: true }).selectOption('320');
+    await viewport(320);
     assert.equal(await frame.locator('html').evaluate(element => element.scrollWidth <= innerWidth + 1), true);
     await frame.locator('body').screenshot({ path: `artifacts/qa/showcase-${theme}.png` });
   }
@@ -66,10 +71,10 @@ try {
   await frame.locator('.execution-card summary').click();
   await frame.getByText('Reported an error', { exact: true }).waitFor();
   record.checks.push('Execution details display observed tool failure without fabricated progress stages');
-  await page.getByLabel('Viewport', { exact: true }).selectOption('900');
+  await viewport(900);
   const rail = await frame.locator('.bottom-nav').boundingBox();
   assert.ok(rail.height > rail.width, 'Wide previews use the adaptive navigation rail');
-  await page.getByLabel('Viewport', { exact: true }).selectOption('1280');
+  await viewport(1280);
   await frame.getByRole('complementary', { name: 'Conversation history' }).waitFor();
   await page.getByLabel('Scenario', { exact: true }).selectOption('Interrupted onboarding');
   await frame.getByRole('button', { name: 'Resume installation' }).waitFor();
