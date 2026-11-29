@@ -105,6 +105,7 @@ class OpenClawService : Service() {
         if (!RunLease.tryAcquire(RunLease.RECOVERY)) return false
         try {
             // Recover even when a crash happened between the old and incoming directory renames.
+            BackupHelpers.ensureClean()
             AndroidBackupFiles.recover(home)
             return File(home, ".openclaw/openclaw.json").isFile
         } finally {
