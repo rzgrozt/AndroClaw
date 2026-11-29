@@ -77,3 +77,9 @@ The shared React interface now covers Assistant, Activity, Mind, Settings, onboa
 - [x] Extract authenticated archives into private staging with confined paths/links (`4d75099`; seven extraction tests).
 - [x] Add version-scoped configuration/session/SQLite path migration without rewriting transcripts (`bf36cca`; five Node fixture tests, also passed under the Android Node 24.21.0 adapter).
 - [ ] Finish quiesced snapshot export, controller integration, system document pickers, transactional replacement, and the matching glass Settings experience; verify an actual Android round trip.
+
+## Execution preference — 2026-11-29
+
+Builds and automated tests run on GitHub-hosted Actions runners from this point forward, per the user’s instruction. The local task-owned emulator, fixture server, Gradle daemon and Kotlin compiler daemon were stopped. Development stays on `codex/androclaw`; `main` and the published 0.1.2 release remain the testing baseline until the next feature passes its acceptance gates. Overall estimate remains about 60%.
+
+Backup orchestration, system pickers, a verified preview/confirmation path, and matching Settings UI are implemented in development. Cloud build/regression and actual picker/state-round-trip acceptance are next. CI evidence must come from the current run; historical committed evidence is not uploaded as fresh results.

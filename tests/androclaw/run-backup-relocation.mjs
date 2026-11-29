@@ -36,7 +36,7 @@ try {
   assert.match(result.stdout, /^(?:#|ℹ) pass 5$/m);
   assert.match(result.stdout, /^(?:#|ℹ) fail 0$/m);
   const record = { at: new Date().toISOString(), device: 'Android API 36 x86_64 emulator', app: APP, runtime: `Node ${version.stdout.trim()} (installed Android adapter)`, tests: 5, failures: 0, ok: true, scope: 'Isolated migration SQLite/metadata fixtures; no live engine state or transcript migration acceptance' };
-  const output = new URL('../../docs/androclaw/evidence/2026-11-29-backup-relocation.json', import.meta.url);
+  const output = new URL('../../artifacts/qa/backup-relocation.json', import.meta.url);
   mkdirSync(path.dirname(output.pathname), { recursive: true });
   writeFileSync(output, JSON.stringify(record, null, 2) + '\n');
   console.log(JSON.stringify(record));

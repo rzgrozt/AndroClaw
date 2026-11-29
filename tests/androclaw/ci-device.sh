@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Fresh, GitHub-hosted emulator only. No personal credentials or release data.
+set -euo pipefail
+[[ "${GITHUB_ACTIONS:-}" == true ]] || { echo 'Run device tests through GitHub Actions.' >&2; exit 1; }
+[[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]] || exit 1
+mkdir -p artifacts/qa
+adb unroot
+adb wait-for-device
+adb shell input keyevent KEYCODE_WAKEUP
+adb shell wm dismiss-keyguard
+adb install artifacts/apk/app-debug.apk
+adb shell pm grant com.androclaw.android.debug android.permission.POST_NOTIFICATIONS
+adb reverse tcp:18080 tcp:18080
+node tests/openclaw-smoke/mock-model/server.mjs --port 18080 --command 'echo androclaw-fixture' --quiet > artifacts/qa/ci-mock.log 2>&1 &
+mock_pid=$!
+trap 'kill "$mock_pid" 2>/dev/null || true' EXIT
+adb shell am start -n com.androclaw.android.debug/com.openclaw.android.MainActivity
+node tests/androclaw/run-ci-install.mjs
+node tests/androclaw/run-conversation.mjs
+node tests/androclaw/run-backup-relocation.mjs
+node tests/androclaw/run-runtime-recovery.mjs /tmp/androclaw-ci-runtime

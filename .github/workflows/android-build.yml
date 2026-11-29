@@ -2,12 +2,17 @@ name: Android Build
 
 on:
   push:
-    branches: [main]
-    paths: ['android/**', 'scripts/build-glibc-compat.sh', 'tests/androclaw/**', '.github/workflows/android-build.yml']
+    branches: [main, 'codex/**']
+    paths: ['android/**', 'scripts/**', 'platforms/**', 'post-setup.sh', 'tests/**', '.github/workflows/android-build.yml']
   pull_request:
     branches: [main]
-    paths: ['android/**', 'scripts/build-glibc-compat.sh', 'tests/androclaw/**', '.github/workflows/android-build.yml']
+    paths: ['android/**', 'scripts/**', 'platforms/**', 'post-setup.sh', 'tests/**', '.github/workflows/android-build.yml']
   workflow_dispatch:
+    inputs:
+      device_tests:
+        description: Run clean-install and integration tests on a GitHub-hosted Android emulator
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -18,8 +23,9 @@ concurrency:
 
 jobs:
   verify:
-    name: Check source and build debug APK
-    runs-on: ubuntu-latest
+    name: Check source, run tests, build APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -28,7 +34,7 @@ jobs:
           java-version: '21'
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: '24.21.0'
           cache: npm
           cache-dependency-path: android/www/package-lock.json
       - uses: android-actions/setup-android@v4
@@ -45,19 +51,89 @@ jobs:
         working-directory: android/www
       - run: npm run lint
         working-directory: android/www
-      - run: node --test tests/androclaw/conversation.test.mjs tests/androclaw/provider-login.test.mjs tests/androclaw/provider-connection.test.mjs tests/androclaw/installation.test.mjs
-      - name: Check Kotlin, run native tests, build APK
-        run: ./gradlew detekt ktlintCheck testDebugUnitTest assembleDebug
+      - name: Run all product protocol, boundary, installation, and backup tests
+        run: node --test tests/androclaw/*.test.mjs tests/androclaw/*.test.cjs
+      - name: Check Kotlin, run full native suite, build APK
+        run: ./gradlew --no-daemon detekt ktlintCheck testDebugUnitTest assembleDebug
         working-directory: android
+      - name: Summarize native results
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from xml.etree import ElementTree as ET
+          roots = [ET.parse(p).getroot() for p in Path('android').glob('**/build/test-results/testDebugUnitTest/TEST-*.xml')]
+          totals = {key: sum(int(root.attrib.get(key, 0)) for root in roots) for key in ('tests', 'failures', 'errors', 'skipped')}
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as report:
+              report.write('### Native test results\n\n')
+              report.write(', '.join(f'{value} {key}' for key, value in totals.items()) + '\n\n' if roots else 'No completed native test results. Check the failed step.\n\n')
+              report.write(f'Source commit: `{os.environ["GITHUB_SHA"]}`\n')
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: native-test-reports
-          path: android/**/build/reports/tests/
+          retention-days: 14
+          path: |
+            android/**/build/reports/tests/
+            android/**/build/test-results/
+            android/**/build/reports/detekt/
+            android/**/build/reports/ktlint/
       - uses: actions/upload-artifact@v4
         with:
           name: AndroClaw-debug
+          retention-days: 14
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
 
-# Production release signing stays on the maintainer's machine.
-# Debug artifacts have a separate package ID and are not release updates.
+  device:
+    name: Android clean install and integration
+    if: github.event_name == 'workflow_dispatch' && inputs.device_tests
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.21.0'
+          cache: npm
+          cache-dependency-path: android/www/package-lock.json
+      - run: npm ci
+        working-directory: android/www
+      - uses: actions/download-artifact@v4
+        with:
+          name: AndroClaw-debug
+          path: artifacts/apk
+      - name: Enable hardware acceleration on the GitHub runner
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run actual APK on an isolated cloud emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7_pro
+          cores: 2
+          ram-size: 4096M
+          disk-size: 8G
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none -memory 4096
+          disable-animations: false
+          script: bash tests/androclaw/ci-device.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-device-evidence
+          retention-days: 14
+          path: |
+            artifacts/qa/*.json
+            artifacts/qa/*.png
+            /tmp/androclaw-ci-runtime/runtime-recovery.json
+
+# Heavy builds and automated checks run on GitHub-hosted runners.
+# Debug APKs use a separate package ID; production signing keys are not uploaded.
