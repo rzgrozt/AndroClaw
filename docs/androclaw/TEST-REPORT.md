@@ -2,6 +2,10 @@
 
 This is an ongoing record, not a delivery acceptance sign-off. Updated: 2026-11-29. Earlier checkpoints below describe the evidence available at that time.
 
+## Backup migration adapter — unreleased
+
+Five isolated configuration/session/SQLite migration fixtures passed both on host Node 26.13.1 and through the real debug APK’s Node 24.21.0 adapter on API 36 x86_64. Assertions cover source/destination path mapping, Android aliases, supported config fields, private Gateway binding, SQLite path registry/lease handling, session metadata, unchanged JSON/SQLite transcript content, and outside-file symlink refusal. No live engine state was replaced. This is not an Android backup/restore round-trip claim. See `evidence/2026-11-29-backup-relocation.json` and `BACKUP-DESIGN.md`.
+
 ## Expanded notifications — unreleased
 
 The actual native alert scenario passed seven checks: screen-off private approvals, exact approval navigation and explicit Deny, canonical reply navigation, genuinely silent quiet-hour delivery, category suppression without resolving the underlying request, a real background cron result and its exact result sheet, and notification handoff with Android's Don't keep activities enabled. Dedicated quiet channels prevent system grouping from turning silent children into an alerting group. The automation's collapsed-group/coordinate parsing and current-WebView reattachment were repaired. See [the notification record](NOTIFICATIONS.md) and `evidence/2026-11-29-notifications.json`. Discovery/runtime-failure, older Android, and physical-device acceptance remain pending.

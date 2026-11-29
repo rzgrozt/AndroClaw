@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-29T14:02:30.415Z",
+  "device": "Android API 36 x86_64 emulator",
+  "app": "com.androclaw.android.debug",
+  "runtime": "Node v24.21.0 (installed Android adapter)",
+  "tests": 5,
+  "failures": 0,
+  "ok": true,
+  "scope": "Isolated migration SQLite/metadata fixtures; no live engine state or transcript migration acceptance"
+}
