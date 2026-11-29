@@ -44,3 +44,21 @@ Streaming and canonical messages share one HTTPS handoff policy. A separate
 development-only Vite showcase previews complete pages and component states;
 see [UI-DEVELOPMENT.md](UI-DEVELOPMENT.md). These changes remain subject to fresh
 cloud/browser/APK acceptance and are not part of the published 0.1.2 package.
+
+## Shared typography and capability surfaces
+
+Product typography uses rem units so increasing the root text size also enlarges
+conversation text, controls, labels and code. Spatial dimensions and 44px touch
+minimums remain independent of font size. Navigation labels and long headings
+wrap; long code/tables scroll within their own content region. Narrow/wide
+history presentation shares one component. Settings and file viewers use the
+same Radix sheet/focus/Back stack.
+
+`ScheduleFields`, `AgentManager`, `SkillCatalog`, `IntegrationsPanel` and
+`BrowserPanel` consume the common semantic materials, fields, status text and
+empty/error presentation. Running plugins are distinguished from confirmed
+connections; browser readiness comes from the engine. Content previews use the
+same inert Markdown/code renderer rather than an HTML execution surface.
+
+The cloud browser journey includes a 150% CSS text-size pass. This is a layout
+simulation, not proof of TalkBack or every OEM's Android font-scaling behavior.
