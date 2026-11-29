@@ -11,8 +11,10 @@ try {
  for (const [name,size,width] of [['small','840x1680',320],['large','2016x2688',768]]) {
   adb('shell','wm','size',size);await delay(1500);page=await waitDebugApp();
   assert.equal(await page.evaluate('innerWidth'),width);
-  for(const tab of ['Assistant','Activity','Mind','Settings']) {
-   await page.evaluate(`[...document.querySelectorAll('[aria-label="Main navigation"] button')].find(b=>b.textContent==='${tab}').click()`,true);await delay(800);
+  for(const tab of ['Assistant','Activity','Mind','Workspace','Settings']) {
+   if(tab==='Settings') await page.evaluate(`document.querySelector('[aria-label="Settings"]').click()`,true);
+   else await page.evaluate(`[...document.querySelectorAll('[aria-label="Main navigation"] button')].find(b=>b.textContent==='${tab}').click()`,true);
+   await delay(800);
    const metrics=await page.evaluate(`(()=>{const e=document.querySelector('.tab-surface:not([hidden])');const nav=document.querySelector('.bottom-nav').getBoundingClientRect();return {width:innerWidth,height:innerHeight,documentOverflow:document.documentElement.scrollWidth>innerWidth+1,pageOverflow:e.scrollWidth>e.clientWidth+1,navBottom:nav.bottom,minTarget:Math.min(...[...document.querySelectorAll('.bottom-nav button')].map(b=>b.getBoundingClientRect().height))}})()`);
    assert.equal(metrics.documentOverflow,false,`${name} ${tab} document`);assert.equal(metrics.pageOverflow,false,`${name} ${tab} page`);assert.ok(metrics.navBottom<=metrics.height+1);assert.ok(metrics.minTarget>=44);
    results.push({name,tab,...metrics});

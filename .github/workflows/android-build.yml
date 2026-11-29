@@ -13,6 +13,11 @@ on:
         description: Run clean-install and integration tests on a GitHub-hosted Android emulator
         type: boolean
         default: true
+      device_suite:
+        description: UI refactor acceptance or existing runtime/backup acceptance
+        type: choice
+        options: [ui, runtime]
+        default: ui
 
 permissions:
   contents: read
@@ -60,6 +65,12 @@ jobs:
       - name: Check Kotlin, run full native suite, build APK
         run: ./gradlew --no-daemon detekt ktlintCheck testDebugUnitTest assembleDebug
         working-directory: android
+      - name: Verify development fixtures are absent from production assets
+        run: |
+          if rg -l 'Development fixture does not implement|AndroClaw UI lab|Never replace a native Android bridge' android/www/dist; then
+            echo 'Development fixtures must not be bundled into the production UI.' >&2
+            exit 1
+          fi
       - name: Summarize native results
         if: always()
         run: |
@@ -116,6 +127,8 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Run actual APK on an isolated cloud emulator
+        env:
+          ANDROCLAW_DEVICE_SUITE: ${{ inputs.device_suite }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 36
