@@ -132,3 +132,26 @@ and safe raster previews. Unsupported engines retain canonical assistant-file
 browsing; advertised method failures remain explicit, with a user-selected
 assistant-files alternative. No native implementation or runtime version changed.
 These latest changes await GitHub Actions verification.
+
+## Supported capability UI checkpoint — 2026-11-30
+
+Estimated overall progress is about 70%; acceptance remains incomplete. Activity
+now edits canonical schedules with explicit recurrence/timezone review and shows
+recorded completions, actual timestamps/duration and conversation references.
+Mind has canonical assistant creation/configuration, model selection, memory and
+workspace handoff, and guarded per-agent conversation creation. Workspace has
+channel-account status/controls and local browser status/tab metadata. These
+features use existing pinned APIs; no backend implementation was added.
+
+Source `886edd2`, run `46313727966`, passed the complete frontend/browser gate and
+assembled the APK. Two of the native tests failed because they inspected
+onboarding only in its former presenter file. Their contract now follows the
+controller, still rejects terminal access, and still permits only SETUP runs.
+All other native source-contract restrictions remain in place. This migration is
+a test-only supporting change; the Kotlin runtime implementation is untouched.
+
+The next cloud checkpoint includes broad recurrence/service contracts and
+journeys through schedules, assistant management, connections and browser states.
+Browser status is an observation, not evidence that Chromium works on Android.
+No generated page is executed in the privileged WebView. External browser
+intents are not represented as agent-browser integration.
