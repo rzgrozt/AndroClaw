@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -18,7 +18,9 @@ let socket;
 try {
   assert.match(adb('shell', 'id'), /uid=2000\(shell\)/, 'Run adb unroot before this test');
   assert.equal(adb('shell', 'getprop', 'ro.product.cpu.abi'), 'x86_64', 'This glibc adapter fixture targets x86_64');
-  execFileSync('cc', ['-shared', '-fPIC', '-I/usr/include/node', fileURLToPath(new URL('./fixtures/libc.c', import.meta.url)), '-o', path.join(build, 'libc.node')]);
+  const runtimeHeaders = path.resolve(path.dirname(process.execPath), '../include/node');
+  const headers = existsSync(path.join(runtimeHeaders, 'node_api.h')) ? runtimeHeaders : '/usr/include/node';
+  execFileSync('cc', ['-shared', '-fPIC', `-I${headers}`, fileURLToPath(new URL('./fixtures/libc.c', import.meta.url)), '-o', path.join(build, 'libc.node')]);
   adb('push', path.join(build, 'libc.node'), `${remote}.node`);
   adb('push', fileURLToPath(new URL(installCheck ? './fixtures/install-check.cjs' : './fixtures/filesystem.cjs', import.meta.url)), remote);
   adb('shell', 'run-as', app, 'mkdir', '-p', destination);

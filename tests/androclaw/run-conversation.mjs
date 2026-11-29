@@ -95,6 +95,17 @@ try {
   assert.equal(runtime.value.state.phase, 'running');
   record.ok = true;
   console.log(JSON.stringify(record, null, 2));
+} catch (error) {
+  record.failure = { reason: error.message };
+  try { record.failure.runtime = (await app.native('runtime')).value.state; } catch { record.failure.runtime = 'unavailable'; }
+  try {
+    const saved = await history(await key());
+    const categories = ['SIGSYS', 'SIGKILL', 'EACCES', 'EPERM', 'ENOENT', 'timeout', 'denied', 'linker', 'spawn', 'out of memory'];
+    record.failure.history = { roles: saved.messages.map(m => m.role), inFlight: !!saved.inFlightRun,
+      diagnostics: categories.filter(category => JSON.stringify(saved.messages).toLowerCase().includes(category.toLowerCase())) };
+    record.failure.approvals = (await gateway.request('exec.approval.list')).length;
+  } catch { record.failure.history = 'unavailable'; }
+  throw error;
 } finally {
   for (const sessionKey of created) await gateway.request('chat.abort', { sessionKey }).catch(() => {});
   writeFileSync(new URL('conversation-qa.json', directory), JSON.stringify(record, null, 2) + '\n');

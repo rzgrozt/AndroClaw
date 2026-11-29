@@ -42,6 +42,7 @@ try {
   assert.equal(installed.platformInstalled, true);
   record.checks.push('Clean consumer bootstrap and managed engine installation reach provider setup');
   screenshot('ci-installed-provider-picker');
+  await wait('local provider connection', `![...document.querySelectorAll('button')].some(item => item.textContent.trim() === 'Retry local connection')`);
   await click('Custom server');
   await page.evaluate(`(() => {
     const set = (placeholder, value) => { const input = [...document.querySelectorAll('input')].find(item => item.placeholder === placeholder); if (!input) throw new Error('Missing custom-provider field'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, value); input.dispatchEvent(new Event('input', { bubbles: true })); };

@@ -16,7 +16,9 @@ mock_pid=$!
 trap 'kill "$mock_pid" 2>/dev/null || true' EXIT
 adb shell am start -n com.androclaw.android.debug/com.openclaw.android.MainActivity
 node tests/androclaw/run-ci-install.mjs
-node tests/androclaw/run-conversation.mjs
-node tests/androclaw/run-backup-relocation.mjs
-node tests/androclaw/run-ci-backup.mjs
-node tests/androclaw/run-runtime-recovery.mjs /tmp/androclaw-ci-runtime
+failed=0
+for script in run-native-fixtures.mjs run-conversation.mjs run-backup-relocation.mjs run-ci-backup.mjs; do
+    node "tests/androclaw/$script" || failed=1
+done
+node tests/androclaw/run-runtime-recovery.mjs /tmp/androclaw-ci-runtime || failed=1
+exit "$failed"
