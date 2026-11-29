@@ -1,4 +1,8 @@
-import { attachmentWire, restoreAttachments, type Draft } from '../../lib/attachments.ts'
+import {
+  attachmentWire,
+  restoreAttachments,
+  type Draft,
+} from '../../lib/attachments.ts'
 
 export interface AssistantClient {
   request<T = unknown>(method: string, params?: unknown): Promise<T>
@@ -27,7 +31,10 @@ export class AssistantService {
 
   create() {
     return this.client.request<{ key: string }>('sessions.create', {
-      displayName: 'New conversation', agentId: 'main', permissionMode: 'guarded', idempotencyKey: this.newId(),
+      displayName: 'New conversation',
+      agentId: 'main',
+      permissionMode: 'guarded',
+      idempotencyKey: this.newId(),
     })
   }
 
@@ -40,7 +47,10 @@ export class AssistantService {
   }
 
   async remove(key: string) {
-    await this.client.request('sessions.delete', { key, deleteTranscript: true })
+    await this.client.request('sessions.delete', {
+      key,
+      deleteTranscript: true,
+    })
     this.pending.delete(key)
   }
 
@@ -50,30 +60,50 @@ export class AssistantService {
 
   async send(sessionKey: string, outgoing: Draft, guarded = false) {
     const message = outgoing.text.trim()
-    const signature = JSON.stringify({ message, files: outgoing.attachments.map(file => file.id) })
+    const signature = JSON.stringify({
+      message,
+      files: outgoing.attachments.map((file) => file.id),
+    })
     const saved = this.pending.get(sessionKey)
-    const delivery = saved?.signature === signature ? saved : { signature, key: outgoing.deliveryId || this.newId() }
+    const delivery =
+      saved?.signature === signature
+        ? saved
+        : { signature, key: outgoing.deliveryId || this.newId() }
     this.pending.set(sessionKey, delivery)
     const result = await this.client.request<{ runId?: string }>('chat.send', {
-      sessionKey, message, idempotencyKey: delivery.key,
+      sessionKey,
+      message,
+      idempotencyKey: delivery.key,
       ...(guarded ? { expectedPermissionMode: 'guarded' } : {}),
-      ...(outgoing.attachments.length ? { attachments: outgoing.attachments.map(attachmentWire) } : {}),
+      ...(outgoing.attachments.length
+        ? { attachments: outgoing.attachments.map(attachmentWire) }
+        : {}),
     })
-    if (this.pending.get(sessionKey) === delivery) this.pending.delete(sessionKey)
+    if (this.pending.get(sessionKey) === delivery)
+      this.pending.delete(sessionKey)
     return result
   }
 
-  async fork(sessionKey: string, entryId: string): Promise<{ key: string; draft: Draft }> {
+  async fork(
+    sessionKey: string,
+    entryId: string,
+  ): Promise<{ key: string; draft: Draft }> {
     const result = await this.client.request<{
       sessionKey: string
       editorText?: string
       editorAttachments?: { mimeType: string; data: string }[]
     }>('sessions.fork', { sessionKey, entryId })
     // The admitted engine does not consistently inherit permissions when forking.
-    await this.client.request('sessions.patch', { key: result.sessionKey, permissionMode: 'guarded' })
+    await this.client.request('sessions.patch', {
+      key: result.sessionKey,
+      permissionMode: 'guarded',
+    })
     return {
       key: result.sessionKey,
-      draft: { text: result.editorText || '', attachments: restoreAttachments(result.editorAttachments || []) },
+      draft: {
+        text: result.editorText || '',
+        attachments: restoreAttachments(result.editorAttachments || []),
+      },
     }
   }
 }

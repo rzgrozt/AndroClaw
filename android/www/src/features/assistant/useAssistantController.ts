@@ -6,7 +6,12 @@ import { confirmAction } from '../../lib/confirmAction'
 import { useRoute } from '../../lib/router'
 import { parseProductRoute } from '../../app/navigation/routes'
 import { DraftRepository } from '../../state/drafts/draftRepository'
-import { useGateway, useResource, errorText, type Model } from '../../product/hooks'
+import {
+  useGateway,
+  useResource,
+  errorText,
+  type Model,
+} from '../../product/hooks'
 import { useConversation } from '../../product/useConversation'
 import { AssistantService, type Session } from './assistant.service'
 
@@ -16,7 +21,9 @@ export function useAssistantController() {
   const { path } = useRoute()
   const targetSession = parseProductRoute(path).sessionKey
   const [revision, setRevision] = useState(0)
-  const [selected, setSelected] = useState(() => localStorage.getItem('androclaw.selectedSession') || '')
+  const [selected, setSelected] = useState(
+    () => localStorage.getItem('androclaw.selectedSession') || '',
+  )
   const [drawer, setDrawer] = useState(false)
   const [drafts] = useState(() => new DraftRepository(localStorage))
   const [draft, setDraft] = useState<Draft>(() => drafts.get(selected))
@@ -25,7 +32,11 @@ export function useAssistantController() {
   const [error, setError] = useState('')
   const [rename, setRename] = useState('')
   const [renaming, setRenaming] = useState(false)
-  const roster = useResource<{ sessions: Session[] }>('sessions.list', { limit: 100 }, revision)
+  const roster = useResource<{ sessions: Session[] }>(
+    'sessions.list',
+    { limit: 100 },
+    revision,
+  )
   const history = useConversation(selected, revision)
   const { stream, runId, tools } = history
   const models = useResource<{ models: Model[] }>('models.list', {}, revision)
@@ -34,35 +45,66 @@ export function useAssistantController() {
   const follow = useRef(true)
   const selectedRef = useRef(selected)
   selectedRef.current = selected
-  const session = roster.data?.sessions.find(item => item.key === selected)
+  const session = roster.data?.sessions.find((item) => item.key === selected)
 
-  useEffect(() => gateway.on(event => {
-    if (['androclaw.reconnected', 'sessions.changed'].includes(event.event)) setRevision(value => value + 1)
-  }), [])
-  useEffect(() => { if (follow.current) bottom.current?.scrollIntoView({ block: 'end' }) }, [history.messages, stream, tools])
+  useEffect(
+    () =>
+      gateway.on((event) => {
+        if (['androclaw.reconnected', 'sessions.changed'].includes(event.event))
+          setRevision((value) => value + 1)
+      }),
+    [],
+  )
+  useEffect(() => {
+    if (follow.current) bottom.current?.scrollIntoView({ block: 'end' })
+  }, [history.messages, stream, tools])
   function updateDraft(owner: string, update: (draft: Draft) => Draft) {
-    const previous = owner === selectedRef.current ? draftRef.current : drafts.get(owner)
+    const previous =
+      owner === selectedRef.current ? draftRef.current : drafts.get(owner)
     let next = update(previous)
-    if (next.text !== previous.text || next.attachments.map(file => file.id).join() !== previous.attachments.map(file => file.id).join()) {
+    if (
+      next.text !== previous.text ||
+      next.attachments.map((file) => file.id).join() !==
+        previous.attachments.map((file) => file.id).join()
+    ) {
       next = { ...next, deliveryId: undefined }
     }
     drafts.set(owner, next)
     if (owner === selectedRef.current) {
-      draftRef.current = next; setDraft(next)
+      draftRef.current = next
+      setDraft(next)
     }
   }
-  const choose = useCallback((key: string, suppliedDraft?: Draft) => {
-    const next = suppliedDraft || drafts.get(key)
-    if (suppliedDraft) drafts.set(key, next)
-    draftRef.current = next; setDraft(next)
-    selectedRef.current = key; setSelected(key); setDrawer(false); setError('')
-    localStorage.setItem('androclaw.selectedSession', key)
-  }, [drafts])
+  const choose = useCallback(
+    (key: string, suppliedDraft?: Draft) => {
+      const next = suppliedDraft || drafts.get(key)
+      if (suppliedDraft) drafts.set(key, next)
+      draftRef.current = next
+      setDraft(next)
+      selectedRef.current = key
+      setSelected(key)
+      setDrawer(false)
+      setError('')
+      localStorage.setItem('androclaw.selectedSession', key)
+    },
+    [drafts],
+  )
   useEffect(() => {
-    if (targetSession) { choose(targetSession); follow.current = true; setRevision(value => value + 1) }
+    if (targetSession) {
+      choose(targetSession)
+      follow.current = true
+      setRevision((value) => value + 1)
+    }
   }, [targetSession, choose])
   useEffect(() => {
-    const listener = (event: Event) => { const key = (event as CustomEvent<string>).detail; if (typeof key === 'string' && key.length <= 2048) { choose(key); follow.current = true; setRevision(value => value + 1) } }
+    const listener = (event: Event) => {
+      const key = (event as CustomEvent<string>).detail
+      if (typeof key === 'string' && key.length <= 2048) {
+        choose(key)
+        follow.current = true
+        setRevision((value) => value + 1)
+      }
+    }
     window.addEventListener('androclaw:selectSession', listener)
     return () => window.removeEventListener('androclaw:selectSession', listener)
   }, [choose])
@@ -71,58 +113,113 @@ export function useAssistantController() {
     const movingNewDraft = !!initialDraft && !selectedRef.current
     choose(created.key, initialDraft)
     if (movingNewDraft) drafts.remove('')
-    setRevision(value => value + 1); return created.key
+    setRevision((value) => value + 1)
+    return created.key
   }
   async function deliver(key: string, outgoing: Draft, guarded = false) {
-    if (outgoing.model !== undefined) await assistantService.setModel(key, outgoing.model)
+    if (outgoing.model !== undefined)
+      await assistantService.setModel(key, outgoing.model)
     const sent = await assistantService.send(key, outgoing, guarded)
-    updateDraft(key, current => current === outgoing ? emptyDraft() : current)
-    if (selectedRef.current === key) { history.trackRun(key, sent.runId || ''); setRevision(value => value + 1) }
+    updateDraft(key, (current) =>
+      current === outgoing ? emptyDraft() : current,
+    )
+    if (selectedRef.current === key) {
+      history.trackRun(key, sent.runId || '')
+      setRevision((value) => value + 1)
+    }
   }
   async function send() {
     let outgoing = draftRef.current
     const message = outgoing.text.trim()
-    if ((!message && !outgoing.attachments.length) || busy || runId || connection.status !== 'ready') return
+    if (
+      (!message && !outgoing.attachments.length) ||
+      busy ||
+      runId ||
+      connection.status !== 'ready'
+    )
+      return
     if (drafts.needsAttachments(selectedRef.current)) {
-      setError('Select the original attachments again before sending, or clear this draft to write a new message.'); return
+      setError(
+        'Select the original attachments again before sending, or clear this draft to write a new message.',
+      )
+      return
     }
     if (!outgoing.deliveryId) {
-      updateDraft(selectedRef.current, current => ({ ...current, deliveryId: crypto.randomUUID() }))
+      updateDraft(selectedRef.current, (current) => ({
+        ...current,
+        deliveryId: crypto.randomUUID(),
+      }))
       outgoing = draftRef.current
     }
-    setBusy(true); setError(''); follow.current = true
+    setBusy(true)
+    setError('')
+    follow.current = true
     try {
-      const key = selectedRef.current || await createSession(outgoing)
+      const key = selectedRef.current || (await createSession(outgoing))
       await deliver(key, outgoing)
       if (!selected) drafts.remove('')
-    } catch (e) { setError(`${errorText(e)} Reconnect to check delivery before retrying.`) } finally { setBusy(false) }
+    } catch (e) {
+      setError(`${errorText(e)} Reconnect to check delivery before retrying.`)
+    } finally {
+      setBusy(false)
+    }
   }
   async function retry(user: Message) {
     const entryId = user.__openclaw?.id
     if (!entryId || busy || runId || connection.status !== 'ready') return
     const owner = selectedRef.current
-    setBusy(true); setError('')
+    setBusy(true)
+    setError('')
     try {
       const fork = await assistantService.fork(owner, entryId)
       const initial = fork.draft
-      setRevision(value => value + 1)
-      if (selectedRef.current !== owner) { drafts.set(fork.key, initial); return }
+      setRevision((value) => value + 1)
+      if (selectedRef.current !== owner) {
+        drafts.set(fork.key, initial)
+        return
+      }
       choose(fork.key, initial)
       // Files not supplied by the engine must be explicitly selected again, never silently omitted.
       if ((user.__openclaw?.media?.length || 0) > initial.attachments.length) {
-        setError('This retry opens a new conversation. Select the original files again before sending.'); return
+        setError(
+          'This retry opens a new conversation. Select the original files again before sending.',
+        )
+        return
       }
-      if (!initial.text.trim() && !initial.attachments.length) { setError('Add a message or reselect its attachments to retry.'); return }
+      if (!initial.text.trim() && !initial.attachments.length) {
+        setError('Add a message or reselect its attachments to retry.')
+        return
+      }
       await deliver(fork.key, initial, true)
-    } catch (e) { setError(errorText(e)) } finally { setBusy(false) }
+    } catch (e) {
+      setError(errorText(e))
+    } finally {
+      setBusy(false)
+    }
   }
   async function mutate(action: () => Promise<unknown>) {
     setError('')
-    try { await action(); setRevision(value => value + 1); return true } catch (e) { setError(errorText(e)); return false }
+    try {
+      await action()
+      setRevision((value) => value + 1)
+      return true
+    } catch (e) {
+      setError(errorText(e))
+      return false
+    }
   }
   async function deleteConversation() {
     const owner = selectedRef.current
-    if (!await confirmAction({ title: 'Delete this conversation?', description: 'The conversation and its transcript will be removed from OpenClaw. This cannot be undone.', confirmLabel: 'Delete conversation', destructive: true })) return
+    if (
+      !(await confirmAction({
+        title: 'Delete this conversation?',
+        description:
+          'The conversation and its transcript will be removed from OpenClaw. This cannot be undone.',
+        confirmLabel: 'Delete conversation',
+        destructive: true,
+      }))
+    )
+      return
     if (await mutate(() => assistantService.remove(owner))) {
       if (selectedRef.current === owner) choose('')
       drafts.remove(owner)
@@ -130,11 +227,38 @@ export function useAssistantController() {
   }
   const messages = selected ? history.messages : []
   return {
-    connection, selected, drawer, setDrawer, draft, drafts, busy, error, setError,
-    rename, setRename, renaming, setRenaming, roster, history, stream, runId, tools,
-    models, bottom, scroller, follow, session, choose, createSession, send, retry,
-    renameConversation: () => mutate(() => assistantService.rename(selectedRef.current, rename)),
+    connection,
+    selected,
+    drawer,
+    setDrawer,
+    draft,
+    drafts,
+    busy,
+    error,
+    setError,
+    rename,
+    setRename,
+    renaming,
+    setRenaming,
+    roster,
+    history,
+    stream,
+    runId,
+    tools,
+    models,
+    bottom,
+    scroller,
+    follow,
+    session,
+    choose,
+    createSession,
+    send,
+    retry,
+    renameConversation: () =>
+      mutate(() => assistantService.rename(selectedRef.current, rename)),
     stop: () => mutate(() => assistantService.stop(selectedRef.current, runId)),
-    deleteConversation, updateDraft, messages,
+    deleteConversation,
+    updateDraft,
+    messages,
   }
 }
