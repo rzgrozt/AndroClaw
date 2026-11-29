@@ -18,4 +18,5 @@ adb shell am start -n com.androclaw.android.debug/com.openclaw.android.MainActiv
 node tests/androclaw/run-ci-install.mjs
 node tests/androclaw/run-conversation.mjs
 node tests/androclaw/run-backup-relocation.mjs
+node tests/androclaw/run-ci-backup.mjs
 node tests/androclaw/run-runtime-recovery.mjs /tmp/androclaw-ci-runtime

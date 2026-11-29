@@ -51,6 +51,10 @@ jobs:
         working-directory: android/www
       - run: npm run lint
         working-directory: android/www
+      - name: Validate device-test entry points
+        run: |
+          for script in tests/androclaw/run-*.mjs; do node --check "$script"; done
+          bash -n tests/androclaw/ci-device.sh
       - name: Run all product protocol, boundary, installation, and backup tests
         run: node --test tests/androclaw/*.test.mjs tests/androclaw/*.test.cjs
       - name: Check Kotlin, run full native suite, build APK

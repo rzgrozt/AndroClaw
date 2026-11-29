@@ -83,3 +83,5 @@ The shared React interface now covers Assistant, Activity, Mind, Settings, onboa
 Builds and automated tests run on GitHub-hosted Actions runners from this point forward, per the user’s instruction. The local task-owned emulator, fixture server, Gradle daemon and Kotlin compiler daemon were stopped. Development stays on `codex/androclaw`; `main` and the published 0.1.2 release remain the testing baseline until the next feature passes its acceptance gates. Overall estimate remains about 60%.
 
 Backup orchestration, system pickers, a verified preview/confirmation path, and matching Settings UI are implemented in development. Cloud build/regression and actual picker/state-round-trip acceptance are next. CI evidence must come from the current run; historical committed evidence is not uploaded as fresh results.
+
+Keep execution token-efficient: inspect concise CI status and failure excerpts; load images only for necessary visual acceptance.
