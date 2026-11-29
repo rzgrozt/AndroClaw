@@ -1,6 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import Markdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
 import { motion } from 'motion/react'
 import { Menu, Plus, MessageCircle, ArrowUpRight, Compass, CalendarDays, Lightbulb, Copy, Share2, RotateCcw, File, Sparkles } from 'lucide-react'
 import { AssistantOrb } from './ui/Primitives'
@@ -8,7 +6,6 @@ import { Sheet } from './ui/Sheet'
 import { confirmAction } from '../lib/confirmAction'
 import { gateway } from '../lib/gateway'
 import { native } from '../lib/native'
-import { bridge } from '../lib/bridge'
 import { emptyDraft, type Draft } from '../lib/attachments'
 import { messageText, messageTools, type Message } from '../lib/conversation'
 import { ChatComposer } from './ChatComposer'
@@ -17,6 +14,7 @@ import { useConversation } from './useConversation'
 import { useGateway, useResource, errorText, type Model } from './hooks'
 import { AssistantService, type Session } from '../features/assistant/assistant.service'
 import { DraftRepository } from '../state/drafts/draftRepository'
+import { MessageContent } from '../features/assistant/MessageContent'
 import { useRoute } from '../lib/router'
 import { parseProductRoute } from '../app/navigation/routes'
 
@@ -147,7 +145,7 @@ export function Assistant() {
       {selected && history.error && <p className="error" role="alert">{history.error}</p>}
       {messages.map((message, index) => <motion.article initial={index === messages.length - 1 ? { opacity: 0, y: 6 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: .2 }} key={message.__openclaw?.id || message.id || index} className={`message ${message.role === 'user' ? 'user-message' : 'assistant-message'}`}>
         <p className="message-author">{message.role !== 'user' && <Sparkles size={11} aria-hidden="true" />}{message.role === 'user' ? 'You' : message.role === 'toolResult' ? message.toolName || 'Tool result' : 'AndroClaw'}</p>
-        <div className="markdown"><Markdown remarkPlugins={[remarkGfm]} components={{ a: ({ href, children }) => <button className="inline-link" onClick={() => href && bridge.call('openUrl', href)}>{children} ↗</button>, img: ({ alt }) => <span>[Image: {alt || 'attachment'}]</span> }}>{messageText(message)}</Markdown></div>
+        <MessageContent text={messageText(message)} />
         {messageTools(message).map((tool, i) => <p key={i} className="message-tool">⌘ {tool}</p>)}
         {message.__openclaw?.media?.map((file, i) => <p key={i} className="message-file"><File size={13} aria-hidden="true" /> {file.fileName || (file.kind === 'image' ? 'Image attachment' : 'Attachment')}{file.sizeBytes !== undefined && <small> · {Math.ceil(file.sizeBytes / 1024)} KB</small>}</p>)}
         {message.role === 'user' && message.__openclaw?.id && gateway.supported('sessions.fork') && <div className="message-actions"><button disabled={busy || !!runId || connection.status !== 'ready'} onClick={() => void retry(message)}><RotateCcw size={12} />Retry from here</button></div>}
@@ -155,7 +153,7 @@ export function Assistant() {
       </motion.article>)}
       <ApprovalList sessionKey={selected || '__no_session__'} />
       {tools.length > 0 && <div className="tool-trace" aria-live="polite">{tools.map((tool, index) => <p key={index}>⌘ {tool}</p>)}</div>}
-      {stream && <article className="message assistant-message"><p className="message-author"><Sparkles size={11} />AndroClaw</p><div className="markdown"><Markdown remarkPlugins={[remarkGfm]}>{stream}</Markdown><span className="stream-caret" /></div></article>}
+      {stream && <article className="message assistant-message"><p className="message-author"><Sparkles size={11} />AndroClaw</p><MessageContent text={stream} streaming /></article>}
       <div ref={bottom} />
     </div>
     <div className="composer-area">

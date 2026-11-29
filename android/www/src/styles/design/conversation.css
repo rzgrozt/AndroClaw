@@ -61,3 +61,9 @@
 .model-option > span { min-width: 0; overflow-wrap: anywhere; }
 .model-option b { display: block; font-size: 14px; font-weight: 600; }
 .model-option small { display: block; color: var(--muted); font-size: 12px; margin-top: var(--space-1); }
+.code-block { margin: var(--space-4) 0; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: var(--surface-solid); }
+.code-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 0 var(--space-3); border-bottom: 1px solid var(--line); color: var(--muted); font: 12px/1.5 ui-monospace, monospace; }
+.code-heading button { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; }
+.code-block pre { margin: 0; border: 0; border-radius: 0; }
+.code-block summary { cursor: pointer; padding: var(--space-3); color: var(--muted); font-size: 12px; }
+.code-block > .fine-print { padding: var(--space-2) var(--space-3); }
