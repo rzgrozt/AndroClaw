@@ -133,7 +133,7 @@ class BackupArchiveWriterTest {
         put(home, ".openclaw/agents/main/sessions/a.jsonl", "original transcript")
         val snapshot = File(directory, "snapshot.sqlite").apply { writeText("consistent database") }
         val source = File(home, ".openclaw/state/openclaw.sqlite")
-        val exporter = BackupArchiveWriter({ null }, mapOf(source.path to snapshot))
+        val exporter = BackupArchiveWriter(mapOf(source.path to snapshot)) { null }
         val archive = File(directory, "snapshot.tgz")
         exporter.create(BackupSnapshotPlan.create(home, JsonObject()), "2026.10.2", archive)
         val stage = File(directory, "stage").apply { mkdir() }

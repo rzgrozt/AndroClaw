@@ -16,8 +16,8 @@ import java.util.zip.GZIPOutputStream
 
 /** Canonical schema-1 archive, including transcripts and SQLite sidecars. Caller must quiesce the host first. */
 internal class BackupArchiveWriter(
-    private val linkTarget: (File) -> String?,
     private val snapshots: Map<String, File> = emptyMap(),
+    private val linkTarget: (File) -> String?,
 ) {
     fun create(
         plan: BackupSnapshotPlan,

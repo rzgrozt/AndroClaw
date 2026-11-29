@@ -41,7 +41,7 @@ internal class BackupWorkspace(
             stage("snapshot")
             val plan = BackupSnapshotPlan.create(home, readJson(File(transaction.state, "openclaw.json")))
             val snapshots = snapshotDatabases(plan)
-            BackupArchiveWriter(AndroidBackupFiles::linkTarget, snapshots).create(plan, version(), archive)
+            BackupArchiveWriter(snapshots, AndroidBackupFiles::linkTarget).create(plan, version(), archive)
             stage("verifying")
             verifyArchive(archive)
         }
