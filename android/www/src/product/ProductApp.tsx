@@ -51,6 +51,23 @@ export function ProductApp() {
     open(); window.addEventListener('native:notification_route', open)
     return () => { current = false; window.removeEventListener('native:notification_route', open) }
   }, [onboarded, navigate])
+  useEffect(() => {
+    if (!onboarded) return
+    let current = true
+    const restored = (value: { restoreId?: string }) => {
+      if (!current || !value.restoreId || localStorage.getItem('androclaw.lastRestoreId') === value.restoreId) return
+      gateway.disconnect()
+      for (const key of Object.keys(localStorage)) if (key.startsWith('androclaw.token.')) localStorage.removeItem(key)
+      localStorage.removeItem('androclaw.selectedSession')
+      localStorage.setItem('androclaw.lastRestoreId', value.restoreId)
+      window.location.hash = '#/assistant'
+      window.location.reload()
+    }
+    const event = (value: Event) => restored((value as CustomEvent<{ restoreId?: string }>).detail)
+    void native<{ restoreId?: string }>('backupStatus').then(restored).catch(() => {})
+    window.addEventListener('native:backup_state', event)
+    return () => { current = false; window.removeEventListener('native:backup_state', event) }
+  }, [onboarded])
   const pages = { assistant: <Assistant />, activity: <Activity />, mind: <Mind />, settings: <Settings /> }
   return <MotionConfig reducedMotion={appearance.reduceMotion ? 'always' : 'user'} transition={transitions.standard}>
     <div className="androclaw"><div className="ambient-layer" aria-hidden="true" />
