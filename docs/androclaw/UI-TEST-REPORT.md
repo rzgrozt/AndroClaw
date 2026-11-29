@@ -51,3 +51,23 @@ acceptance. The CI APK uses the existing debug identity, not production signing.
 Later Activity/controller and visual refinements must be verified at their own
 source commit before this checkpoint can support final delivery. The larger UI
 transformation remains active; this report is not its completion audit.
+
+## Expanded browser checkpoint
+
+Source `071d84b`, [run 46315567360](https://github.com/rzgrozt/AndroClaw/actions/runs/46315567360),
+passed frontend lint, broad protocol/domain tests, production compilation and
+fixture isolation, followed by all eleven browser journeys. Coverage includes
+Workspace folders/pagination/previews/restoration; recurrence and task edits;
+assistant creation and guarded handoff; later session/draft restoration through
+Settings; actual feature presentation for channel/browser fixtures; safe code
+rendering/copy and model search; light/dark 320px layouts; all four primary
+pages at 150% CSS text size; offline/approval/tool-error states; wide rail/history
+and interrupted onboarding recovery. No external requests or page errors were
+permitted.
+
+[Structured browser evidence](evidence/2026-11-30-expanded-ui-preview.json) records
+this source/run separately. Initial dev-shell readiness was 593ms and the four
+scripted navigation steps took 79–102ms on that runner. These timings include
+Playwright/dev-server overhead and are not production Android benchmarks.
+Native/APK/device acceptance for this checkpoint was still in progress when
+this browser record was added; no result is inferred from the browser pass.
