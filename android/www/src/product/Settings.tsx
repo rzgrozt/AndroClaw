@@ -15,6 +15,8 @@ import { SettingsStatus } from '../screens/SettingsStatus'
 import { NotificationSettings } from './NotificationSettings'
 import { BackupSettings } from './BackupSettings'
 import { PageHeader, SettingRow, Switch } from './ui/Primitives'
+import { parseProductRoute, routePath, settingsPanels } from '../app/navigation/routes'
+import { usePageActive } from '../app/lifecycle/PageActivity'
 
 const panels: Record<string, { title: string; description: string }> = {
   backup: { title: 'Backup & restore', description: 'An encrypted copy. A little peace of mind.' },
@@ -31,18 +33,21 @@ const panels: Record<string, { title: string; description: string }> = {
 export function Settings() {
   const [runtime, setRuntime] = useState<RuntimeState | null>(null)
   const [error, setError] = useState('')
-  const [panel, setPanel] = useState('')
   const [busy, setBusy] = useState(false)
   const pending = useRef(false)
   const appearance = useAppearance()
-  const { path } = useRoute()
-  useBackHandler(!!panel && path.startsWith('/settings'), () => setPanel(''))
+  const { path, navigate } = useRoute()
+  const active = usePageActive()
+  const panel = parseProductRoute(path).panel || ''
+  const setPanel = (value: string) => navigate(routePath({ destination: 'settings', panel: settingsPanels.find(panel => panel === value) }))
+  useBackHandler(!!panel && active, () => setPanel(''))
   useEffect(() => {
+    if (!active) return
     let current = true
     const refresh = () => native<RuntimeState>('runtime').then(value => { if (current) setRuntime(value) }).catch(e => { if (current) setError(errorText(e)) })
     void refresh(); const timer = setInterval(() => void refresh(), 5_000)
     return () => { current = false; clearInterval(timer) }
-  }, [])
+  }, [active])
   async function update(operation: string, args = {}) {
     if (pending.current) return
     pending.current = true; setBusy(true); setError('')

@@ -17,10 +17,14 @@ import { useConversation } from './useConversation'
 import { useGateway, useResource, errorText, type Model } from './hooks'
 import { AssistantService, type Session } from '../features/assistant/assistant.service'
 import { DraftRepository } from '../state/drafts/draftRepository'
+import { useRoute } from '../lib/router'
+import { parseProductRoute } from '../app/navigation/routes'
 
 const assistantService = new AssistantService(gateway)
 export function Assistant() {
   const connection = useGateway()
+  const { path } = useRoute()
+  const targetSession = parseProductRoute(path).sessionKey
   const [revision, setRevision] = useState(0)
   const [selected, setSelected] = useState(() => localStorage.getItem('androclaw.selectedSession') || '')
   const [drawer, setDrawer] = useState(false)
@@ -58,6 +62,9 @@ export function Assistant() {
     selectedRef.current = key; setSelected(key); setDrawer(false); setError('')
     localStorage.setItem('androclaw.selectedSession', key)
   }, [drafts])
+  useEffect(() => {
+    if (targetSession) { choose(targetSession); follow.current = true; setRevision(value => value + 1) }
+  }, [targetSession, choose])
   useEffect(() => {
     const listener = (event: Event) => { const key = (event as CustomEvent<string>).detail; if (typeof key === 'string' && key.length <= 2048) { choose(key); follow.current = true; setRevision(value => value + 1) } }
     window.addEventListener('androclaw:selectSession', listener)
