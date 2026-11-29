@@ -27,6 +27,7 @@ internal class BackupWorkspace(
     private val home = File(context.filesDir, "home").canonicalFile
     private val cache = File(home, ".androclaw-backup")
     private val transaction = RestoreTransaction(home, AndroidBackupFiles::syncDirectory)
+    private var stagingStarted = false
 
     @Volatile private var active: Closeable? = null
 
@@ -67,6 +68,7 @@ internal class BackupWorkspace(
         check(manifest.runtimeVersion == version()) { "Engine versions must match before restoring" }
         return withHostPaused {
             stage("staging")
+            stagingStarted = true
             val incoming = transaction.stage()
             val extracted =
                 BackupArchiveStager { target, link -> android.system.Os.symlink(target, link.path) }
@@ -83,6 +85,7 @@ internal class BackupWorkspace(
         expected: BackupArchiveStager.Result,
         replacing: () -> Unit,
     ) {
+        stagingStarted = true
         withHostPaused {
             check(expected.manifest.runtimeVersion == version()) { "Engine version changed after preview" }
             checkInterrupted()
@@ -102,6 +105,10 @@ internal class BackupWorkspace(
                 check(result.exitCode == 0) { "The installed engine refused restored configuration" }
             }
         }
+    }
+
+    fun discardAfterFailure() {
+        if (stagingStarted) discardStage()
     }
 
     fun discardStage() {

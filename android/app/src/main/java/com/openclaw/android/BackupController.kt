@@ -220,7 +220,7 @@ internal object BackupController {
                 }
             // Clear the interrupt before cleanup; replacement journals are retained if rollback needs recovery.
             Thread.interrupted()
-            runCatching { work.discardStage() }
+            runCatching { work.discardAfterFailure() }
             synchronized(this) {
                 prepared = null
                 preview = null
