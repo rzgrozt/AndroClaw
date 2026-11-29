@@ -32,6 +32,7 @@ export class MockGateway implements AssistantClient {
       ...(scenario === 'Streaming' ? { inFlightRun: { runId: 'fixture-run', text: 'Let’s work through this together…' } } : {}),
       ...(scenario === 'Tool execution' || scenario === 'Failed tool' ? { inFlightRun: { runId: 'fixture-tool', events: [{ stream: 'tool', data: { name: 'workspace search', phase: scenario === 'Failed tool' ? 'error' : 'start' } }] } } : {}),
     }
+    if (scenario === 'Tool execution') this.history.messages?.splice(1, 0, { role: 'toolResult', toolName: 'workspace search', content: 'Development fixture: found three relevant workspace notes.' })
   }
   on = (listener: (event: EventFrame) => void) => { this.listeners.add(listener); return () => this.listeners.delete(listener) }
   private emit(event: string, payload: unknown) { this.listeners.forEach(listener => listener({ type: 'event', event, payload })) }

@@ -135,6 +135,10 @@ try {
   await frame.locator('.execution-card summary').click();
   await frame.getByText('Reported an error', { exact: true }).waitFor();
   record.checks.push('Execution details display observed tool failure without fabricated progress stages');
+  await page.getByLabel('Scenario', { exact: true }).selectOption('Tool execution');
+  await frame.locator('.tool-result summary').click();
+  await frame.getByText('Development fixture: found three relevant workspace notes.', { exact: true }).waitFor();
+  record.checks.push('Completed canonical tool output stays available through compact disclosure');
   await viewport(900);
   const rail = await frame.locator('.bottom-nav').boundingBox();
   assert.ok(rail.height > rail.width, 'Wide previews use the adaptive navigation rail');
