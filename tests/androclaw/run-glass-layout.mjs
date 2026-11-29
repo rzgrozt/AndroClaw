@@ -23,7 +23,7 @@ try {
    const metrics=await page.evaluate(`(()=>{const e=document.querySelector('.tab-surface:not([hidden])');const nav=document.querySelector('.bottom-nav').getBoundingClientRect();return {width:innerWidth,height:innerHeight,documentOverflow:document.documentElement.scrollWidth>innerWidth+1,pageOverflow:e.scrollWidth>e.clientWidth+1,navBottom:nav.bottom,minTarget:Math.min(...[...document.querySelectorAll('.bottom-nav button')].map(b=>b.getBoundingClientRect().height))}})()`);
    assert.equal(metrics.documentOverflow,false,`${name} ${tab} document`);assert.equal(metrics.pageOverflow,false,`${name} ${tab} page`);assert.ok(metrics.navBottom<=metrics.height+1);assert.ok(metrics.minTarget>=44);
    results.push({name,tab,...metrics});
-   writeFileSync(`artifacts/qa/glass-${name}-${tab.toLowerCase()}.png`,execFileSync('adb',['exec-out','screencap','-p']));
+   writeFileSync(`artifacts/qa/glass-${name}-${tab.toLowerCase()}.png`,execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:16*1024*1024}));
   }
   page.close();page=null;
  }

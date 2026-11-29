@@ -12,13 +12,20 @@ const app = await waitDebugApp();
 const gateway = await connectDebugGateway();
 const record = { at: new Date().toISOString(), device: 'API 36 x86_64 emulator, non-root app', provider: 'local deterministic mock only', checks: [], ok: false };
 const created = new Set();
+record.approvalEvents = [];
+const unsubscribe = gateway.on(event => {
+  if (!['exec.approval.requested', 'exec.approval.resolved'].includes(event.event)) return;
+  const payload = event.payload || {};
+  record.approvalEvents.push({ event: event.event, at: Date.now(), decision: ['allow-once', 'allow-always', 'deny'].includes(payload.decision) ? payload.decision : null,
+    remainingMs: typeof payload.expiresAtMs === 'number' ? payload.expiresAtMs - Date.now() : undefined });
+});
 const wait = async (name, predicate, timeout = 60000) => {
   const until = Date.now() + timeout;
   while (Date.now() < until) { try { if (await predicate()) return; } catch { /* WebView may be replacing its execution context. */ } await new Promise(resolve => setTimeout(resolve, 300)); }
   throw new Error(`Timed out: ${name}`);
 };
 const click = selector => app.evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`, true);
-const button = (text, container = '.assistant-screen') => app.evaluate(`(()=>{const item=[...document.querySelectorAll(${JSON.stringify(container + ' button')})].find(item=>item.textContent.trim()===${JSON.stringify(text)});if(!item)throw Error('Missing message control');const menu=item.closest('.message-action-menu');if(menu&&!menu.open)menu.querySelector('summary').click();if(!item.getClientRects().length)throw Error('Message control must be visible');item.click()})()`, true);
+const button = (text, container = '.assistant-screen') => app.evaluate(`(()=>{const item=[...document.querySelectorAll(${JSON.stringify(container + ' button')})].find(item=>item.textContent.trim()===${JSON.stringify(text)});if(!item)throw Error('Missing message control');const menu=item.closest('.message-action-menu');if(menu&&!menu.open)menu.querySelector('summary').click();if(!item.getClientRects().length||item.disabled)throw Error('Message control must be visible and enabled');item.click()})()`, true);
 const key = () => app.evaluate('localStorage.getItem("androclaw.selectedSession")');
 const text = value => app.evaluate(`(() => {const input = document.querySelector('textarea[aria-label="Message your assistant"]'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, ${JSON.stringify(value)}); input.dispatchEvent(new Event('input', {bubbles:true})); })()`);
 const exists = selector => app.evaluate(`!!document.querySelector(${JSON.stringify(selector)})`);
@@ -47,7 +54,6 @@ try {
   await wait('contextual approval', approval);
   assert.equal(await active(), true);
   assert.ok(await app.evaluate('document.querySelector(".nav-badge")?.innerText === "1"'));
-  shot('conversation-approval-before.png');
   record.checks.push('real tool run prompts inline and in the Activity badge');
   await app.evaluate('location.reload()');
   await wait('reconnect restores pending approval', approval);
@@ -56,6 +62,8 @@ try {
   assert.equal((await gateway.request('exec.approval.list', {})).length, 1);
   record.checks.push('WebView reload restores canonical history, pending approval and active Stop control');
   shot('conversation-approval-restored.png');
+  await wait('enabled approval decision', () => app.evaluate("[...document.querySelectorAll('.assistant-screen .approval button')].some(button=>button.textContent==='Allow once'&&!button.disabled)"));
+  record.allowClickedAt = Date.now();
   await button('Allow once');
   await wait('actual tool result and final stream', () => app.evaluate('document.querySelector(".assistant-screen")?.innerText.includes("MOCK-FINAL: the tool returned: androclaw-fixture")'));
   await wait('finished run', async () => !await active());
@@ -100,7 +108,7 @@ try {
   try { record.failure.runtime = (await app.native('runtime')).value.state; } catch { record.failure.runtime = 'unavailable'; }
   try {
     const saved = await history(await key());
-    const categories = ['SIGSYS', 'SIGKILL', 'EACCES', 'EPERM', 'ENOENT', 'timeout', 'denied', 'linker', 'spawn', 'out of memory'];
+    const categories = ['SIGSYS', 'SIGKILL', 'EACCES', 'EPERM', 'ENOENT', 'timeout', 'denied', 'approval-timeout', 'approval-request-failed', 'approval-state-write-failed', 'approval_required', 'run-aborted', 'gateway-draining', 'spawn-failed', 'cwd', 'drift', 'linker', 'spawn', 'out of memory'];
     record.failure.history = { roles: saved.messages.map(m => m.role), inFlight: !!saved.inFlightRun,
       diagnostics: categories.filter(category => JSON.stringify(saved.messages).toLowerCase().includes(category.toLowerCase())) };
     record.failure.approvals = (await gateway.request('exec.approval.list')).length;
@@ -109,5 +117,5 @@ try {
 } finally {
   for (const sessionKey of created) await gateway.request('chat.abort', { sessionKey }).catch(() => {});
   writeFileSync(new URL('conversation-qa.json', directory), JSON.stringify(record, null, 2) + '\n');
-  app.close(); await gateway.close();
+  unsubscribe(); app.close(); await gateway.close();
 }
