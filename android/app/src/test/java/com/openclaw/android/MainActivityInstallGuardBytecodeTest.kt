@@ -56,7 +56,19 @@ class MainActivityInstallGuardBytecodeTest {
 
     @Test
     fun `MainActivity onDestroy stops the events, takes the WebView out, removes the bridge, then destroys`() {
-        val calls = invokedMethods("MainActivity.class", "onDestroy")
+        val lifecycle = invokedMethods("MainActivity.class", "onDestroy")
+        val dispose =
+            lifecycle.indexOfFirst {
+                it.owner == "com/openclaw/android/MainActivity" &&
+                    it.name == "disposeWebView"
+            }
+        val finish =
+            lifecycle.indexOfFirst {
+                it.owner == "androidx/appcompat/app/AppCompatActivity" &&
+                    it.name == "onDestroy"
+            }
+        assertTrue(dispose >= 0 && finish > dispose, "onDestroy must dispose the view before super: $lifecycle")
+        val calls = invokedMethods("MainActivity.class", "disposeWebView")
         val steps =
             listOf(
                 "detach" to calls.indexOfFirst { it.owner.contains("EventBridge") && it.name == "detach" },
@@ -64,7 +76,7 @@ class MainActivityInstallGuardBytecodeTest {
                 "removeJavascriptInterface" to indexOf(calls, "removeJavascriptInterface"),
                 "destroy" to indexOf(calls, "destroy"),
             )
-        steps.forEach { (name, at) -> assertTrue(at >= 0, "onDestroy does not call $name: $calls") }
+        steps.forEach { (name, at) -> assertTrue(at >= 0, "disposeWebView does not call $name: $calls") }
         // A WebView destroyed while still attached logs an error, and the page must not be able to call
         // the bridge between the steps
         steps.zipWithNext().forEach { (before, after) ->
