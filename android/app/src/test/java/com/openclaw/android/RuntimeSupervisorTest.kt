@@ -69,6 +69,24 @@ internal class RuntimeSupervisorTest {
         maintenance = false
         supervisor.tick()
         assertEquals(0, starts)
+        assertEquals("paused", supervisor.state.phase)
+    }
+
+    @Test fun `ending maintenance during backoff reports recovery rather than a stale data operation`() {
+        supervisor.enable(true)
+        supervisor.tick()
+        live = false
+        supervisor.tick()
+        maintenance = true
+        supervisor.tick()
+        maintenance = false
+        supervisor.tick()
+        assertEquals("recovering", supervisor.state.phase)
+        assertEquals(1_000L, supervisor.state.retryAtMs)
+        assertEquals(1, starts)
+        now = 1_000L
+        supervisor.tick()
+        assertEquals(2, starts)
     }
 
     @Test fun `failed maintenance shutdown never reports safe state and can retry`() {

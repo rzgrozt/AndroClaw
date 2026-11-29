@@ -48,7 +48,10 @@ internal class RuntimeSupervisor(
             maintain()
             return
         }
-        if (!enabled) return
+        if (!enabled) {
+            if (state.phase == "maintenance") state = State(restarts = state.restarts)
+            return
+        }
         val now = clock()
         val prepared =
             try {
@@ -104,7 +107,12 @@ internal class RuntimeSupervisor(
     }
 
     private fun startWhenReady(now: Long) {
-        if (now < retryAt) return
+        if (now < retryAt) {
+            if (state.phase == "maintenance") {
+                state = State("recovering", "Waiting to retry the local Gateway", state.restarts, retryAt)
+            }
+            return
+        }
         // A listening socket belonging to another runtime must never be killed or duplicated.
         if (occupied()) {
             state =
