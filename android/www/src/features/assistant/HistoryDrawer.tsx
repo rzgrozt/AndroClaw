@@ -4,6 +4,7 @@ import { Sheet } from '../../product/ui/Sheet'
 import type { Session } from './assistant.service'
 
 interface Props {
+  persistent?: boolean
   open: boolean
   onClose(): void
   sessions: Session[]
@@ -53,15 +54,8 @@ export function HistoryDrawer(props: Props) {
   const selected = props.sessions.find(
     (session) => session.key === props.selected,
   )
-  return (
-    <Sheet
-      open={props.open}
-      onClose={props.onClose}
-      title="Your conversations"
-      closeLabel="Close history"
-      className="history-sheet"
-      side
-    >
+  const content = (
+    <>
       <button
         className="primary wide"
         disabled={!props.online || props.busy}
@@ -184,6 +178,23 @@ export function HistoryDrawer(props: Props) {
           </button>
         </form>
       )}
+    </>
+  )
+  return props.persistent ? (
+    <aside className="history-panel" aria-label="Conversation history">
+      <h2>Your conversations</h2>
+      {content}
+    </aside>
+  ) : (
+    <Sheet
+      open={props.open}
+      onClose={props.onClose}
+      title="Your conversations"
+      closeLabel="Close history"
+      className="history-sheet"
+      side
+    >
+      {content}
     </Sheet>
   )
 }
