@@ -133,6 +133,7 @@ dependencies {
     implementation(libs.gson)
     implementation(libs.okhttp)
     implementation(libs.bcprov)
+    implementation(libs.commons.compress)
     // WebView + @JavascriptInterface — Android SDK built-in, no extra dependency
 
     // Test dependencies
