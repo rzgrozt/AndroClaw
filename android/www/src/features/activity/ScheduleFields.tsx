@@ -30,6 +30,7 @@ export function ScheduleFields({
       <label>
         Repeat
         <select
+          aria-label="Repeat"
           value={value.repeat}
           onChange={(event) => patch({ repeat: event.target.value as Repeat })}
         >
@@ -71,6 +72,7 @@ export function ScheduleFields({
           <label>
             Unit
             <select
+              aria-label="Unit"
               value={value.intervalUnit}
               onChange={(event) =>
                 patch({
