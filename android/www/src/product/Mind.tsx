@@ -13,7 +13,9 @@ import {
   Trash2,
   Bot,
 } from 'lucide-react'
-import { native } from '../lib/native'
+import { transferText } from '../lib/native'
+import { usePageActive } from '../app/lifecycle/PageActivity'
+import { AgentManager } from '../features/agents/AgentManager'
 import { errorText } from './hooks'
 import { PageHeader, IconTile, Segmented } from './ui/Primitives'
 import { Sheet } from './ui/Sheet'
@@ -22,9 +24,11 @@ import { SkillCatalog } from '../features/skills/SkillCatalog'
 import { MessageContent } from '../features/assistant/MessageContent'
 
 export function Mind() {
+  const active = usePageActive()
   const {
     agentId,
     agents,
+    refreshAgents,
     files,
     selected,
     content,
@@ -99,30 +103,32 @@ export function Mind() {
           {notice}
         </p>
       )}
-      <form
-        className="search-form"
-        onSubmit={(event) => {
-          event.preventDefault()
-          void search()
-        }}
-      >
-        <Search size={17} aria-hidden="true" />
-        <input
-          aria-label="Search memories"
-          placeholder="Find a thought, a detail, a memory…"
-          value={query}
-          disabled={busy}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        <button
-          className="primary"
-          type="submit"
-          disabled={busy || !query.trim()}
+      {tab === 'files' && (
+        <form
+          className="search-form"
+          onSubmit={(event) => {
+            event.preventDefault()
+            void search()
+          }}
         >
-          {busy && !selected ? <span className="spinner" /> : 'Search'}
-        </button>
-      </form>
-      {results.length > 0 && (
+          <Search size={17} aria-hidden="true" />
+          <input
+            aria-label="Search memories"
+            placeholder="Find a thought, a detail, a memory…"
+            value={query}
+            disabled={busy}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <button
+            className="primary"
+            type="submit"
+            disabled={busy || !query.trim()}
+          >
+            {busy && !selected ? <span className="spinner" /> : 'Search'}
+          </button>
+        </form>
+      )}
+      {tab === 'files' && results.length > 0 && (
         <section className="surface-panel">
           <div className="section-heading">
             <h2>Found in memory</h2>
@@ -147,6 +153,7 @@ export function Mind() {
         options={[
           { value: 'files', label: 'Workspace', icon: Files },
           { value: 'skills', label: 'Skills', icon: Puzzle },
+          { value: 'agents', label: 'Assistants', icon: Bot },
         ]}
       />
       {tab === 'files' ? (
@@ -202,11 +209,22 @@ export function Mind() {
             ))}
           </div>
         </section>
-      ) : (
+      ) : tab === 'skills' ? (
         <SkillCatalog agentId={agentId} />
+      ) : (
+        <AgentManager
+          agents={agents.data?.agents || []}
+          pending={agents.pending}
+          error={agents.error}
+          onChanged={refreshAgents}
+          onSelect={(id) => {
+            void changeAgent(id).then(() => setTab('files'))
+          }}
+        />
       )}
+
       <Sheet
-        open={!!selected}
+        open={active && !!selected}
         onClose={() => {
           void closeFile()
         }}
@@ -283,9 +301,10 @@ export function Mind() {
                 className="secondary"
                 disabled={busy}
                 onClick={() =>
-                  void native('share', {
-                    text: `# ${selected}\n\n${content}`,
-                  }).catch((e) => setError(errorText(e)))
+                  void transferText(
+                    'share',
+                    `# ${selected}\n\n${content}`,
+                  ).catch((e) => setError(errorText(e)))
                 }
               >
                 <Download size={15} />

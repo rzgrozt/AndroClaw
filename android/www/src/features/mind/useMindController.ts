@@ -6,11 +6,7 @@ import {
   WorkspaceService,
   type WorkspaceFile,
 } from '../workspace/workspace.service'
-interface Agent {
-  id: string
-  name?: string
-  identity?: { name?: string }
-}
+import type { AgentRoster } from '../agents/agents.service'
 const workspaceService = new WorkspaceService(gateway)
 
 export function useMindController() {
@@ -32,7 +28,7 @@ export function useMindController() {
   const [results, setResults] = useState<
     { path?: string; snippet?: string; text?: string; startLine?: number }[]
   >([])
-  const agents = useResource<{ agents: Agent[] }>('agents.list', {}, revision)
+  const agents = useResource<AgentRoster>('agents.list', {}, revision)
   const files = useResource<{ files: WorkspaceFile[] }>(
     'agents.files.list',
     { agentId },
@@ -143,6 +139,7 @@ export function useMindController() {
   return {
     agentId,
     agents,
+    refreshAgents: () => setRevision((value) => value + 1),
     files,
     selected,
     content,
