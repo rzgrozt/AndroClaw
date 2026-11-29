@@ -37,21 +37,46 @@ export function AppShell() {
   const route = parseProductRoute(path)
   const pending = useSyncExternalStore(approvals.subscribe, approvals.snapshot)
   const lastPrimary = useRef<PrimaryDestination>('assistant')
+  const lastPaths = useRef<Record<PrimaryDestination, string>>({
+    assistant: '/assistant',
+    activity: '/activity',
+    mind: '/mind',
+    workspace: '/workspace',
+  })
   const settingsOpen = route.destination === 'settings'
   useEffect(() => {
-    if (route.destination !== 'settings')
+    if (route.destination !== 'settings') {
       lastPrimary.current = route.destination
+      lastPaths.current[route.destination] = routePath(parseProductRoute(path))
+    }
+  }, [path, route.destination])
+  useEffect(() => {
     document
       .querySelector<HTMLElement>('.tab-surface:not([hidden])')
       ?.focus({ preventScroll: true })
   }, [route.destination])
   function back() {
-    if (settingsOpen) navigate(routePath({ destination: lastPrimary.current }))
+    if (settingsOpen) navigate(lastPaths.current[lastPrimary.current])
     else if (route.destination === 'workspace' && route.section === 'skills')
-      navigate('/workspace')
+      navigate(
+        routePath({
+          destination: 'workspace',
+          section: 'files',
+          workspaceAgentId: route.workspaceAgentId,
+        }),
+      )
     else navigate('/assistant')
   }
-  useBackHandler(route.destination !== 'assistant' && !route.panel, back)
+  useBackHandler(
+    route.destination !== 'assistant' &&
+      !route.panel &&
+      !(
+        route.destination === 'workspace' &&
+        route.section === 'files' &&
+        route.workspacePath
+      ),
+    back,
+  )
   const pages = {
     assistant: <Assistant />,
     activity: <Activity />,
@@ -103,7 +128,7 @@ export function AppShell() {
                 whileTap={{ scale: 0.96 }}
                 aria-current={active ? 'page' : undefined}
                 className={active ? 'active' : ''}
-                onClick={() => navigate(routePath({ destination }))}
+                onClick={() => navigate(lastPaths.current[destination])}
               >
                 {active && (
                   <motion.span
