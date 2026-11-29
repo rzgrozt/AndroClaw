@@ -10,6 +10,10 @@ package com.openclaw.android
 internal object RunLease {
     /** Owner name of a tool install (`JsBridge.installTool`). */
     const val TOOLS = "TOOLS"
+    const val BACKUP = "BACKUP"
+    const val BOOTSTRAP = "BOOTSTRAP"
+    const val CONFIGURE = "CONFIGURE"
+    const val RECOVERY = "RECOVERY"
 
     private var holder: String? = null
 

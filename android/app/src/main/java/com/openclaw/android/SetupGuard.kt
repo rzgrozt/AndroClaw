@@ -37,7 +37,11 @@ internal object SetupGuard {
 
     /** True if the caller may start an install; false if one is already running. */
     fun tryStart(): Boolean {
-        if (!running.compareAndSet(false, true)) return false
+        if (!RunLease.tryAcquire(RunLease.BOOTSTRAP)) return false
+        if (!running.compareAndSet(false, true)) {
+            RunLease.release(RunLease.BOOTSTRAP)
+            return false
+        }
         state = State(PHASE_RUNNING, 0f, "")
         return true
     }
@@ -61,7 +65,7 @@ internal object SetupGuard {
     /** The install coroutine is over. The last result (done/failed) stays readable. */
     fun finish() {
         if (state.phase == PHASE_RUNNING) state = State(PHASE_IDLE, 0f, "")
-        running.set(false)
+        if (running.getAndSet(false)) RunLease.release(RunLease.BOOTSTRAP)
     }
 
     fun snapshot(): State = state

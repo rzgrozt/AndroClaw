@@ -149,6 +149,15 @@ class AssistantBridge(
     }
 
     private fun initialize(): Boolean {
+        check(RunLease.tryAcquire(RunLease.CONFIGURE)) { "Another runtime operation is in progress" }
+        try {
+            return initializeState()
+        } finally {
+            RunLease.release(RunLease.CONFIGURE)
+        }
+    }
+
+    private fun initializeState(): Boolean {
         check(File(activity.filesDir, "home/.openclaw-android/.post-setup-done").isFile)
         val root =
             File(activity.filesDir, "home/.openclaw").apply {

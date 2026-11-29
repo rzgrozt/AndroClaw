@@ -6,14 +6,20 @@ import org.junit.jupiter.api.Test
 internal class RuntimeSupervisorTest {
     private var now = 0L
     private var installed = true
+    private var recoveryFails = false
     private var port = false
     private var live = false
     private var health = false
     private var starts = 0
     private var stops = 0
+    private var maintenance = false
+    private var stopFails = false
     private val supervisor =
         RuntimeSupervisor(
-            ready = { installed },
+            ready = {
+                check(!recoveryFails)
+                installed
+            },
             occupied = { port },
             start = {
                 starts++
@@ -21,12 +27,62 @@ internal class RuntimeSupervisorTest {
             },
             stop = {
                 stops++
+                check(!stopFails)
                 live = false
             },
             alive = { live },
             healthy = { health },
             clock = { now },
+            maintenance = { maintenance },
         )
+
+    @Test fun `state recovery failure prevents startup and is retried on a later tick`() {
+        supervisor.enable(true)
+        recoveryFails = true
+        supervisor.tick()
+        assertEquals("error", supervisor.state.phase)
+        assertEquals(0, starts)
+        recoveryFails = false
+        supervisor.tick()
+        assertEquals(1, starts)
+    }
+
+    @Test fun `maintenance stops owned host and resumes the previous enabled preference`() {
+        supervisor.enable(true)
+        supervisor.tick()
+        maintenance = true
+        repeat(3) { supervisor.tick() }
+        assertEquals("maintenance", supervisor.state.phase)
+        assertEquals(1, stops)
+        assertEquals(1, starts)
+        maintenance = false
+        supervisor.tick()
+        assertEquals(2, starts)
+    }
+
+    @Test fun `maintenance respects a paused preference and never stops another host`() {
+        port = true
+        maintenance = true
+        supervisor.tick()
+        assertEquals("maintenance", supervisor.state.phase)
+        assertEquals(0, stops)
+        maintenance = false
+        supervisor.tick()
+        assertEquals(0, starts)
+    }
+
+    @Test fun `failed maintenance shutdown never reports safe state and can retry`() {
+        supervisor.enable(true)
+        supervisor.tick()
+        maintenance = true
+        stopFails = true
+        supervisor.tick()
+        assertEquals("error", supervisor.state.phase)
+        stopFails = false
+        supervisor.tick()
+        assertEquals("maintenance", supervisor.state.phase)
+        assertEquals(2, stops)
+    }
 
     @Test fun `requires explicit enable and installed runtime`() {
         supervisor.tick()

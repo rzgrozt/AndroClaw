@@ -20,6 +20,18 @@ class SetupGuardTest {
     fun cleanup() = SetupGuard.finish()
 
     @Test
+    fun `bootstrap and data replacement are mutually exclusive`() {
+        assertTrue(RunLease.tryAcquire(RunLease.BACKUP))
+        assertFalse(SetupGuard.tryStart())
+        RunLease.release(RunLease.BACKUP)
+        assertTrue(SetupGuard.tryStart())
+        assertFalse(RunLease.tryAcquire(RunLease.BACKUP))
+        SetupGuard.finish()
+        assertTrue(RunLease.tryAcquire(RunLease.BACKUP))
+        RunLease.release(RunLease.BACKUP)
+    }
+
+    @Test
     fun `first tryStart wins and a second one is refused until finish`() {
         assertFalse(SetupGuard.isRunning())
         assertTrue(SetupGuard.tryStart())

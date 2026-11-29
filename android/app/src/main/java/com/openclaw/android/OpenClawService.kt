@@ -50,19 +50,14 @@ class OpenClawService : Service() {
         }
         supervisor =
             RuntimeSupervisor(
-                ready = {
-                    val root = filesDir
-                    File(root, "home/.openclaw-android/.post-setup-done").isFile &&
-                        File(root, "home/.openclaw/openclaw.json").isFile &&
-                        !SetupGuard.isRunning() &&
-                        !ManagedSetup.managedRunActive()
-                },
+                ready = ::runtimeReady,
                 occupied = { GatewayControl.probePort() },
                 start = ::launchGateway,
                 stop = ::stopGateway,
                 alive = { child?.isAlive == true },
                 healthy = ::probeHealth,
                 clock = SystemClock::elapsedRealtime,
+                maintenance = { RunLease.owner() == RunLease.BACKUP },
             )
         supervisor.enable(prefs.getBoolean(ENABLED, false))
         startForeground(NOTIFICATION_ID, notification("Checking runtime"))
@@ -104,7 +99,21 @@ class OpenClawService : Service() {
         return START_STICKY
     }
 
+    private fun runtimeReady(): Boolean {
+        val home = File(filesDir, "home")
+        if (!File(home, ".openclaw-android/.post-setup-done").isFile || SetupGuard.isRunning()) return false
+        if (!RunLease.tryAcquire(RunLease.RECOVERY)) return false
+        try {
+            // Recover even when a crash happened between the old and incoming directory renames.
+            AndroidBackupFiles.recover(home)
+            return File(home, ".openclaw/openclaw.json").isFile
+        } finally {
+            RunLease.release(RunLease.RECOVERY)
+        }
+    }
+
     private fun launchGateway() {
+        check(RunLease.owner() != RunLease.BACKUP) { "A data operation is in progress" }
         // Boot and APK replacement may start this service before an Activity refreshes assets.
         // This runs on the supervisor's IO dispatcher; never launch with a stale child adapter.
         BootstrapManager(this).refreshPostSetupScript()
@@ -148,8 +157,23 @@ class OpenClawService : Service() {
         }
         process.destroy()
         if (!process.waitFor(STOP_MS, TimeUnit.MILLISECONDS)) process.destroyForcibly()
+        val deadline = SystemClock.elapsedRealtime() + STOP_MS
+        var remaining = ownedPids(scan, entry)
+        remaining.forEach { pid ->
+            if (scan.environ(pid)?.contains(entry) == true) SafeSignal.send(pid, RunSignal.SIGKILL)
+        }
+        while (remaining.isNotEmpty() && SystemClock.elapsedRealtime() < deadline) {
+            Thread.sleep(STOP_POLL_MS)
+            remaining = ownedPids(scan, entry)
+        }
+        check(remaining.isEmpty() && !process.isAlive) { "Owned Gateway shutdown is incomplete" }
         child = null
     }
+
+    private fun ownedPids(
+        scan: ProcScan,
+        entry: String,
+    ): List<Int> = scan.pids().filter { scan.environ(it)?.contains(entry) == true }
 
     private fun probeHealth(): Boolean =
         runCatching {
@@ -264,6 +288,7 @@ class OpenClawService : Service() {
         private const val CHANNEL_ID = "androclaw_runtime"
         private const val POLL_MS = 5_000L
         private const val STOP_MS = 10_000L
+        private const val STOP_POLL_MS = 50L
         private const val HEALTH_TIMEOUT_MS = 1_000
         private const val HTTP_OK = 200
         private const val MAX_LOG_BYTES = 1_048_576L

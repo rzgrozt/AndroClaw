@@ -13,6 +13,7 @@ internal class RuntimeSupervisor(
     private val alive: () -> Boolean,
     private val healthy: () -> Boolean,
     private val clock: () -> Long,
+    private val maintenance: () -> Boolean = { false },
 ) {
     data class State(
         val phase: String = "paused",
@@ -43,9 +44,20 @@ internal class RuntimeSupervisor(
     }
 
     @Synchronized fun tick() {
+        if (maintenance()) {
+            maintain()
+            return
+        }
         if (!enabled) return
         val now = clock()
-        if (!ready()) {
+        val prepared =
+            try {
+                ready()
+            } catch (_: Exception) {
+                state = State("error", "Private state needs recovery before startup", state.restarts)
+                return
+            }
+        if (!prepared) {
             state = State("waiting", "Complete runtime setup to start the assistant", state.restarts)
             return
         }
@@ -53,6 +65,18 @@ internal class RuntimeSupervisor(
             updateOwned(now)
         } else {
             startWhenReady(now)
+        }
+    }
+
+    private fun maintain() {
+        try {
+            if (owned) stop()
+            owned = false
+            healthySince = null
+            state = State("maintenance", "Protecting your assistant data", state.restarts)
+        } catch (_: Exception) {
+            // Do not report safe quiescence until stopping the owned process tree is confirmed.
+            state = State("error", "Gateway shutdown could not be confirmed", state.restarts)
         }
     }
 
