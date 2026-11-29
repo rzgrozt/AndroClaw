@@ -38,6 +38,7 @@ export class DraftRepository {
   }
 
   get(key: string): Draft { return this.drafts.get(key) || emptyDraft() }
+  needsAttachments(key: string): boolean { return this.notices.has(key) }
   notice(key: string): string {
     return this.notices.get(key) || (this.storageFailed ? 'Drafts are available while this app is open, but could not be saved on this device.' : '')
   }
@@ -47,7 +48,7 @@ export class DraftRepository {
   }
   set(key: string, value: Draft): void {
     this.drafts.set(key, value)
-    this.notices.delete(key)
+    if (value.attachments.length || !value.text) this.notices.delete(key)
     this.persist()
   }
   remove(key: string): void {
@@ -58,7 +59,7 @@ export class DraftRepository {
   private persist(): void {
     try {
       const entries = [...this.drafts].filter(([, value]) => value.text || value.attachments.length || value.model)
-        .map(([key, value]) => [key, { text: value.text, model: value.model, hadAttachments: value.attachments.length > 0 }])
+        .map(([key, value]) => [key, { text: value.text, model: value.model, hadAttachments: value.attachments.length > 0 || this.notices.has(key) }])
       const raw = JSON.stringify(entries)
       if (entries.length > MAX_SAVED_DRAFTS || raw.length > MAX_SERIALIZED) throw new Error('Draft storage limit')
       this.storage.setItem(DRAFT_STORAGE_KEY, raw)

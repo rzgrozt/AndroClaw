@@ -4,6 +4,7 @@ import { native } from '../lib/native'
 import { gateway } from '../lib/gateway'
 import { prepareAttachments, type Draft } from '../lib/attachments'
 import { errorText, type Model } from './hooks'
+import { ModelPicker } from '../features/assistant/ModelPicker'
 
 interface Props {
   draft: Draft
@@ -14,6 +15,8 @@ interface Props {
   send(): void
   stop(): void
   models: Model[]
+  modelsPending?: boolean
+  modelsError?: string
   model: string
   changeModel(model: string): void
   modelDisabled: boolean
@@ -21,10 +24,16 @@ interface Props {
 }
 export function ChatComposer(props: Props) {
   const picker = useRef<HTMLInputElement>(null)
+  const input = useRef<HTMLTextAreaElement>(null)
   const [preparing, setPreparing] = useState(false)
   const [nativePreparing, setNativePreparing] = useState(false)
   const [dictating, setDictating] = useState(false)
   const [error, setError] = useState('')
+  useEffect(() => {
+    if (!input.current) return
+    input.current.style.height = 'auto'
+    input.current.style.height = `${Math.min(input.current.scrollHeight, 150)}px`
+  }, [props.draft.text])
   useEffect(() => {
     const listener = (event: Event) => {
       const state = (event as CustomEvent<{ preparing: boolean; error?: string }>).detail
@@ -61,7 +70,7 @@ export function ChatComposer(props: Props) {
         <span><b>{file.fileName}</b><small>{Math.ceil(file.sizeBytes / 1024)} KB</small></span>
         <button className="icon-button" type="button" disabled={locked} aria-label={`Remove ${file.fileName}`} onClick={() => props.change(draft => ({ ...draft, attachments: draft.attachments.filter(item => item.id !== file.id) }))}><X size={16} /></button>
       </li>)}</ul>}
-      <textarea aria-label="Message your assistant" placeholder="Message AndroClaw…" value={props.draft.text} rows={2} maxLength={100_000} disabled={locked}
+      <textarea ref={input} aria-label="Message your assistant" placeholder="Message AndroClaw…" value={props.draft.text} rows={2} maxLength={100_000} disabled={locked}
         onChange={e => props.change(draft => ({ ...draft, text: e.target.value }))}
         onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && !locked) { e.preventDefault(); props.send() } }} />
       <div className="composer-controls">
@@ -69,7 +78,8 @@ export function ChatComposer(props: Props) {
           <input ref={picker} type="file" multiple hidden aria-label="Select attachments" onChange={e => { const files = Array.from(e.target.files || []); e.target.value = ''; void attach(files) }} />
           <button className="icon-button" type="button" aria-label="Attach files or photos" disabled={locked} onClick={() => picker.current?.click()}><Plus size={20} /></button>
           <button className="icon-button voice-button" type="button" aria-label="Dictate a message" disabled={locked} onClick={() => void dictate()}><Mic size={19} aria-hidden="true" /></button>
-          <select aria-label="Conversation model" value={props.model} disabled={props.modelDisabled || locked} onChange={e => props.changeModel(e.target.value)}><option value="">Default model</option>{props.models.map(item => <option key={`${item.provider}/${item.id}`} value={`${item.provider}/${item.id}`}>{item.name || item.id}</option>)}</select>
+          <ModelPicker models={props.models} value={props.model} disabled={props.modelDisabled || locked}
+            pending={props.modelsPending} error={props.modelsError} onChange={props.changeModel} />
         </div>
         {props.runId ? <button className="send-button" aria-label="Stop generation" type="button" disabled={!props.online || props.busy} onClick={props.stop}><Square size={15} fill="currentColor" /></button> : <button className="send-button" type="submit" aria-label="Send message" disabled={locked || (!props.draft.text.trim() && !props.draft.attachments.length) || !props.online}><ArrowUp size={20} /></button>}
       </div>

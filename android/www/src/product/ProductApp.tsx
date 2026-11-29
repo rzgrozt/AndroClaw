@@ -59,6 +59,7 @@ export function ProductApp() {
       gateway.disconnect()
       for (const key of Object.keys(localStorage)) if (key.startsWith('androclaw.token.')) localStorage.removeItem(key)
       localStorage.removeItem('androclaw.selectedSession')
+      localStorage.removeItem('androclaw.drafts.v1')
       localStorage.setItem('androclaw.lastRestoreId', value.restoreId)
       window.location.hash = '#/assistant'
       window.location.reload()

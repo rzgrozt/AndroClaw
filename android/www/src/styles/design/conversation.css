@@ -52,3 +52,12 @@
 @media (min-width: 700px) { .conversation-header { width: min(calc(100% - 40px), 720px); margin: 20px auto 0; }.messages { padding: 0 30px 22px; }.chat-empty { padding: 35px 0; }.suggestions { max-width: 440px; }.composer-area { padding-inline: 24px; } }
 .conversation-loading { display: flex; justify-content: center; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; padding: 45px 0; }
 .message-file > svg { display: inline-block; vertical-align: -2px; }
+.androclaw .model-trigger { display: flex; align-items: center; gap: var(--space-1); min-height: 44px; min-width: 0; max-width: 180px; padding: var(--space-2); color: var(--muted); font-size: 12px; }
+.model-trigger > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.model-trigger > svg { flex-shrink: 0; }
+.model-options { display: grid; gap: var(--space-1); margin-top: var(--space-4); }
+.androclaw .model-option { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); text-align: left; min-height: 56px; padding: var(--space-3); border-radius: var(--radius-sm); }
+.model-option[aria-pressed="true"] { background: var(--accent-wash); color: var(--accent); }
+.model-option > span { min-width: 0; overflow-wrap: anywhere; }
+.model-option b { display: block; font-size: 14px; font-weight: 600; }
+.model-option small { display: block; color: var(--muted); font-size: 12px; margin-top: var(--space-1); }
