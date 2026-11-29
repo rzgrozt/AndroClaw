@@ -303,7 +303,10 @@ internal class StatusScreenWwwContractTest {
         assertEquals(listOf("bridge.call('startRun', SETUP_KIND, false)"), setupStarts)
         val consumerPage = allSources.entries.single { it.key.endsWith("product/Onboarding.tsx") }.value
         assertTrue(consumerPage.contains("useOnboardingController()"))
-        val consumer = allSources.entries.single { it.key.endsWith("features/onboarding/useOnboardingController.ts") }.value
+        val consumer =
+            allSources.entries
+                .single { it.key.endsWith("features/onboarding/useOnboardingController.ts") }
+                .value
         val consumerStarts = Regex("""bridge\.call\('startRun'[^)]*\)""").findAll(consumer).map { it.value }.toList()
         assertTrue(consumerStarts.isNotEmpty())
         assertTrue(
