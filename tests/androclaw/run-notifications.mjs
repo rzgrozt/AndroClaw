@@ -5,6 +5,7 @@ import { writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { APP, adb, waitDebugApp } from './android-webview.mjs';
 import { connectDebugGateway } from './debug-gateway.mjs';
+import { activityState, setDontKeepActivities } from './android-lifecycle.mjs';
 
 assert.equal(adb('shell', 'getprop', 'ro.kernel.qemu'), '1');
 let app = await waitDebugApp();
@@ -167,8 +168,11 @@ try {
   // Android's Don't keep activities setting destroys the UI, leaving the foreground service intact.
   const oldFinish = adb('shell', 'settings', 'get', 'global', 'always_finish_activities');
   try {
-    adb('shell', 'settings', 'put', 'global', 'always_finish_activities', '1');
-    away(); await delay(1200); app.close();
+    await setDontKeepActivities(true);
+    adb('shell', 'am', 'start', '-n', `${APP}/com.openclaw.android.MainActivity`);
+    await delay(500); away(); await delay(1200);
+    await wait('actual Android Activity destruction', () => ['DESTROYED', 'absent'].includes(activityState()));
+    record.activityDestroyed = true; app.close();
     const cold = await startTurn('Native Activity-destroyed notification fixture.');
     await wait('alert with Activity destroyed', () => hasNotice('approvals', 'approvals:' + digest(cold.approval.id)));
     await tapNotice('Approval needed');
@@ -177,7 +181,9 @@ try {
     await gateway.request('exec.approval.resolve', { id: cold.approval.id, decision: 'deny' });
     checked('native observer delivers while Android destroys the Activity; tapping recreates the UI at the exact unapproved request');
   } finally {
+    await setDontKeepActivities(oldFinish === '1');
     adb('shell', 'settings', oldFinish === 'null' ? 'delete' : 'put', 'global', 'always_finish_activities', ...(oldFinish === 'null' ? [] : [oldFinish]));
+    adb('shell', 'am', 'start', '-n', `${APP}/com.openclaw.android.MainActivity`);
     app.close(); app = await waitDebugApp();
   }
   record.ok = true;
