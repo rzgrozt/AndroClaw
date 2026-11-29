@@ -87,7 +87,7 @@ export class MockGateway implements AssistantClient {
     if (method === 'cron.remove') { this.jobs = this.jobs.filter(job => job.id !== input.id); return {} as T }
     if (method === 'cron.run') throw new Error('Development fixture: scheduled inference is not executed.')
     if (method === 'sessions.create') {
-      const key = `agent:main:fixture-${crypto.randomUUID()}`
+      const key = `agent:${typeof input.agentId === 'string' ? input.agentId : 'main'}:fixture-${crypto.randomUUID()}`
       this.sessions.push({ key, displayName: 'New conversation', updatedAt: Date.now() })
       this.history = { messages: [] }
       return { key } as T
