@@ -95,7 +95,10 @@ internal class BackupArchiveStager(
         return bytes
     }
 
-    private fun copyRegular(file: File, output: FileOutputStream) {
+    private fun copyRegular(
+        file: File,
+        output: FileOutputStream,
+    ) {
         file.inputStream().use { input ->
             val buffer = ByteArray(BUFFER)
             while (true) {
