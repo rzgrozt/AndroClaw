@@ -47,7 +47,10 @@ export function AppShell() {
   useEffect(() => {
     if (route.destination !== 'settings') {
       lastPrimary.current = route.destination
-      lastPaths.current[route.destination] = routePath(parseProductRoute(path))
+      lastPaths.current[route.destination] =
+        route.destination === 'assistant'
+          ? '/assistant'
+          : routePath(parseProductRoute(path))
     }
   }, [path, route.destination])
   useEffect(() => {

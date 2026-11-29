@@ -4,7 +4,7 @@ import { emptyDraft, type Draft } from '../../lib/attachments'
 import type { Message } from '../../lib/conversation'
 import { confirmAction } from '../../lib/confirmAction'
 import { useRoute } from '../../lib/router'
-import { parseProductRoute } from '../../app/navigation/routes'
+import { parseProductRoute, routePath } from '../../app/navigation/routes'
 import { usePageActive } from '../../app/lifecycle/PageActivity'
 import { DraftRepository } from '../../state/drafts/draftRepository'
 import {
@@ -20,7 +20,7 @@ const assistantService = new AssistantService(gateway)
 export function useAssistantController() {
   const connection = useGateway()
   const active = usePageActive()
-  const { path } = useRoute()
+  const { path, navigate } = useRoute()
   const targetSession = parseProductRoute(path).sessionKey
   const [revision, setRevision] = useState(0)
   const [selected, setSelected] = useState(
@@ -80,7 +80,7 @@ export function useAssistantController() {
     }
   }
   const choose = useCallback(
-    (key: string, suppliedDraft?: Draft) => {
+    (key: string, suppliedDraft?: Draft, updateRoute = true) => {
       follow.current = true
       setShowLatest(false)
       const next = suppliedDraft || drafts.get(key)
@@ -92,12 +92,19 @@ export function useAssistantController() {
       setDrawer(false)
       setError('')
       localStorage.setItem('androclaw.selectedSession', key)
+      if (
+        updateRoute &&
+        parseProductRoute(window.location.hash).destination === 'assistant'
+      )
+        navigate(
+          routePath({ destination: 'assistant', sessionKey: key || undefined }),
+        )
     },
-    [drafts],
+    [drafts, navigate],
   )
   useEffect(() => {
-    if (targetSession) {
-      choose(targetSession)
+    if (targetSession && targetSession !== selectedRef.current) {
+      choose(targetSession, undefined, false)
       follow.current = true
       setRevision((value) => value + 1)
     }
