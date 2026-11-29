@@ -52,6 +52,8 @@ try {
   await page.getByLabel('Viewport', { exact: true }).selectOption('900');
   const rail = await frame.locator('.bottom-nav').boundingBox();
   assert.ok(rail.height > rail.width, 'Wide previews use the adaptive navigation rail');
+  await page.getByLabel('Viewport', { exact: true }).selectOption('1280');
+  await frame.getByRole('complementary', { name: 'Conversation history' }).waitFor();
   await page.getByLabel('Scenario', { exact: true }).selectOption('Interrupted onboarding');
   await frame.getByRole('button', { name: 'Resume installation' }).waitFor();
   record.checks.push('Wide navigation adapts to a rail; interrupted setup presents an explicit recovery action');
