@@ -70,3 +70,10 @@
 .history-search { margin-top: var(--space-4); }
 .history-group-label { color: var(--muted); font-size: 12px; font-weight: 500; padding: var(--space-2) var(--space-3); }
 .androclaw .jump-to-latest { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px; padding: var(--space-2) var(--space-4); margin: 0 auto var(--space-2); border-radius: var(--radius-lg); font-size: 12px; }
+.execution-card { max-width: 700px; margin: var(--space-3) auto; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--field-fill); }
+.execution-card > summary { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: var(--space-3) var(--space-4); cursor: pointer; list-style: none; font-size: var(--font-size-body); }
+.execution-card > summary > span { flex: 1; }.execution-card small { display: block; color: var(--muted); font-size: var(--font-size-caption); margin-top: var(--space-1); }
+.execution-card ol { display: grid; gap: var(--space-3); padding: 0 var(--space-4) var(--space-4); list-style: none; }
+.execution-card li { display: flex; align-items: flex-start; gap: var(--space-3); font-size: var(--font-size-body); }.execution-card li > svg { margin-top: 3px; color: var(--muted); flex-shrink: 0; }
+.execution-card .execution-failed > svg { color: var(--danger); }.execution-card b { font-weight: 550; overflow-wrap: anywhere; }
+.execution-reference { padding: var(--space-3) var(--space-4); border-top: 1px solid var(--line); color: var(--muted); font-size: var(--font-size-caption); overflow-wrap: anywhere; }

@@ -18,6 +18,7 @@ test('other sessions and late completion events cannot alter the current turn', 
   const live = projectConversation(emptyConversation('a'), event('a', 'new', 'delta', 'Live'));
   assert.equal(projectConversation(live, event('b', 'other', 'delta', 'Wrong')), live);
   assert.equal(projectConversation(live, event('a', 'old', 'final', 'Old turn')), live);
+  assert.equal(projectConversation(live, { type: 'event', event: 'agent', payload: { sessionKey: 'a', runId: 'old', stream: 'tool', data: { name: 'exec', phase: 'end' } } }), live);
   assert.equal(projectConversation(live, event('a', 'new', 'aborted', '')).runId, '');
 });
 test('canonical idle history clears the restored Stop state and tool trace', () => {
@@ -31,4 +32,16 @@ test('history refresh clears read failures while preserving a failed model turn'
   const refreshed = adoptHistory(failed, { messages: [] }, true);
   assert.equal(refreshed.readError, ''); assert.match(refreshed.error, /model could not finish/);
   assert.equal(projectConversation(refreshed, event('a', 'next', 'delta', 'New reply')).error, '');
+});
+
+test('execution presentation retains real tool ownership and failure state across reconnect without invented progress', () => {
+  let state = emptyConversation('a');
+  const tool = (phase, isError) => ({ type: 'event', event: 'agent', payload: { sessionKey: 'a', runId: 'run', stream: 'tool', data: { name: 'exec', toolCallId: 'call-a', phase, isError } } });
+  state = projectConversation(state, tool('start'));
+  state = projectConversation(state, tool('end', true));
+  assert.equal(state.toolEvents.length, 1);
+  assert.deepEqual(state.toolEvents[0], { key: 'call-a', name: 'exec', phase: 'end', isError: true });
+  const restored = adoptHistory(emptyConversation('a'), { inFlightRun: { runId: 'run', events: [tool('end', true).payload] } }, true);
+  assert.deepEqual(restored.toolEvents, state.toolEvents);
+  assert.deepEqual(adoptHistory(restored, { messages: [] }, true).toolEvents, []);
 });

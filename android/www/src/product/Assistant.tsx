@@ -23,6 +23,7 @@ import { ApprovalList } from './Approvals'
 import { errorText } from './hooks'
 import { useAssistantController } from '../features/assistant/useAssistantController'
 import { MessageContent } from '../features/assistant/MessageContent'
+import { ToolActivity } from '../features/assistant/ToolActivity'
 
 export function Assistant() {
   const {
@@ -41,7 +42,6 @@ export function Assistant() {
     history,
     stream,
     runId,
-    tools,
     models,
     bottom,
     scroller,
@@ -255,13 +255,7 @@ export function Assistant() {
           </motion.article>
         ))}
         <ApprovalList sessionKey={selected || '__no_session__'} />
-        {tools.length > 0 && (
-          <div className="tool-trace" aria-live="polite">
-            {tools.map((tool, index) => (
-              <p key={index}>⌘ {tool}</p>
-            ))}
-          </div>
-        )}
+        <ToolActivity events={history.toolEvents} runId={runId} />
         {stream && (
           <article className="message assistant-message">
             <p className="message-author">
