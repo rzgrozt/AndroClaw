@@ -29,10 +29,10 @@ export class AssistantService {
     this.newId = newId
   }
 
-  create() {
+  create(agentId = 'main') {
     return this.client.request<{ key: string }>('sessions.create', {
       displayName: 'New conversation',
-      agentId: 'main',
+      agentId,
       permissionMode: 'guarded',
       idempotencyKey: this.newId(),
     })

@@ -10,6 +10,8 @@ interface Props {
   pending?: boolean
   error?: string
   onChange(model: string): void
+  label?: string
+  description?: string
 }
 
 export function ModelPicker({
@@ -19,6 +21,8 @@ export function ModelPicker({
   pending,
   error,
   onChange,
+  label = 'Conversation model',
+  description = 'Your choice applies to the next message. Provider credentials are managed in Settings.',
 }: Props) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -39,7 +43,7 @@ export function ModelPicker({
       <button
         type="button"
         className="model-trigger"
-        aria-label="Conversation model"
+        aria-label={label}
         aria-haspopup="dialog"
         disabled={disabled}
         onClick={() => {
@@ -54,7 +58,7 @@ export function ModelPicker({
         open={open}
         onClose={() => setOpen(false)}
         title="Choose a model"
-        description="Your choice applies to the next message. Provider credentials are managed in Settings."
+        description={description}
       >
         <label className="search-field">
           <Search size={16} aria-hidden="true" />
