@@ -25,6 +25,14 @@ async function reload() {
   await wait('reconnected UI', () => page.evaluate("document.querySelector('.conversation-title')?.innerText.includes('Connected')"));
 }
 try {
+  const methods = new Set(gateway.hello.features.methods);
+  record.capabilities = Object.fromEntries(Object.entries({
+    workspace: ['agents.files.list', 'agents.files.get', 'agents.files.set'],
+    agents: ['agents.list', 'agents.create', 'agents.update', 'agents.delete'],
+    skills: ['skills.status', 'skills.update', 'skills.install'],
+    integrations: ['channels.status', 'channels.logout'],
+    browser: ['browser.request'],
+  }).map(([feature, candidates]) => [feature, candidates.filter(method => methods.has(method))]));
   const config = (await gateway.request('config.get')).config;
   assert.equal(config.agents.defaults.model.primary, 'androclaw-custom/mock-exec');
   assert.deepEqual(config.agents.defaults.model.fallbacks, []);
@@ -86,7 +94,7 @@ try {
   adb('shell','input','keyevent','KEYCODE_BACK');
   await wait('file sheet closes', () => page.evaluate("!document.querySelector('.workspace-file-content')"));
   await page.evaluate("location.hash='#/workspace/skills'");
-  await wait('installed skills', () => page.evaluate("document.querySelectorAll('[data-destination=workspace] .skill-card').length>0"));
+  await wait('installed skills', () => page.evaluate("location.hash==='#/workspace/skills' && !document.querySelector('[data-destination=workspace] .inline-status') && document.querySelectorAll('[data-destination=workspace] .skill-card').length>0"));
   record.checks.push('Workspace reads actual scoped files and installed skill eligibility from OpenClaw');
   writeFileSync('artifacts/qa/ui-workspace.png', execFileSync('adb', ['exec-out','screencap','-p']));
   record.ok = true;

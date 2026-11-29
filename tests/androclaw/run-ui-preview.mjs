@@ -49,6 +49,12 @@ try {
   await frame.locator('.execution-card summary').click();
   await frame.getByText('Reported an error', { exact: true }).waitFor();
   record.checks.push('Execution details display observed tool failure without fabricated progress stages');
+  await page.getByLabel('Viewport', { exact: true }).selectOption('900');
+  const rail = await frame.locator('.bottom-nav').boundingBox();
+  assert.ok(rail.height > rail.width, 'Wide previews use the adaptive navigation rail');
+  await page.getByLabel('Scenario', { exact: true }).selectOption('Interrupted onboarding');
+  await frame.getByRole('button', { name: 'Resume installation' }).waitFor();
+  record.checks.push('Wide navigation adapts to a rail; interrupted setup presents an explicit recovery action');
   assert.deepEqual(errors, []);
   assert.deepEqual(external, [], 'The development preview must not contact any external service');
   record.ok = true;

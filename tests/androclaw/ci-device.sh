@@ -18,7 +18,7 @@ adb shell am start -n com.androclaw.android.debug/com.openclaw.android.MainActiv
 node tests/androclaw/run-ci-install.mjs
 failed=0
 if [[ "${ANDROCLAW_DEVICE_SUITE:-ui}" == ui ]]; then
-    for script in run-conversation.mjs run-inputs.mjs run-ci-ui-refactor.mjs run-glass-layout.mjs; do
+    for script in run-conversation.mjs run-inputs.mjs run-ci-ui-refactor.mjs run-glass-ui.mjs run-glass-layout.mjs; do
         node "tests/androclaw/$script" || failed=1
     done
     exit "$failed"
