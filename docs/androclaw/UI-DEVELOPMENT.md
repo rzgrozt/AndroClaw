@@ -14,14 +14,14 @@ npm run showcase
 ```
 
 Vite opens `http://localhost:5173/showcase.html`. The lab previews the actual
-product shell and feature components inside an iframe, so 320px, 411px and 900px
+product shell and feature components inside an iframe, so 320px, 411px, 900px and 1280px
 viewport choices exercise real responsive CSS. Select light/dark appearance,
 reduced motion and a scenario. The foundations section exposes semantic colors,
 typography and production controls.
 
 Scenarios include conversations, long Markdown/code, streaming, tools, approvals,
 tool failure, offline/reconnecting, schedules, provider failure, empty/populated
-memory, large file lists and interrupted setup. These are explicitly development
+memory, large file lists, channel connections, browser status/tabs and interrupted setup. These are explicitly development
 fixtures, not execution evidence or a substitute for APK acceptance. Operations
 absent from a fixture report an error rather than contacting a real provider.
 Files/photos can be selected using the browser picker; dictation is unavailable
@@ -44,9 +44,16 @@ fixture entry markers. Production failures never substitute mock data.
   ownership, sending, retries, draft changes and history controls.
 - `features/assistant/HistoryDrawer.tsx`, `ModelPicker.tsx`, `MessageContent.tsx`:
   focused presentation with shared sheets and message security policies.
-- `features/workspace/WorkspacePage.tsx`: existing scoped assistant files and
-  actual installed skill eligibility. This does not claim general filesystem,
-  arbitrary artifact, browser or integration APIs.
+- `features/workspace/WorkspacePage.tsx`: typed resource destinations;
+  `useWorkspaceFiles.ts` owns scoped directory/preview request identity.
+- `features/activity`: typed canonical schedules, explicit recurrence conversion,
+  editable task forms and recorded results.
+- `features/agents`: canonical assistant creation/configuration and guarded
+  conversation handoff; `features/skills` owns shared catalog/preferences.
+- `features/integrations` and `features/browser`: actual channel account and local
+  browser state. They retain engine authorization and honest runtime errors.
+- `features/settings/AboutPanel.tsx`: native application identity and inert
+  bundled license notices, loaded only when selected.
 - `state/drafts/draftRepository.ts`: bounded unsent text/model/delivery metadata;
   no transcript database, attachment bytes, filenames or credentials. Restored
   attachments require explicit reselection. Storage failures preserve in-memory
@@ -75,7 +82,8 @@ Dispatch `Android Build` on `codex/androclaw` with `device_tests=true` and
   External requests are blocked and fail acceptance.
 - A fresh cloud Android installation and isolated provider setup, then existing
   conversation/approval/recovery/input journeys, a UI-refactor journey and
-  small/large layout checks across all five destinations including Settings.
+  small/large layout checks across all five destinations including Settings;
+  canonical workspace previews, skill preferences, schedule edits and API availability.
 
 The existing `runtime` suite remains separately selectable. Its backup/runtime
 issues are not repaired as part of this UI workflow. Each run records current
