@@ -16,7 +16,7 @@ export interface ProductRoute {
 }
 
 function bounded(value: string | null): string | undefined {
-  return value && value.length <= 2048 && !/[\u0000-\u001f\u007f]/.test(value) ? value : undefined
+  return value && value.length <= 2048 && ![...value].some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127) ? value : undefined
 }
 
 export function parseProductRoute(path: string): ProductRoute {

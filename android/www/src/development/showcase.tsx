@@ -12,7 +12,7 @@ import { consumeBack } from '../lib/backNavigation'
 import { Switch } from '../product/ui/Primitives'
 import { scenarios, installFixtures, type Scenario } from './fixtures'
 
-function Showcase() {
+export function Showcase() {
   const [scenario, setScenario] = useState<Scenario>('Conversation')
   const [theme, setTheme] = useState('dark')
   const [width, setWidth] = useState('411')
