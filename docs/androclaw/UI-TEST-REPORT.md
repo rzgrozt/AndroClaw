@@ -1,0 +1,53 @@
+# UI refactor verification
+
+This report tracks the unreleased frontend workflow. Runtime implementation and
+the published 0.1.2 release are outside this refactor.
+
+## Verified cloud checkpoint
+
+Source `8d328fb`, [run 46284763740](https://github.com/rzgrozt/AndroClaw/actions/runs/46284763740):
+
+- Frontend lint, TypeScript/Vite production build, broad domain/protocol tests
+  and production fixture-isolation checks passed.
+- Browser journeys passed: four primary destinations; shared Markdown/code;
+  code-copy feedback; searchable model selection; light/dark 320px layouts;
+  offline sending restrictions; actual approval presentation. No external
+  requests or browser page errors were permitted.
+- Full native regression: **2,094 tests, zero failures/errors/skips**. Kotlin
+  checks and debug APK assembly passed. Counts were read from this run's XML
+  artifact, not inferred from an older report.
+- Fresh API 36 x86_64 cloud emulator: graphical installation, isolated custom
+  model discovery/verification and automatic host startup passed.
+- Existing conversation journey passed: canonical streaming, tool approval,
+  reload/run restoration, Allow once, guarded regeneration, Deny and Stop.
+- New UI journey passed: model choice before first delivery; text/model recovery
+  across WebView recreation; canonical model application before chat delivery;
+  global/nested Settings and native Back; readable memory, Markdown editing and
+  unsaved-change protection; actual scoped workspace files and installed skills.
+
+The overall run **failed** two other harness checks. The input fixture opened
+Settings but did not enter its nested Voice page. The layout fixture assumed a
+2.625 device-pixel ratio, while the cloud emulator used 3.5, producing 240 CSS
+pixels where the test requested 320. Both fixtures have been corrected to use
+the intended UI path and actual density. Full input/layout acceptance requires
+the next run; it is not implied by the successful journeys above.
+
+Structured evidence is in
+[evidence/2026-11-29-ui-refactor.json](evidence/2026-11-29-ui-refactor.json).
+The debug APK and fresh screenshots are available as artifacts on the linked
+run. One actual Workspace screenshot was inspected; it exposed redundant header
+branding and a search-label specificity problem. Subsequent frontend corrections
+simplify shared headers and restore a compact search row; those corrections
+still require fresh rendering/layout acceptance.
+
+## Evidence boundaries
+
+The development lab is explicitly fixture-backed and isolated from production.
+The Android journeys use the actual APK and admitted on-device OpenClaw engine,
+with an isolated deterministic model server. Neither proves successful personal
+OAuth, real cloud-model inference, ARM64/OEM behavior or full screen-reader
+acceptance. The CI APK uses the existing debug identity, not production signing.
+
+Later Activity/controller and visual refinements must be verified at their own
+source commit before this checkpoint can support final delivery. The larger UI
+transformation remains active; this report is not its completion audit.

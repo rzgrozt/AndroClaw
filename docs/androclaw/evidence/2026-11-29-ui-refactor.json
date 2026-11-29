@@ -1,0 +1,50 @@
+{
+  "sourceCommit": "8d328fb",
+  "workflowRun": "https://github.com/rzgrozt/AndroClaw/actions/runs/46284763740",
+  "native": {
+    "tests": 2094,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "checks": [
+      "All four primary destinations render through the actual application shell",
+      "Shared Markdown/code rendering, copy feedback and searchable model sheet work interactively",
+      "Light/dark and 320px phone preview stay within the viewport",
+      "Offline state disables sending; the approval fixture uses the real approval presentation"
+    ],
+    "ok": true
+  },
+  "conversation": {
+    "at": "2026-11-29T16:56:25.432Z",
+    "device": "API 36 x86_64 emulator, non-root app",
+    "provider": "local deterministic mock only",
+    "checks": [
+      "native file input stays hidden",
+      "real tool run prompts inline and in the Activity badge",
+      "WebView reload restores canonical history, pending approval and active Stop control",
+      "Allow once executes the real echo command, streams final answer and persists without duplicate user messages",
+      "Regenerate uses a separate canonical fork; Deny is respected; original transcript is unchanged",
+      "Stop aborts the owned run and canonical history reports no in-flight run"
+    ],
+    "ok": true
+  },
+  "uiRefactor": {
+    "at": "2026-11-29T16:58:20.359Z",
+    "provider": "isolated deterministic fixture",
+    "checks": [
+      "New-conversation model selection and unsent text survive WebView recreation",
+      "Chosen model is applied through canonical sessions.patch before the first chat.send",
+      "Global Settings uses restorable nested hash routes and native Back returns to the parent",
+      "Readable memory files retain Markdown editing and nested Back preserves unsaved input before explicit discard",
+      "Workspace reads actual scoped files and installed skill eligibility from OpenClaw"
+    ],
+    "ok": true
+  },
+  "limitations": [
+    "The overall run failed: the input fixture had not opened the nested Voice page, and the layout fixture assumed a different emulator pixel density.",
+    "These two harness changes and subsequent source edits require fresh acceptance.",
+    "Inference uses an isolated deterministic model. No personal cloud inference or physical-device acceptance is implied."
+  ]
+}
