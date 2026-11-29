@@ -72,7 +72,7 @@ try {
   debugPort = adb('forward', 'tcp:0', `localabstract:webview_devtools_remote_${appPid}`);
   healthPort = adb('forward', 'tcp:0', 'tcp:18789');
   const tabs = await (await fetch(`http://127.0.0.1:${debugPort}/json/list`)).json();
-  const tab = tabs.find(item => item.url === 'https://appassets.androidplatform.net/www/index.html');
+  const tab = tabs.find(item => item.url.split('#')[0] === 'https://appassets.androidplatform.net/www/index.html');
   assert.ok(tab, 'The real APK page must be visible before QA');
   socket = new WebSocket(tab.webSocketDebuggerUrl);
   await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
