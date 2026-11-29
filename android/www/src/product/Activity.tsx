@@ -462,6 +462,11 @@ export function Activity() {
             <p className="selectable">
               {run.summary || run.error || 'No text result was recorded.'}
             </p>
+            {run.error && run.summary && run.error !== run.summary && (
+              <p className="error" role="alert">
+                {run.error}
+              </p>
+            )}
           </article>
         ))}
       </Sheet>
