@@ -10,7 +10,6 @@ import { confirmAction } from '../../lib/confirmAction'
 import { providerLogin } from '../../lib/providerAuth'
 import {
   endpointUrl,
-  modelReference,
   applyAndVerifyModel,
   type ProviderConfig,
 } from '../../lib/providerConnection'
