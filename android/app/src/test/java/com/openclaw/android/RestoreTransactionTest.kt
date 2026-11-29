@@ -29,6 +29,18 @@ class RestoreTransactionTest {
         File(stage, "new-transcript.jsonl").writeText("new transcript")
     }
 
+    @Test fun `discarding an unconfirmed stage retains current state and the committed safety copy`() {
+        old()
+        val transaction = RestoreTransaction(directory, {})
+        staged(transaction)
+        transaction.replace {}
+        staged(transaction)
+        transaction.discardStage()
+        assertEquals("new configuration", File(current(), "openclaw.json").readText())
+        assertEquals("old transcript", File(directory, ".androclaw-restore/previous/old-transcript.jsonl").readText())
+        assertFalse(File(directory, ".androclaw-restore/incoming").exists())
+    }
+
     @Test fun `successful replacement preserves a safety copy and syncs both rename parents`() {
         old()
         val synced = mutableListOf<String>()

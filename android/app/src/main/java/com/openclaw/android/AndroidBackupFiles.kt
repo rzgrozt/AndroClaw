@@ -6,6 +6,7 @@ import android.system.OsConstants
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.InterruptedIOException
 import java.util.ArrayDeque
 
 /** Android filesystem primitives for the portable archive/transaction core. */
@@ -41,6 +42,7 @@ internal object AndroidBackupFiles {
         pending.add(root to false)
         var count = 0
         while (pending.isNotEmpty()) {
+            if (Thread.currentThread().isInterrupted) throw InterruptedIOException("Backup stopped")
             val (file, visited) = pending.removeLast()
             if (visited) {
                 syncDirectory(file)

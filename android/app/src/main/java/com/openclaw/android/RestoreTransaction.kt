@@ -41,6 +41,16 @@ internal class RestoreTransaction(
         return incoming
     }
 
+    /** Remove an unconfirmed stage without touching canonical or the last committed safety copy. */
+    @Synchronized fun discardStage() {
+        ensureWork()
+        val saved = readJournal()
+        check(saved == null || saved.phase == COMMITTED) { "An interrupted restore needs recovery first" }
+        removeTree(incoming)
+        removeTree(rejected)
+        syncDirectory(work)
+    }
+
     /** [validate] may reject the installed tree; its exception triggers restoration of the old tree. */
     @Suppress("TooGenericExceptionCaught") // Every recoverable I/O/validation failure must roll back this boundary.
     @Synchronized

@@ -57,6 +57,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var jsBridge: JsBridge
     private lateinit var assistantBridge: AssistantBridge
     private lateinit var userInputs: UserInputs
+    private lateinit var backupDocuments: BackupDocuments
     private var notificationRoute: NotificationRoute? = null
     private var webViewDisposed = false
     private var rendererGone = false
@@ -66,6 +67,10 @@ class MainActivity : AppCompatActivity() {
     private var altDown = false
     private val terminalSessionClient = OpenClawSessionClient()
     private val terminalViewClient = OpenClawViewClient()
+
+    internal fun chooseBackupDocument(mode: String) {
+        runOnUiThread { backupDocuments.choose(mode) }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -80,6 +85,7 @@ class MainActivity : AppCompatActivity() {
         sessionManager = TerminalSessionManager(this, terminalSessionClient, eventBridge)
         jsBridge = JsBridge(this, sessionManager, bootstrapManager, eventBridge)
         userInputs = UserInputs(this, eventBridge)
+        backupDocuments = BackupDocuments(this)
         assistantBridge = AssistantBridge(this, eventBridge)
         acceptNotificationIntent(intent)
         if (notificationRoute == null) {

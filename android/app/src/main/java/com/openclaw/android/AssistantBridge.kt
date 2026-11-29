@@ -101,6 +101,18 @@ class AssistantBridge(
         args: JsonObject,
     ): Any =
         when (operation) {
+            "backupStatus" -> BackupController.status()
+            "backupBegin" -> {
+                val mode = args.get("mode").asString
+                val password = args.remove("passphrase").asString.toCharArray()
+                if (BackupController.begin(mode, password, events)) activity.chooseBackupDocument(mode)
+                BackupController.status()
+            }
+            "backupConfirm" -> {
+                BackupController.confirm(activity.applicationContext, args.get("id").asString)
+                BackupController.status()
+            }
+            "backupCancel" -> BackupController.cancel(activity.applicationContext)
             "appearance" -> appearance(args)
             "notificationSettings" -> notifications.status()
             "notificationPreferences" -> {

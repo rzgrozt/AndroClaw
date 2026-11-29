@@ -4,6 +4,7 @@ import org.apache.commons.compress.archivers.tar.TarArchiveEntry
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.InterruptedIOException
 
 /** Extracts authenticated archives only into an empty, caller-owned private directory. */
 internal class BackupArchiveStager(
@@ -86,12 +87,24 @@ internal class BackupArchiveStager(
                 bytes += original.length()
                 checkBytes(priorBytes + bytes)
                 write(staging.file(name), original.canExecute()) { out ->
-                    original.inputStream().use { it.copyTo(out, BUFFER) }
+                    copyRegular(original, out)
                 }
                 complete.add(name)
             }
         }
         return bytes
+    }
+
+    private fun copyRegular(file: File, output: FileOutputStream) {
+        file.inputStream().use { input ->
+            val buffer = ByteArray(BUFFER)
+            while (true) {
+                if (Thread.currentThread().isInterrupted) throw InterruptedIOException("Backup stopped")
+                val count = input.read(buffer)
+                if (count < 0) break
+                output.write(buffer, 0, count)
+            }
+        }
     }
 
     private fun materializeSymbols(
