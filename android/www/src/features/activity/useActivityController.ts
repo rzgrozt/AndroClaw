@@ -5,6 +5,7 @@ import { parseProductRoute } from '../../app/navigation/routes'
 import { confirmAction } from '../../lib/confirmAction'
 import { useResource, useGateway, errorText } from '../../product/hooks'
 import { ActivityService, type Job, type Run } from './activity.service'
+import { buildSchedule, draftFromSchedule, newScheduleDraft } from './schedule'
 interface ActivityRow {
   id: string
   title: string
@@ -30,8 +31,13 @@ export function useActivityController() {
   const [creating, setCreating] = useState(false)
   const [name, setName] = useState('')
   const [message, setMessage] = useState('')
-  const [time, setTime] = useState('')
-  const [repeat, setRepeat] = useState('once')
+  const [timing, setTiming] = useState(newScheduleDraft)
+  const [editingJob, setEditingJob] = useState<Job | null>(null)
+  const recent = useResource<{ entries: Run[] }>(
+    'cron.runs',
+    { scope: 'all', limit: 10 },
+    revision,
+  )
   const [busy, setBusy] = useState(false)
   const [runs, setRuns] = useState<Run[]>([])
   const [resultJob, setResultJob] = useState<{
@@ -135,29 +141,84 @@ export function useActivityController() {
       setBusy(false)
     }
   }
-  async function create() {
-    if (busy || !name.trim() || !message.trim() || !time) return
-    const at = new Date(time)
-    if (!Number.isFinite(at.getTime()) || at.getTime() <= Date.now()) {
-      setError('Choose a time in the future.')
+  function beginCreate() {
+    setEditingJob(null)
+    setName('')
+    setMessage('')
+    setTiming(newScheduleDraft())
+    setError('')
+    setCreating(true)
+  }
+  function beginEdit(job: Job) {
+    setEditingJob(job)
+    setName(job.name)
+    setMessage(
+      job.payload?.kind === 'agentTurn' ? job.payload.message || '' : '',
+    )
+    setTiming(draftFromSchedule(job.schedule))
+    setError('')
+    setCreating(true)
+  }
+  async function closeEditor() {
+    if (actionPending.current) return
+    const changed = editingJob
+      ? name !== editingJob.name ||
+        message !==
+          (editingJob.payload?.kind === 'agentTurn'
+            ? editingJob.payload.message || ''
+            : '') ||
+        JSON.stringify(timing) !==
+          JSON.stringify(draftFromSchedule(editingJob.schedule))
+      : !!name.trim() || !!message.trim() || !!timing.once
+    if (
+      changed &&
+      !(await confirmAction({
+        title: 'Discard schedule changes?',
+        description: 'These changes have not been saved to OpenClaw.',
+        confirmLabel: 'Discard changes',
+        destructive: true,
+      }))
+    )
       return
-    }
-    const schedule =
-      repeat === 'daily'
-        ? {
-            kind: 'cron',
-            expr: `${at.getMinutes()} ${at.getHours()} * * *`,
-            tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
-          }
-        : { kind: 'at', at: at.toISOString() }
-    if (await act(() => activityService.create(name, message, schedule))) {
-      setCreating(false)
-      setName('')
-      setMessage('')
-      setTime('')
+    setCreating(false)
+  }
+  async function create() {
+    if (busy || !name.trim() || (!editingJob && !message.trim())) return
+    try {
+      const unchangedTiming =
+        editingJob &&
+        JSON.stringify(timing) ===
+          JSON.stringify(draftFromSchedule(editingJob.schedule))
+      const schedule =
+        editingJob && unchangedTiming
+          ? editingJob.schedule
+          : buildSchedule(timing)
+      const updateMessage =
+        editingJob?.payload?.kind === 'agentTurn' &&
+        typeof editingJob.payload.message === 'string'
+      if (updateMessage && !message.trim())
+        throw new Error('Enter instructions for this task.')
+      const saved = await act(() =>
+        editingJob
+          ? activityService.update(
+              editingJob,
+              name,
+              updateMessage ? message : undefined,
+              schedule,
+            )
+          : activityService.create(name, message, schedule),
+      )
+      if (saved) {
+        setCreating(false)
+        setName('')
+        setMessage('')
+        setEditingJob(null)
+      }
+    } catch (cause) {
+      setError(errorText(cause))
     }
   }
-  async function showResults(job: Job) {
+  async function showResults(job: Pick<Job, 'id' | 'name'>) {
     const generation = ++resultGeneration.current
     setResultJob({ id: job.id, name: job.name })
     setRuns([])
@@ -192,15 +253,17 @@ export function useActivityController() {
     setTab,
     error,
     creating,
-    setCreating,
+    beginCreate,
+    beginEdit,
+    closeEditor,
+    editingJob,
+    recent,
     name,
     setName,
     message,
     setMessage,
-    time,
-    setTime,
-    repeat,
-    setRepeat,
+    timing,
+    setTiming,
     busy,
     runs,
     resultJob,
