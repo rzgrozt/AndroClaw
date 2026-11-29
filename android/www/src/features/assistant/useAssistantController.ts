@@ -30,11 +30,11 @@ export function useAssistantController() {
   const draftRef = useRef(draft)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [rename, setRename] = useState('')
-  const [renaming, setRenaming] = useState(false)
+  const [sessionLimit, setSessionLimit] = useState(100)
+  const mutationPending = useRef(false)
   const roster = useResource<{ sessions: Session[] }>(
     'sessions.list',
-    { limit: 100 },
+    { limit: sessionLimit },
     revision,
   )
   const history = useConversation(selected, revision)
@@ -198,6 +198,9 @@ export function useAssistantController() {
     }
   }
   async function mutate(action: () => Promise<unknown>) {
+    if (mutationPending.current) return false
+    mutationPending.current = true
+    setBusy(true)
     setError('')
     try {
       await action()
@@ -206,6 +209,9 @@ export function useAssistantController() {
     } catch (e) {
       setError(errorText(e))
       return false
+    } finally {
+      mutationPending.current = false
+      setBusy(false)
     }
   }
   async function deleteConversation() {
@@ -236,10 +242,9 @@ export function useAssistantController() {
     busy,
     error,
     setError,
-    rename,
-    setRename,
-    renaming,
-    setRenaming,
+    canLoadMore:
+      (roster.data?.sessions.length || 0) >= sessionLimit && sessionLimit < 500,
+    loadMore: () => setSessionLimit((limit) => Math.min(500, limit + 100)),
     roster,
     history,
     stream,
@@ -254,8 +259,8 @@ export function useAssistantController() {
     createSession,
     send,
     retry,
-    renameConversation: () =>
-      mutate(() => assistantService.rename(selectedRef.current, rename)),
+    renameConversation: (label: string) =>
+      mutate(() => assistantService.rename(selectedRef.current, label)),
     stop: () => mutate(() => assistantService.stop(selectedRef.current, runId)),
     deleteConversation,
     updateDraft,

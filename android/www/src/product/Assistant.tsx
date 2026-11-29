@@ -2,7 +2,6 @@ import { motion } from 'motion/react'
 import {
   Menu,
   Plus,
-  MessageCircle,
   ArrowUpRight,
   Compass,
   CalendarDays,
@@ -14,7 +13,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { AssistantOrb } from './ui/Primitives'
-import { Sheet } from './ui/Sheet'
+import { HistoryDrawer } from '../features/assistant/HistoryDrawer'
 import { gateway } from '../lib/gateway'
 import { native } from '../lib/native'
 import { messageText, messageTools } from '../lib/conversation'
@@ -35,10 +34,8 @@ export function Assistant() {
     busy,
     error,
     setError,
-    rename,
-    setRename,
-    renaming,
-    setRenaming,
+    canLoadMore,
+    loadMore,
     roster,
     history,
     stream,
@@ -98,100 +95,24 @@ export function Assistant() {
           <Plus size={22} />
         </button>
       </header>
-      <Sheet
+      <HistoryDrawer
         open={drawer}
         onClose={() => setDrawer(false)}
-        title="Your conversations"
-        closeLabel="Close history"
-        className="history-sheet"
-        side
-      >
-        <button
-          className="primary wide"
-          onClick={() =>
-            void createSession().catch((e) => setError(errorText(e)))
-          }
-        >
-          <span>New conversation</span>
-          <Plus size={17} />
-        </button>
-        {roster.error && <p className="error">{roster.error}</p>}
-        {roster.pending && (
-          <div className="inline-status" role="status">
-            <span className="spinner" />
-            Loading conversations…
-          </div>
-        )}
-        {roster.data?.sessions.length === 0 && (
-          <p className="fine-print">
-            Your conversations will appear here. Start with a fresh thought.
-          </p>
-        )}
-        <div className="session-list">
-          {roster.data?.sessions.map((item) => (
-            <button
-              key={item.key}
-              className={item.key === selected ? 'selected' : ''}
-              onClick={() => choose(item.key)}
-            >
-              <MessageCircle size={17} aria-hidden="true" />
-              <span>
-                <b>
-                  {item.label ||
-                    item.displayName ||
-                    item.derivedTitle ||
-                    'Conversation'}
-                </b>
-                {item.updatedAt && (
-                  <small>{new Date(item.updatedAt).toLocaleDateString()}</small>
-                )}
-              </span>
-            </button>
-          ))}
-        </div>
-        {selected && (
-          <>
-            <button
-              className="text-button"
-              onClick={() => {
-                setRename(session?.label || session?.displayName || '')
-                setRenaming(true)
-              }}
-            >
-              Rename conversation
-            </button>
-            <button
-              className="text-button danger"
-              onClick={() => void deleteConversation()}
-            >
-              Delete conversation
-            </button>
-          </>
-        )}
-        {renaming && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              void renameConversation().then((ok) => {
-                if (ok) setRenaming(false)
-              })
-            }}
-          >
-            <label>
-              Conversation name
-              <input
-                value={rename}
-                maxLength={200}
-                onChange={(e) => setRename(e.target.value)}
-                required
-              />
-            </label>
-            <button className="primary" type="submit">
-              Save name
-            </button>
-          </form>
-        )}
-      </Sheet>
+        sessions={roster.data?.sessions || []}
+        selected={selected}
+        pending={roster.pending}
+        error={roster.error || error}
+        busy={busy}
+        online={connection.status === 'ready'}
+        canLoadMore={canLoadMore}
+        onLoadMore={loadMore}
+        onSelect={choose}
+        onCreate={() =>
+          void createSession().catch((cause) => setError(errorText(cause)))
+        }
+        onRename={renameConversation}
+        onDelete={() => void deleteConversation()}
+      />
       <div
         className="messages"
         ref={scroller}

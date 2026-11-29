@@ -67,3 +67,5 @@
 .code-block pre { margin: 0; border: 0; border-radius: 0; }
 .code-block summary { cursor: pointer; padding: var(--space-3); color: var(--muted); font-size: 12px; }
 .code-block > .fine-print { padding: var(--space-2) var(--space-3); }
+.history-search { margin-top: var(--space-4); }
+.history-group-label { color: var(--muted); font-size: 12px; font-weight: 500; padding: var(--space-2) var(--space-3); }
