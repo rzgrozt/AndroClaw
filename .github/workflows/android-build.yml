@@ -27,6 +27,40 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  preview:
+    name: UI showcase and broad browser journeys
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.21.0'
+          cache: npm
+          cache-dependency-path: android/www/package-lock.json
+      - run: npm ci
+        working-directory: android/www
+      - run: npx playwright install --with-deps chromium
+        working-directory: android/www
+      - name: Exercise isolated Vite previews
+        run: |
+          npm --prefix android/www run dev -- --host 127.0.0.1 > /tmp/androclaw-vite.log 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:5173/showcase.html > /dev/null; then break; fi
+            sleep 1
+          done
+          node tests/androclaw/run-ui-preview.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-preview-evidence
+          path: |
+            artifacts/qa/ui-preview.json
+            artifacts/qa/showcase-*.png
+          retention-days: 14
+
   verify:
     name: Check source, run tests, build APK
     runs-on: ubuntu-24.04

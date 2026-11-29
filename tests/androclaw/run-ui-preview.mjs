@@ -1,0 +1,53 @@
+// Broad browser acceptance for the development-only showcase. GitHub Actions only.
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { mkdirSync, writeFileSync } from 'node:fs';
+const { chromium } = createRequire(new URL('../../android/www/package.json', import.meta.url))('playwright');
+assert.equal(process.env.GITHUB_ACTIONS, 'true');
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage({ viewport: { width: 1280, height: 1100 } });
+const errors = [], external = [];
+const record = { checks: [], ok: false };
+page.on('pageerror', error => errors.push(error.message));
+await page.route('**/*', route => {
+  if (new URL(route.request().url()).hostname !== '127.0.0.1') { external.push(route.request().url()); return route.abort(); }
+  return route.continue();
+});
+mkdirSync('artifacts/qa', { recursive: true });
+try {
+  await page.goto('http://127.0.0.1:5173/showcase.html');
+  const frame = page.frameLocator('iframe');
+  await frame.getByRole('navigation', { name: 'Main navigation' }).waitFor();
+  for (const destination of ['Activity', 'Mind', 'Workspace', 'Assistant']) {
+    await frame.getByRole('navigation').getByRole('button', { name: destination, exact: true }).click();
+    await frame.locator(`[data-destination="${destination.toLowerCase()}"]`).waitFor({ state: 'visible' });
+  }
+  record.checks.push('All four primary destinations render through the actual application shell');
+  await page.getByLabel('Scenario', { exact: true }).selectOption('Long Markdown');
+  await frame.locator('.code-block').waitFor();
+  await frame.getByRole('button', { name: 'Copy code', exact: true }).click();
+  await frame.getByText('Copied', { exact: true }).waitFor();
+  await frame.getByRole('button', { name: 'Conversation model', exact: true }).click();
+  await frame.getByRole('searchbox', { name: 'Search models' }).fill('Focused');
+  await frame.getByRole('button', { name: /Focused assistant/ }).click();
+  record.checks.push('Shared Markdown/code rendering, copy feedback and searchable model sheet work interactively');
+  for (const theme of ['light', 'dark']) {
+    await page.getByLabel('Theme', { exact: true }).selectOption(theme);
+    await frame.locator(`html[data-theme="${theme}"]`).waitFor();
+    await page.getByLabel('Viewport', { exact: true }).selectOption('320');
+    assert.equal(await frame.locator('html').evaluate(element => element.scrollWidth <= innerWidth + 1), true);
+    await frame.locator('body').screenshot({ path: `artifacts/qa/showcase-${theme}.png` });
+  }
+  record.checks.push('Light/dark and 320px phone preview stay within the viewport');
+  await page.getByLabel('Scenario', { exact: true }).selectOption('Offline');
+  await frame.locator('.offline-note').waitFor();
+  assert.equal(await frame.getByRole('button', { name: 'Send message', exact: true }).isDisabled(), true);
+  await page.getByLabel('Scenario', { exact: true }).selectOption('Approval required');
+  await frame.locator('.approval').waitFor();
+  record.checks.push('Offline state disables sending; the approval fixture uses the real approval presentation');
+  assert.deepEqual(errors, []);
+  assert.deepEqual(external, [], 'The development preview must not contact any external service');
+  record.ok = true;
+  console.log(JSON.stringify(record));
+} catch (error) { record.failure = error.message; throw error; }
+finally { writeFileSync('artifacts/qa/ui-preview.json', JSON.stringify(record, null, 2) + '\n'); await browser.close(); }
