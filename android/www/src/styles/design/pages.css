@@ -41,3 +41,19 @@
 .workspace-breadcrumbs > span { display: inline-flex; align-items: center; gap: var(--space-1); min-width: 0; }.workspace-breadcrumbs button { color: var(--accent); font-size: var(--font-size-caption); overflow-wrap: anywhere; text-align: left; }
 .workspace-files .setting-copy b { overflow-wrap: anywhere; }
 .workspace-image { display: block; max-width: 100%; max-height: 65vh; object-fit: contain; margin: 0 auto; }
+
+.androclaw .schedule-fields { border: 0; padding: 0; margin: var(--space-4) 0; min-width: 0; }
+.androclaw .schedule-fields > legend { font-weight: 650; margin-bottom: var(--space-3); }
+.androclaw .weekday-options { display: flex; flex-wrap: wrap; gap: var(--space-2); border: 0; padding: 0; margin: var(--space-3) 0; }
+.androclaw .weekday-options legend { margin-bottom: var(--space-2); }
+.androclaw .weekday-options label { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); margin: 0; }
+.androclaw .weekday-options input { width: 18px; height: 18px; }
+.androclaw .recent-results { margin-top: var(--space-6); }
+.androclaw .recent-result-summary { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; white-space: pre-wrap; }
+
+.androclaw .schedule-fields .form-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3); }
+.androclaw .agent-card { margin-bottom: var(--space-3); }
+.androclaw .agent-card details { margin-top: var(--space-2); overflow-wrap: anywhere; }
+.androclaw .integration-card { margin-bottom: var(--space-3); }
+.androclaw .integrations-panel .section-heading, .androclaw .browser-panel .section-heading { flex-wrap: wrap; }
+@media (max-width: 420px) { #workspace-tabs button { flex-direction: column; gap: 4px; padding: 8px 2px; font-size: 11px; } }

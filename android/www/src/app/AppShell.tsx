@@ -57,7 +57,7 @@ export function AppShell() {
   }, [route.destination])
   function back() {
     if (settingsOpen) navigate(lastPaths.current[lastPrimary.current])
-    else if (route.destination === 'workspace' && route.section === 'skills')
+    else if (route.destination === 'workspace' && route.section !== 'files')
       navigate(
         routePath({
           destination: 'workspace',

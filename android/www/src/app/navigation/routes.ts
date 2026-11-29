@@ -19,7 +19,12 @@ export const settingsPanels = [
   'tools',
 ] as const
 export type SettingsPanel = (typeof settingsPanels)[number]
-export const workspaceSections = ['files', 'skills'] as const
+export const workspaceSections = [
+  'files',
+  'skills',
+  'integrations',
+  'browser',
+] as const
 export type WorkspaceSection = (typeof workspaceSections)[number]
 
 export interface ProductRoute {
