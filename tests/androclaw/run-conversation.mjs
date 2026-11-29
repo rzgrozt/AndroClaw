@@ -18,7 +18,7 @@ const wait = async (name, predicate, timeout = 60000) => {
   throw new Error(`Timed out: ${name}`);
 };
 const click = selector => app.evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`, true);
-const button = (text, container = '.assistant-screen') => app.evaluate(`[...document.querySelectorAll(${JSON.stringify(container + ' button')})].find(item => item.textContent.trim() === ${JSON.stringify(text)}).click()`, true);
+const button = (text, container = '.assistant-screen') => app.evaluate(`(()=>{const item=[...document.querySelectorAll(${JSON.stringify(container + ' button')})].find(item=>item.textContent.trim()===${JSON.stringify(text)});if(!item)throw Error('Missing message control');const menu=item.closest('.message-action-menu');if(menu&&!menu.open)menu.querySelector('summary').click();if(!item.getClientRects().length)throw Error('Message control must be visible');item.click()})()`, true);
 const key = () => app.evaluate('localStorage.getItem("androclaw.selectedSession")');
 const text = value => app.evaluate(`(() => {const input = document.querySelector('textarea[aria-label="Message your assistant"]'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, ${JSON.stringify(value)}); input.dispatchEvent(new Event('input', {bubbles:true})); })()`);
 const exists = selector => app.evaluate(`!!document.querySelector(${JSON.stringify(selector)})`);

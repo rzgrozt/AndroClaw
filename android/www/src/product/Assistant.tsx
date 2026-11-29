@@ -24,6 +24,7 @@ import { errorText } from './hooks'
 import { useAssistantController } from '../features/assistant/useAssistantController'
 import { MessageContent } from '../features/assistant/MessageContent'
 import { ToolActivity } from '../features/assistant/ToolActivity'
+import { MessageActions } from '../features/assistant/MessageActions'
 import { useMediaQuery } from '../shared/hooks/useMediaQuery'
 
 export function Assistant() {
@@ -208,58 +209,56 @@ export function Assistant() {
               {message.role === 'user' &&
                 message.__openclaw?.id &&
                 gateway.supported('sessions.fork') && (
-                  <div className="message-actions">
-                    <button
-                      disabled={
-                        busy || !!runId || connection.status !== 'ready'
-                      }
-                      onClick={() => void retry(message)}
-                    >
-                      <RotateCcw size={12} />
-                      Retry from here
-                    </button>
-                  </div>
+                  <MessageActions
+                    actions={[
+                      {
+                        label: 'Retry from here',
+                        icon: RotateCcw,
+                        disabled:
+                          busy || !!runId || connection.status !== 'ready',
+                        run: () => void retry(message),
+                      },
+                    ]}
+                  />
                 )}
               {message.role === 'assistant' && messageText(message) && (
-                <div className="message-actions">
-                  <button
-                    onClick={() =>
-                      void native('copy', { text: messageText(message) }).catch(
-                        (e) => setError(errorText(e)),
-                      )
-                    }
-                  >
-                    <Copy size={13} />
-                    Copy
-                  </button>
-                  <button
-                    onClick={() =>
-                      void native('share', {
-                        text: messageText(message),
-                      }).catch((e) => setError(errorText(e)))
-                    }
-                  >
-                    <Share2 size={13} />
-                    Share
-                  </button>
-                  {gateway.supported('sessions.fork') && (
-                    <button
-                      disabled={
-                        busy || !!runId || connection.status !== 'ready'
-                      }
-                      onClick={() => {
-                        const user = messages
-                          .slice(0, index)
-                          .reverse()
-                          .find((item) => item.role === 'user')
-                        if (user) void retry(user)
-                      }}
-                    >
-                      <RotateCcw size={13} />
-                      Regenerate
-                    </button>
-                  )}
-                </div>
+                <MessageActions
+                  actions={[
+                    {
+                      label: 'Copy',
+                      icon: Copy,
+                      run: () =>
+                        void native('copy', {
+                          text: messageText(message),
+                        }).catch((cause) => setError(errorText(cause))),
+                    },
+                    {
+                      label: 'Share',
+                      icon: Share2,
+                      run: () =>
+                        void native('share', {
+                          text: messageText(message),
+                        }).catch((cause) => setError(errorText(cause))),
+                    },
+                    ...(gateway.supported('sessions.fork')
+                      ? [
+                          {
+                            label: 'Regenerate',
+                            icon: RotateCcw,
+                            disabled:
+                              busy || !!runId || connection.status !== 'ready',
+                            run: () => {
+                              const user = messages
+                                .slice(0, index)
+                                .reverse()
+                                .find((item) => item.role === 'user')
+                              if (user) void retry(user)
+                            },
+                          },
+                        ]
+                      : []),
+                  ]}
+                />
               )}
             </motion.article>
           ))}
