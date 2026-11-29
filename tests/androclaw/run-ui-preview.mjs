@@ -43,7 +43,7 @@ try {
   await frame.locator('.offline-note').waitFor();
   assert.equal(await frame.getByRole('button', { name: 'Send message', exact: true }).isDisabled(), true);
   await page.getByLabel('Scenario', { exact: true }).selectOption('Approval required');
-  await frame.locator('.approval').waitFor();
+  await frame.locator('[data-destination="activity"] .approval').waitFor();
   record.checks.push('Offline state disables sending; the approval fixture uses the real approval presentation');
   assert.deepEqual(errors, []);
   assert.deepEqual(external, [], 'The development preview must not contact any external service');
