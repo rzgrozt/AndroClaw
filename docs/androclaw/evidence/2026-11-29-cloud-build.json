@@ -1,0 +1,10 @@
+{
+  "run": "https://github.com/rzgrozt/AndroClaw/actions/runs/46276980861",
+  "commit": "0a171d18ee0068156812c18d6fa9bd517de7dca8",
+  "buildAndNativeChecks": "passed",
+  "nativeTests": 2093,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "deviceAcceptance": "Clean installation passed; conversation tool final-response check failed; backup checks were not reached."
+}

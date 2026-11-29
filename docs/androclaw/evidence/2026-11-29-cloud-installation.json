@@ -1,0 +1,67 @@
+{
+  "at": "2026-11-29T15:18:05.132Z",
+  "cleanInstall": true,
+  "provider": "isolated local mock only",
+  "stages": [
+    {
+      "bootstrap": "running",
+      "phase": "idle",
+      "stage": 0,
+      "failed": false
+    },
+    {
+      "bootstrap": "done",
+      "phase": "running",
+      "stage": 0,
+      "failed": false
+    },
+    {
+      "bootstrap": "done",
+      "phase": "running",
+      "stage": 1,
+      "failed": false
+    },
+    {
+      "bootstrap": "done",
+      "phase": "running",
+      "stage": 2,
+      "failed": false
+    },
+    {
+      "bootstrap": "done",
+      "phase": "running",
+      "stage": 3,
+      "failed": false
+    },
+    {
+      "bootstrap": "done",
+      "phase": "running",
+      "stage": 4,
+      "failed": false
+    },
+    {
+      "bootstrap": "done",
+      "phase": "running",
+      "stage": 6,
+      "failed": false
+    },
+    {
+      "bootstrap": "done",
+      "phase": "running",
+      "stage": 7,
+      "failed": false
+    },
+    {
+      "bootstrap": "done",
+      "phase": "done",
+      "stage": 7,
+      "failed": false
+    }
+  ],
+  "checks": [
+    "Clean consumer bootstrap and managed engine installation reach provider setup",
+    "Graphical custom provider discovery, live verification, personalization and automatic host startup"
+  ],
+  "ok": true,
+  "run": "https://github.com/rzgrozt/AndroClaw/actions/runs/46276980861"
+}

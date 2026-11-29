@@ -60,7 +60,7 @@ Runtime acceptance evidence now includes real managed setup completion, authenti
 - [x] Canonical fork-based retry/regenerate with guarded permission enforcement, preserved original transcript, and actual Allow once/Deny/Stop emulator checks.
 - [x] Full 2,030 native tests, five conversation projection tests, frontend lint/build, and two actual APK integration scenarios passed; evidence recorded in TEST-REPORT.md.
 
-Current overall estimate communicated to the user: **about 60%**, a rough scope estimate rather than a measured acceptance percentage. Include the current estimate in frequent meaningful progress updates and after every finished submilestone. The broad product/delivery milestones above remain incomplete.
+Current overall estimate communicated to the user: **about 61%**, a rough scope estimate rather than a measured acceptance percentage. Include the current estimate in frequent meaningful progress updates and after every finished submilestone. The broad product/delivery milestones above remain incomplete.
 
 Next product submilestone: native assistant notifications, relevant deep links, quiet hours and granular preferences. Then prioritize encrypted backups/restoration and compatibility-aware updates, while continuing the remaining runtime and release acceptance gates.
 
@@ -85,3 +85,11 @@ Builds and automated tests run on GitHub-hosted Actions runners from this point 
 Backup orchestration, system pickers, a verified preview/confirmation path, and matching Settings UI are implemented in development. Cloud build/regression and actual picker/state-round-trip acceptance are next. CI evidence must come from the current run; historical committed evidence is not uploaded as fresh results.
 
 Keep execution token-efficient: inspect concise CI status and failure excerpts; load images only for necessary visual acceptance.
+
+## Cloud clean-install milestone — 2026-11-29
+
+- [x] Fresh API 36 x86_64 emulator: graphical bootstrap, all seven managed engine stages, custom-provider discovery/live verification, personalization, and automatic operational Assistant. No terminal setup or personal provider credentials. Evidence: `evidence/2026-11-29-cloud-installation.json`.
+- [x] GitHub-hosted full native regression: 2,093 passed; zero failures/errors/skips. Source: `0a171d1`, run `46276980861`.
+- [ ] Resolve the cloud conversation tool-final-response timeout. The approval and reload-recovery checks passed; backup acceptance was not reached in this run. Diagnostic retry runs independent device scenarios and native ABI fixtures.
+
+Current overall estimate: about 61%. Interrupted setup, resource/network failure recovery, backup round trips, safe updates, and physical-device/cloud-account gates remain open.
