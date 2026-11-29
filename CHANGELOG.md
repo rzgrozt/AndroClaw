@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased — Android UI refactor]
+
+### Changed
+
+- Four primary destinations: Assistant, Activity, Mind and Workspace, with global nested Settings and adaptive wide-screen navigation/history.
+- Feature controllers and typed services separate presentation from canonical OpenClaw operations. Native runtime implementation and selected engine versions remain unchanged.
+- Conversations gain searchable models/history, safe highlighted Markdown, contextual actions and bounded text/model/delivery recovery across recreation. Attachments require reselection after recreation.
+- Activity supports explicit recurrence/timezones, schedule editing and recorded results. Mind adds canonical specialized-assistant configuration and guarded conversation handoff.
+- Workspace browses scoped folders and supported outputs, shares skill eligibility/preferences, and exposes actual channel/browser state with capability gating.
+- Product typography supports enlarged root text; shared surfaces retain light/dark, reduced-motion and reduced-transparency behavior. Settings includes native app identity and bundled source notices.
+- A development-only interactive showcase and broad GitHub Actions browser/APK/lifecycle journeys accompany the refactor. Current acceptance and genuine platform limits are documented in `docs/androclaw/UI-TEST-REPORT.md` and `UI-CAPABILITIES.md`.
+
 ## [Script v1.3.4] - 2026-10-14
 
 ### Fixed

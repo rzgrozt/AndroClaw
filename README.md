@@ -145,10 +145,15 @@ The product layer reuses OpenClaw rather than maintaining a second memory engine
 ### Build from source
 
 The `codex/androclaw` branch contains an unreleased UI refactor with a separate
-Workspace destination, global Settings, searchable model/history sheets, draft
-text recovery, and a development-only interactive showcase. See the
-[frontend development guide](docs/androclaw/UI-DEVELOPMENT.md) for architecture,
-Vite preview commands and GitHub Actions acceptance. These changes are not
+Workspace destination, global Settings, adaptive navigation/history, recoverable
+text/model drafts, editable routines and specialized assistants. Scoped files,
+skill preferences, channel accounts and browser status use existing engine APIs.
+The development-only interactive showcase covers normal and unavailable states.
+See the [frontend guide](docs/androclaw/UI-DEVELOPMENT.md),
+[architecture](docs/androclaw/UI-ARCHITECTURE.md),
+[capability inventory](docs/androclaw/UI-CAPABILITIES.md) and
+[verification report](docs/androclaw/UI-TEST-REPORT.md). Builds and emulators run
+on GitHub Actions. These changes are not
 included in the published 0.1.2 APK described above.
 
 Use JDK 21, Node.js 24, Android SDK 36, and NDK `28.2.13676358`.
