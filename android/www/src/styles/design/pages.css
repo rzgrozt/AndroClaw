@@ -35,3 +35,5 @@
 .legacy-panel .card-row .card-label { color: var(--ink); font-size: var(--font-size-body); font-weight: 600; }
 .legacy-panel .card-row .card-desc { color: var(--muted); font-size: var(--font-size-caption); }
 .legacy-panel .btn { min-height: var(--touch-min); font-size: var(--font-size-body); }
+.skill-preference { display: flex; align-items: center; gap: var(--space-4); padding-top: var(--space-4); margin-top: var(--space-4); border-top: 1px solid var(--line); }
+.skill-preference > span { flex: 1; min-width: 0; }.skill-preference b { font-size: var(--font-size-body); font-weight: 550; }.skill-preference small { display: block; margin-top: var(--space-1); color: var(--muted); font-size: var(--font-size-caption); }

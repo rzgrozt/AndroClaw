@@ -1,4 +1,4 @@
-import { useDeferredValue, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { gateway } from '../../lib/gateway'
 import { confirmAction } from '../../lib/confirmAction'
 import { useResource, errorText } from '../../product/hooks'
@@ -29,8 +29,6 @@ export function useMindController() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [query, setQuery] = useState('')
-  const [skillQuery, setSkillQuery] = useState('')
-  const deferredSkillQuery = useDeferredValue(skillQuery)
   const [results, setResults] = useState<
     { path?: string; snippet?: string; text?: string; startLine?: number }[]
   >([])
@@ -41,15 +39,6 @@ export function useMindController() {
     revision,
     { enabled: tab === 'files' },
   )
-  const skills = useResource<{
-    skills?: {
-      name: string
-      description?: string
-      disabled?: boolean
-      eligible?: boolean
-      skillKey?: string
-    }[]
-  }>('skills.status', { agentId }, revision, { enabled: tab === 'skills' })
   async function discardChanges() {
     return (
       !dirty ||
@@ -129,11 +118,6 @@ export function useMindController() {
       setBusy(false)
     }
   }
-  const filteredSkills = (skills.data?.skills || []).filter((skill) =>
-    `${skill.name} ${skill.description}`
-      .toLowerCase()
-      .includes(deferredSkillQuery.toLowerCase()),
-  )
   async function changeAgent(next: string) {
     if (await discardChanges()) {
       fileGeneration.current++
@@ -178,10 +162,6 @@ export function useMindController() {
     search,
     tab,
     setTab,
-    skills,
-    skillQuery,
-    setSkillQuery,
-    filteredSkills,
     changeAgent,
     clearFile,
     editContent: (value: string) => {

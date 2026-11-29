@@ -1,12 +1,5 @@
 import { useRef, useState } from 'react'
-import {
-  Files,
-  FileText,
-  Puzzle,
-  Search,
-  ChevronDown,
-  Download,
-} from 'lucide-react'
+import { Files, FileText, Puzzle, Search, Download } from 'lucide-react'
 import { gateway } from '../../lib/gateway'
 import { native } from '../../lib/native'
 import { useRoute } from '../../lib/router'
@@ -15,14 +8,7 @@ import { useResource, errorText } from '../../product/hooks'
 import { PageHeader, EmptyState, Segmented } from '../../product/ui/Primitives'
 import { Sheet } from '../../product/ui/Sheet'
 import { WorkspaceService, type WorkspaceFile } from './workspace.service'
-
-interface Skill {
-  name: string
-  description?: string
-  disabled?: boolean
-  eligible?: boolean
-  skillKey?: string
-}
+import { SkillCatalog } from '../skills/SkillCatalog'
 
 const workspaceService = new WorkspaceService(gateway)
 
@@ -45,19 +31,8 @@ export function WorkspacePage() {
     0,
     { enabled: section === 'files' },
   )
-  const skills = useResource<{ skills?: Skill[] }>(
-    'skills.status',
-    { agentId },
-    0,
-    { enabled: section === 'skills' },
-  )
   const filteredFiles = files.data?.files.filter((file) =>
     file.name.toLowerCase().includes(query.toLowerCase()),
-  )
-  const filteredSkills = skills.data?.skills?.filter((skill) =>
-    `${skill.name} ${skill.description || ''}`
-      .toLowerCase()
-      .includes(query.toLowerCase()),
   )
   async function open(file: WorkspaceFile) {
     const generation = ++request.current
@@ -185,54 +160,7 @@ export function WorkspacePage() {
           </div>
         </section>
       ) : (
-        <section>
-          <div className="section-heading">
-            <div>
-              <h2>Installed skills</h2>
-              <p>Availability reported by your assistant’s runtime.</p>
-            </div>
-          </div>
-          {skills.pending && (
-            <p className="inline-status" role="status">
-              <span className="spinner" />
-              Loading skills…
-            </p>
-          )}
-          {skills.error && (
-            <p className="error" role="alert">
-              {skills.error}
-            </p>
-          )}
-          {!skills.pending && !skills.error && !filteredSkills?.length && (
-            <EmptyState icon={Puzzle} title="No matching skills">
-              Try another search or check your installed capabilities in
-              Settings.
-            </EmptyState>
-          )}
-          {filteredSkills?.map((skill) => (
-            <details
-              className="skill-card surface-panel"
-              key={skill.skillKey || skill.name}
-            >
-              <summary>
-                <h3>{skill.name}</h3>
-                <span
-                  className={`tag ${skill.disabled || !skill.eligible ? 'quiet' : ''}`}
-                >
-                  {skill.disabled
-                    ? 'Disabled'
-                    : skill.eligible
-                      ? 'Available'
-                      : 'Needs setup'}
-                </span>
-                <ChevronDown size={15} aria-hidden="true" />
-              </summary>
-              <p>
-                {skill.description || 'No description supplied by this skill.'}
-              </p>
-            </details>
-          ))}
-        </section>
+        <SkillCatalog agentId={agentId} query={query} />
       )}
       <Sheet
         open={!!selected}

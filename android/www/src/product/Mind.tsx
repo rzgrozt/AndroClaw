@@ -8,7 +8,6 @@ import {
   Fingerprint,
   NotebookPen,
   FileText,
-  ChevronDown,
   Download,
   Save,
   Trash2,
@@ -16,9 +15,10 @@ import {
 } from 'lucide-react'
 import { native } from '../lib/native'
 import { errorText } from './hooks'
-import { PageHeader, IconTile, EmptyState, Segmented } from './ui/Primitives'
+import { PageHeader, IconTile, Segmented } from './ui/Primitives'
 import { Sheet } from './ui/Sheet'
 import { useMindController } from '../features/mind/useMindController'
+import { SkillCatalog } from '../features/skills/SkillCatalog'
 import { MessageContent } from '../features/assistant/MessageContent'
 
 export function Mind() {
@@ -44,10 +44,6 @@ export function Mind() {
     search,
     tab,
     setTab,
-    skills,
-    skillQuery,
-    setSkillQuery,
-    filteredSkills,
     changeAgent,
     clearFile,
     editContent,
@@ -207,68 +203,7 @@ export function Mind() {
           </div>
         </section>
       ) : (
-        <section>
-          <div className="section-heading">
-            <div>
-              <h2>A few more possibilities</h2>
-              <p>Installed skills and their current eligibility.</p>
-            </div>
-          </div>
-          <div className="search-field">
-            <Search size={16} />
-            <input
-              aria-label="Search installed skills"
-              type="search"
-              placeholder="Search capabilities…"
-              value={skillQuery}
-              onChange={(event) => setSkillQuery(event.target.value)}
-            />
-          </div>
-          {skills.error && (
-            <p className="error" role="alert">
-              {skills.error}
-            </p>
-          )}
-          {skills.pending && (
-            <div className="inline-status" role="status">
-              <span className="spinner" />
-              Loading installed skills…
-            </div>
-          )}
-          {!skills.pending && filteredSkills.length === 0 && (
-            <EmptyState
-              icon={Puzzle}
-              title={skillQuery ? 'No matching skills' : 'Room to grow'}
-            >
-              {skillQuery
-                ? 'Try another name or a shorter search.'
-                : 'Installed OpenClaw skills will appear here.'}
-            </EmptyState>
-          )}
-          {filteredSkills.map((skill) => (
-            <details
-              className="skill-card surface-panel"
-              key={skill.skillKey || skill.name}
-            >
-              <summary>
-                <span>
-                  <h3>{skill.name}</h3>
-                </span>
-                <span
-                  className={`tag ${skill.disabled || !skill.eligible ? 'quiet' : ''}`}
-                >
-                  {skill.disabled
-                    ? 'Disabled'
-                    : skill.eligible
-                      ? 'Available'
-                      : 'Needs setup'}
-                </span>
-                <ChevronDown className="skill-chevron" size={15} />
-              </summary>
-              <p>{skill.description}</p>
-            </details>
-          ))}
-        </section>
+        <SkillCatalog agentId={agentId} />
       )}
       <Sheet
         open={!!selected}
