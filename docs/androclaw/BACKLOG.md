@@ -73,4 +73,7 @@ The shared React interface now covers Assistant, Activity, Mind, Settings, onboa
 - [x] Portable authenticated backup envelope and eight independent/tamper/bounds unit tests (`30a31a3`). Full export/restore remains in progress; see BACKUP-DESIGN.md.
 - [x] Native recovery from foreground and background Chromium renderer loss, verified by real CDP crash injection without changing the app PID or Gateway restart count.
 - [x] API 36 notification approval/reply/category/quiet-hours/stored-task and cold UI handoff scenario (seven actual checks). Discovery, critical-failure, older-Android and physical-device notification gates remain pending.
-- [ ] Finish canonical archive staging, transactional restore, system document pickers, and the matching glass Settings experience.
+- [x] Validate canonical backup manifests and archive headers with bounded native parsing (`dba2ef9`; 13 focused tests).
+- [x] Extract authenticated archives into private staging with confined paths/links (`4d75099`; seven extraction tests).
+- [x] Add version-scoped configuration/session/SQLite path migration without rewriting transcripts (`bf36cca`; five Node fixture tests, Android execution pending).
+- [ ] Finish quiesced snapshot export, controller integration, system document pickers, transactional replacement, and the matching glass Settings experience; verify an actual Android round trip.

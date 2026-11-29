@@ -2,7 +2,6 @@ package com.openclaw.android
 
 import java.io.File
 import java.io.IOException
-import java.util.ArrayDeque
 
 /** Tracks implicit parents too, so later entries cannot replace them with files or links. */
 internal class BackupStagingPaths(
@@ -64,34 +63,6 @@ internal class BackupStagingPaths(
         guard(target == root || target.path.startsWith(root.path + File.separator), "Symbolic link escapes staging")
     }
 
-    fun resolveLink(
-        target: String,
-        links: Map<String, String>,
-    ) {
-        val pending = ArrayDeque(target.split('/'))
-        val resolved = mutableListOf<String>()
-        var hops = 0
-        while (pending.isNotEmpty()) {
-            when (val part = pending.removeFirst()) {
-                "", "." -> Unit
-                ".." -> {
-                    guard(resolved.isNotEmpty(), "Symbolic link escapes staging")
-                    resolved.removeAt(resolved.lastIndex)
-                }
-                else -> {
-                    resolved.add(part)
-                    val next = links[resolved.joinToString("/")]
-                    if (next != null) {
-                        hops++
-                        guard(hops <= MAX_LINK_HOPS, "Symbolic links are cyclic or too deeply chained")
-                        resolved.clear()
-                        next.split('/').asReversed().forEach(pending::addFirst)
-                    }
-                }
-            }
-        }
-    }
-
     private fun protectDirectory(file: File) {
         guard(file.setReadable(false, false) && file.setWritable(false, false), "Cannot protect backup directory")
         guard(file.setExecutable(false, false), "Cannot protect backup directory")
@@ -104,9 +75,5 @@ internal class BackupStagingPaths(
         message: String,
     ) {
         if (!condition) throw IOException(message)
-    }
-
-    companion object {
-        private const val MAX_LINK_HOPS = 40
     }
 }

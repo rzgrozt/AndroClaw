@@ -5,6 +5,7 @@ import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.InterruptedIOException
+import java.io.OutputStream
 
 internal object BackupArchiveLimits {
     const val EXPANDED_BYTES = 8L * 1024 * 1024 * 1024
@@ -103,5 +104,37 @@ internal class BackupTarStream(
         message: String,
     ) {
         if (!condition) throw IOException(message)
+    }
+}
+
+/** Stops compressed output at the envelope limit instead of filling private storage first. */
+internal class BackupSizeOutputStream(
+    private val target: OutputStream,
+    private val maximum: Long = BackupCipher.MAX_BYTES,
+) : OutputStream() {
+    private var bytes = 0L
+
+    override fun write(value: Int) {
+        account(1)
+        target.write(value)
+    }
+
+    override fun write(
+        buffer: ByteArray,
+        offset: Int,
+        length: Int,
+    ) {
+        account(length)
+        target.write(buffer, offset, length)
+    }
+
+    override fun flush() = target.flush()
+
+    override fun close() = target.close()
+
+    private fun account(count: Int) {
+        if (Thread.currentThread().isInterrupted) throw InterruptedIOException("Backup operation stopped")
+        bytes += count
+        if (bytes > maximum) throw IOException("Compressed backup exceeds the app limit")
     }
 }

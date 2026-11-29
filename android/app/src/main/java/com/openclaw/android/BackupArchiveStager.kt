@@ -35,7 +35,7 @@ internal class BackupArchiveStager(
                         entry.isDirectory -> staging.directory(target)
                         entry.isSymbolicLink -> {
                             staging.reserve(target, BackupStagingPaths.Kind.SYMLINK)
-                            links[target] = symbolicTarget(manifest, entry)
+                            links[target] = BackupSymbolicLinks.target(manifest, entry)
                         }
                         entry.isLink -> {
                             staging.reserve(target, BackupStagingPaths.Kind.HARDLINK)
@@ -65,38 +65,6 @@ internal class BackupArchiveStager(
     ): String =
         manifest.targetFor(BackupManifest.relativePath(entry.linkName), false)
             ?: throw IOException("A hard link must refer to declared backup data")
-
-    private fun symbolicTarget(
-        manifest: BackupManifest,
-        entry: TarArchiveEntry,
-    ): String {
-        val value = entry.linkName
-        guard(value.isNotEmpty() && value.length <= MAX_LINK && !value.startsWith('/'), "Unsupported absolute link")
-        guard('\\' !in value && !value.any(Char::isISOControl), "Unsafe symbolic link")
-        var namedPart = false
-        for (part in value.split('/')) {
-            guard(part != ".." || !namedPart, "Symbolic links with interior parent traversal are unsupported")
-            if (part !in setOf("", ".", "..")) namedPart = true
-        }
-        val parts =
-            BackupManifest
-                .relativePath(entry.name)
-                .split('/')
-                .dropLast(1)
-                .toMutableList()
-        for (part in value.split('/')) {
-            when (part) {
-                "", "." -> Unit
-                ".." -> {
-                    guard(parts.isNotEmpty(), "Symbolic link escapes the archive")
-                    parts.removeAt(parts.lastIndex)
-                }
-                else -> parts.add(part)
-            }
-        }
-        return manifest.targetFor(parts.joinToString("/"), true)
-            ?: throw IOException("A symbolic link must remain in declared backup data")
-    }
 
     private fun materializeHardLinks(
         staging: BackupStagingPaths,
@@ -131,7 +99,7 @@ internal class BackupArchiveStager(
         links: Map<String, String>,
     ) {
         // Validate the entire link graph before creating any link; lexical paths alone miss chained escapes.
-        for (target in links.values) staging.resolveLink(target, links)
+        BackupSymbolicLinks.validate(links)
         for ((name, target) in links) {
             val file = staging.file(name)
             val relative = staging.file(target).relativeTo(checkNotNull(file.parentFile)).path
@@ -166,7 +134,6 @@ internal class BackupArchiveStager(
 
     companion object {
         private const val BUFFER = 64 * 1024
-        private const val MAX_LINK = 4096
         private const val EXECUTABLE_BITS = 0b001_001_001
     }
 }

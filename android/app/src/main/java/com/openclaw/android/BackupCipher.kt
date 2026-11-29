@@ -10,6 +10,7 @@ import org.bouncycastle.crypto.params.KeyParameter
 import java.io.DataInputStream
 import java.io.IOException
 import java.io.InputStream
+import java.io.InterruptedIOException
 import java.io.OutputStream
 import java.security.SecureRandom
 
@@ -106,6 +107,7 @@ internal object BackupCipher {
         val maximumOutput = maximum + if (encrypting) TAG_BITS / Byte.SIZE_BITS else 0
         try {
             while (true) {
+                if (Thread.currentThread().isInterrupted) throw InterruptedIOException("Backup operation stopped")
                 val count = input.read(incoming)
                 if (count < 0) break
                 read += count
