@@ -28,7 +28,8 @@ an emulator. These are baseline results, not acceptance of future edits.
 
 ## Architecture and migration
 
-1. Repair existing acceptance blockers; retain independent scenario evidence.
+1. Refactor UI within the existing runtime/API boundaries; retain independent
+   scenario evidence. Existing backend issues are outside this workflow.
 2. Introduce typed feature services and explicit state ownership incrementally.
    Start with assistant delivery, guarded branching, drafts, and model selection.
    Keep the official transport and native identity lifecycle intact.
@@ -75,3 +76,35 @@ Physical ARM64/OEM behavior, personal OAuth and real cloud inference, suitable
 speech service testing, full TalkBack acceptance and production release signing
 are not implied by x86_64 fixture-backed cloud results. Document exact blockers
 when reached. Overall goal remains active until the brief's deliverables are met.
+
+## Scope correction and current frontend work
+
+The user clarified that this workflow is exclusively UI refactoring, with only
+minimal necessary supporting fixes. An attempted backup implementation change
+was reverted completely in `0a16ff9`, `1842146`, and `5e6cd29`; its cloud run was
+cancelled. Preserve the starting backend without admitting new runtime features.
+The hash-URL changes in the two existing Android test fixtures only allow UI
+navigation on the same exact trusted application page.
+
+Frontend work now introduces a typed assistant service, bounded text-only draft
+persistence, and a searchable model sheet that works before a first message.
+These use existing canonical methods and preserve guarded branching. They are
+awaiting fresh cloud verification; no new acceptance result is claimed here.
+
+The shell, global nested Settings, scoped Workspace resources, hidden-resource
+cancellation, grouped/searchable history, shared safe message rendering,
+controlled scrolling and readable Mind editor are implemented. Assistant and
+Mind have separate feature controllers. The development-only Vite lab has typed
+Gateway/native fixtures and an independent browser job. The first frontend
+checkpoint (`7154886`, run `46282520328`) passed full source/native checks and
+APK assembly. Later checkpoints found and repaired route/showcase lint, native
+fixture typing and controller-ref ownership issues. Browser journeys reached
+the approval check before exposing an ambiguous selector for hidden/visible
+copies; the selector now scopes to Activity. Fresh verification is still pending.
+
+Estimated overall UI-refactor progress communicated to the user: about 45%, an
+engineering scope estimate, not an acceptance rate. Update it at meaningful
+milestones. Continue with Activity/provider/onboarding separation, shared design
+controls and execution presentation, legacy-panel consolidation, supported
+Workspace refinements and final cloud/visual acceptance. Native implementation
+files are byte-unchanged from the starting HEAD.

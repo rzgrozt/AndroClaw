@@ -144,6 +144,13 @@ The product layer reuses OpenClaw rather than maintaining a second memory engine
 
 ### Build from source
 
+The `codex/androclaw` branch contains an unreleased UI refactor with a separate
+Workspace destination, global Settings, searchable model/history sheets, draft
+text recovery, and a development-only interactive showcase. See the
+[frontend development guide](docs/androclaw/UI-DEVELOPMENT.md) for architecture,
+Vite preview commands and GitHub Actions acceptance. These changes are not
+included in the published 0.1.2 APK described above.
+
 Use JDK 21, Node.js 24, Android SDK 36, and NDK `28.2.13676358`.
 
 ```bash

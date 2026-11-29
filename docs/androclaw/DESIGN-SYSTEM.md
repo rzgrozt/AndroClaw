@@ -30,3 +30,17 @@ Assistant keeps the conversation primary, with a floating header/composer, reada
 - [Lucide React](https://lucide.dev/guide/react/): consistent, locally bundled SVG iconography.
 
 These references inform the implementation; the app remains an Android product with its own typography, spacing, navigation, and visual identity.
+
+## UI-refactor development branch
+
+The unreleased shell uses Assistant, Activity, Mind and Workspace as primary
+destinations, with Settings available globally. Settings detail pages have typed
+hash routes; larger viewports use a navigation rail. Resource reads pause for
+hidden pages while conversation recovery remains active.
+
+The searchable model sheet, grouped/searchable conversation history and shared
+Markdown/code renderer extend the existing tokens and Radix sheet foundation.
+Streaming and canonical messages share one HTTPS handoff policy. A separate
+development-only Vite showcase previews complete pages and component states;
+see [UI-DEVELOPMENT.md](UI-DEVELOPMENT.md). These changes remain subject to fresh
+cloud/browser/APK acceptance and are not part of the published 0.1.2 package.
