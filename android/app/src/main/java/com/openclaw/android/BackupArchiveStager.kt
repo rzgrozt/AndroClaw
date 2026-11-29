@@ -102,7 +102,12 @@ internal class BackupArchiveStager(
         BackupSymbolicLinks.validate(links)
         for ((name, target) in links) {
             val file = staging.file(name)
-            val relative = staging.file(target).relativeTo(checkNotNull(file.parentFile)).path
+            val relative =
+                staging
+                    .file(target)
+                    .relativeTo(checkNotNull(file.parentFile))
+                    .path
+                    .ifEmpty { "." }
             symlink(relative, file)
         }
         for (name in links.keys) staging.checkContained(staging.file(name).canonicalFile)

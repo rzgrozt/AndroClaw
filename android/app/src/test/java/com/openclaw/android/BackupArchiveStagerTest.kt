@@ -142,6 +142,23 @@ class BackupArchiveStagerTest {
         assertEquals("original", File(stage, "b").readText())
     }
 
+    @Test fun `links to their containing directory use a valid dot target after relocation`() {
+        val stage = stage()
+        stager.extract(
+            archive(
+                listOf(
+                    Entry("$prefix/workspace/SOUL.md", "identity"),
+                    Entry("$prefix/workspace/self", type = TarConstants.LF_SYMLINK, link = "."),
+                    Entry("$prefix/back", type = TarConstants.LF_SYMLINK, link = "."),
+                ),
+            ),
+            stage,
+        )
+        assertEquals(".", Files.readSymbolicLink(File(stage, "workspace/self").toPath()).toString())
+        assertEquals("identity", File(stage, "workspace/self/SOUL.md").readText())
+        assertEquals("{}", File(stage, "back/openclaw.json").readText())
+    }
+
     @Test fun `symlink chains and dangling links within declared assets remain confined`() {
         val stage = stage()
         stager.extract(

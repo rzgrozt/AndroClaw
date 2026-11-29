@@ -60,7 +60,7 @@ Runtime acceptance evidence now includes real managed setup completion, authenti
 - [x] Canonical fork-based retry/regenerate with guarded permission enforcement, preserved original transcript, and actual Allow once/Deny/Stop emulator checks.
 - [x] Full 2,030 native tests, five conversation projection tests, frontend lint/build, and two actual APK integration scenarios passed; evidence recorded in TEST-REPORT.md.
 
-Current overall estimate communicated to the user: **about 59%**, a rough scope estimate rather than a measured acceptance percentage. Include the current estimate in frequent meaningful progress updates and after every finished submilestone. The broad product/delivery milestones above remain incomplete.
+Current overall estimate communicated to the user: **about 60%**, a rough scope estimate rather than a measured acceptance percentage. Include the current estimate in frequent meaningful progress updates and after every finished submilestone. The broad product/delivery milestones above remain incomplete.
 
 Next product submilestone: native assistant notifications, relevant deep links, quiet hours and granular preferences. Then prioritize encrypted backups/restoration and compatibility-aware updates, while continuing the remaining runtime and release acceptance gates.
 
