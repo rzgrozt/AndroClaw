@@ -44,7 +44,7 @@ export function Assistant() {
     models,
     bottom,
     scroller,
-    follow,
+    onScroll,
     session,
     choose,
     createSession,
@@ -116,12 +116,7 @@ export function Assistant() {
       <div
         className="messages"
         ref={scroller}
-        onScroll={() => {
-          const box = scroller.current
-          if (box)
-            follow.current =
-              box.scrollHeight - box.scrollTop - box.clientHeight < 100
-        }}
+        onScroll={onScroll}
       >
         {history.loading && (
           <div className="conversation-loading" role="status">

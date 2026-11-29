@@ -253,7 +253,10 @@ export function useAssistantController() {
     models,
     bottom,
     scroller,
-    follow,
+    onScroll: () => {
+      const box = scroller.current
+      if (box) follow.current = box.scrollHeight - box.scrollTop - box.clientHeight < 100
+    },
     session,
     choose,
     createSession,

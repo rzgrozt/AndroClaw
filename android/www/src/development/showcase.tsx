@@ -21,9 +21,9 @@ export function Showcase() {
   return <main className="showcase">
     <header className="showcase-toolbar">
       <div><h1>AndroClaw UI lab</h1><p>Isolated development fixtures · no Android build or model calls</p></div>
-      <label>Scenario<select value={scenario} onChange={event => setScenario(event.target.value as Scenario)}>{scenarios.map(value => <option key={value}>{value}</option>)}</select></label>
-      <label>Theme<select value={theme} onChange={event => setTheme(event.target.value)}><option value="light">Light</option><option value="dark">Dark</option></select></label>
-      <label>Viewport<select value={width} onChange={event => setWidth(event.target.value)}><option value="320">Small phone · 320</option><option value="411">Phone · 411</option><option value="900">Tablet · 900</option></select></label>
+      <label>Scenario<select aria-label="Scenario" value={scenario} onChange={event => setScenario(event.target.value as Scenario)}>{scenarios.map(value => <option key={value}>{value}</option>)}</select></label>
+      <label>Theme<select aria-label="Theme" value={theme} onChange={event => setTheme(event.target.value)}><option value="light">Light</option><option value="dark">Dark</option></select></label>
+      <label>Viewport<select aria-label="Viewport" value={width} onChange={event => setWidth(event.target.value)}><option value="320">Small phone · 320</option><option value="411">Phone · 411</option><option value="900">Tablet · 900</option></select></label>
       <label><input type="checkbox" checked={reduced} onChange={event => setReduced(event.target.checked)} />Reduced motion</label>
     </header>
     <div className="showcase-preview"><iframe title="Interactive AndroClaw preview" src={`showcase.html?${source}`} style={{ width: Number(width) }} /></div>
