@@ -186,13 +186,17 @@ try {
   if (methods.has('browser.request')) {
     await page.evaluate("location.hash='#/workspace/browser'");
     await wait('browser status loaded', () => page.evaluate("!!document.querySelector('.browser-panel') && !document.querySelector('.browser-panel .inline-status')"));
-    try {
-      const status = await gateway.request('browser.request', { target: 'host', method: 'GET', path: '/', timeoutMs: 10000 });
+    let status;
+    try { status = await gateway.request('browser.request', { target: 'host', method: 'GET', path: '/', timeoutMs: 10000 }); }
+    catch (error) {
+      const diagnostic = String(error.message).toLowerCase();
+      record.browser = { unavailable: true, code: error.code || 'request-failed', diagnostics: ['disabled', 'not installed', 'not found', 'unsupported', 'executable', 'timeout'].filter(category=>diagnostic.includes(category)) };
+    }
+    if (status) {
       record.browser = { enabled: status.enabled, running: status.running, detected: !!(status.detectedBrowser || status.chosenBrowser), attachOnly: !!status.attachOnly };
       assert.equal(await page.evaluate(`document.querySelector('.browser-panel')?.textContent.includes(${JSON.stringify(status.running ? 'Running' : status.enabled ? 'Stopped' : 'Disabled in OpenClaw')})`), true);
       record.checks.push('Browser UI reflects the actual local engine status without launching or embedding page content');
-    } catch (error) {
-      record.browser = { unavailable: true, code: error.code || 'request-failed' };
+    } else {
       assert.equal(await page.evaluate("!!document.querySelector('.browser-panel .error')"), true, 'The product must expose the actual unavailable state');
       record.checks.push('Existing local browser API is unavailable and the UI exposes the error');
     }
