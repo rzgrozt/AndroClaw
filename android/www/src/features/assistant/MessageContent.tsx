@@ -1,4 +1,4 @@
-import { isValidElement, useState, type ReactNode } from 'react'
+import { isValidElement, memo, useState, type ReactNode } from 'react'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Copy } from 'lucide-react'
@@ -54,7 +54,7 @@ function CodeBlock({ children }: { children?: ReactNode }) {
   )
 }
 
-export function MessageContent({
+export const MessageContent = memo(function MessageContent({
   text,
   streaming = false,
 }: {
@@ -89,4 +89,4 @@ export function MessageContent({
       )}
     </div>
   )
-}
+})

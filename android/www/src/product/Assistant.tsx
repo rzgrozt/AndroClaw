@@ -3,6 +3,7 @@ import {
   Menu,
   Plus,
   ArrowUpRight,
+  ArrowDown,
   Compass,
   CalendarDays,
   Lightbulb,
@@ -45,6 +46,8 @@ export function Assistant() {
     bottom,
     scroller,
     onScroll,
+    showLatest,
+    jumpToLatest,
     session,
     choose,
     createSession,
@@ -113,11 +116,7 @@ export function Assistant() {
         onRename={renameConversation}
         onDelete={() => void deleteConversation()}
       />
-      <div
-        className="messages"
-        ref={scroller}
-        onScroll={onScroll}
-      >
+      <div className="messages" ref={scroller} onScroll={onScroll}>
         {history.loading && (
           <div className="conversation-loading" role="status">
             <span className="spinner" />
@@ -275,6 +274,12 @@ export function Assistant() {
         <div ref={bottom} />
       </div>
       <div className="composer-area">
+        {showLatest && (
+          <button className="jump-to-latest secondary" onClick={jumpToLatest}>
+            <ArrowDown size={15} aria-hidden="true" />
+            Jump to latest
+          </button>
+        )}
         {error && (
           <p className="error" role="alert">
             {error}

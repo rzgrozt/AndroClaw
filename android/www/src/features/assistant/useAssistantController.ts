@@ -5,6 +5,7 @@ import type { Message } from '../../lib/conversation'
 import { confirmAction } from '../../lib/confirmAction'
 import { useRoute } from '../../lib/router'
 import { parseProductRoute } from '../../app/navigation/routes'
+import { usePageActive } from '../../app/lifecycle/PageActivity'
 import { DraftRepository } from '../../state/drafts/draftRepository'
 import {
   useGateway,
@@ -18,6 +19,7 @@ import { AssistantService, type Session } from './assistant.service'
 const assistantService = new AssistantService(gateway)
 export function useAssistantController() {
   const connection = useGateway()
+  const active = usePageActive()
   const { path } = useRoute()
   const targetSession = parseProductRoute(path).sessionKey
   const [revision, setRevision] = useState(0)
@@ -43,6 +45,7 @@ export function useAssistantController() {
   const bottom = useRef<HTMLDivElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const follow = useRef(true)
+  const [showLatest, setShowLatest] = useState(false)
   const selectedRef = useRef(selected)
   selectedRef.current = selected
   const session = roster.data?.sessions.find((item) => item.key === selected)
@@ -56,8 +59,9 @@ export function useAssistantController() {
     [],
   )
   useEffect(() => {
-    if (follow.current) bottom.current?.scrollIntoView({ block: 'end' })
-  }, [history.messages, stream, tools])
+    if (active && follow.current)
+      bottom.current?.scrollIntoView({ block: 'end' })
+  }, [history.messages, stream, tools, active])
   function updateDraft(owner: string, update: (draft: Draft) => Draft) {
     const previous =
       owner === selectedRef.current ? draftRef.current : drafts.get(owner)
@@ -77,6 +81,8 @@ export function useAssistantController() {
   }
   const choose = useCallback(
     (key: string, suppliedDraft?: Draft) => {
+      follow.current = true
+      setShowLatest(false)
       const next = suppliedDraft || drafts.get(key)
       if (suppliedDraft) drafts.set(key, next)
       draftRef.current = next
@@ -154,6 +160,7 @@ export function useAssistantController() {
     setBusy(true)
     setError('')
     follow.current = true
+    setShowLatest(false)
     try {
       const key = selectedRef.current || (await createSession(outgoing))
       await deliver(key, outgoing)
@@ -255,7 +262,19 @@ export function useAssistantController() {
     scroller,
     onScroll: () => {
       const box = scroller.current
-      if (box) follow.current = box.scrollHeight - box.scrollTop - box.clientHeight < 100
+      if (box) {
+        const next = box.scrollHeight - box.scrollTop - box.clientHeight < 100
+        if (next !== follow.current) {
+          follow.current = next
+          setShowLatest(!next)
+        }
+      }
+    },
+    showLatest,
+    jumpToLatest: () => {
+      follow.current = true
+      setShowLatest(false)
+      bottom.current?.scrollIntoView({ block: 'end' })
     },
     session,
     choose,
