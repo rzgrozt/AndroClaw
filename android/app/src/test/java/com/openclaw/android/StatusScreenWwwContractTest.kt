@@ -301,7 +301,9 @@ internal class StatusScreenWwwContractTest {
         val setup = allSources.entries.single { it.key.endsWith("screens/Setup.tsx") }.value
         val setupStarts = Regex("""bridge\.call\('startRun'[^)]*\)""").findAll(setup).map { it.value }.toList()
         assertEquals(listOf("bridge.call('startRun', SETUP_KIND, false)"), setupStarts)
-        val consumer = allSources.entries.single { it.key.endsWith("product/Onboarding.tsx") }.value
+        val consumerPage = allSources.entries.single { it.key.endsWith("product/Onboarding.tsx") }.value
+        assertTrue(consumerPage.contains("useOnboardingController()"))
+        val consumer = allSources.entries.single { it.key.endsWith("features/onboarding/useOnboardingController.ts") }.value
         val consumerStarts = Regex("""bridge\.call\('startRun'[^)]*\)""").findAll(consumer).map { it.value }.toList()
         assertTrue(consumerStarts.isNotEmpty())
         assertTrue(
@@ -315,7 +317,8 @@ internal class StatusScreenWwwContractTest {
                 !it.endsWith("SettingsStatus.tsx") &&
                     !it.endsWith("bridge.ts") &&
                     !it.endsWith("screens/Setup.tsx") &&
-                    !it.endsWith("product/Onboarding.tsx")
+                    !it.endsWith("product/Onboarding.tsx") &&
+                    !it.endsWith("features/onboarding/useOnboardingController.ts")
             }
         assertEquals(emptyList<String>(), others.filterValues { it.contains("'startRun'") }.keys.toList())
     }

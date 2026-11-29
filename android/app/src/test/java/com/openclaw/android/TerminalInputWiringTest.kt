@@ -255,7 +255,10 @@ internal class TerminalInputWiringTest {
 
     @Test
     fun `consumer onboarding never opens or types into a terminal`() {
-        val source = File("../www/src/product/Onboarding.tsx").readText()
+        val page = File("../www/src/product/Onboarding.tsx").readText()
+        assertTrue(page.contains("useOnboardingController()"))
+        val controller = File("../www/src/features/onboarding/useOnboardingController.ts").readText()
+        val source = page + controller
         assertFalse(source.contains("showTerminal"))
         assertFalse(source.contains("writeCommandToTerminal"))
         assertTrue(source.contains("startRun"))
