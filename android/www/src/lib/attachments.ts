@@ -7,7 +7,7 @@ export interface Attachment {
   sizeBytes: number
   preview?: string
 }
-export interface Draft { text: string; attachments: Attachment[]; model?: string }
+export interface Draft { text: string; attachments: Attachment[]; model?: string; deliveryId?: string }
 export interface AttachmentPolicy { maxBytes: number; maxImageBytes: number }
 export const emptyDraft = (): Draft => ({ text: '', attachments: [] })
 export const MAX_DRAFT_BYTES = 24 * 1024 * 1024

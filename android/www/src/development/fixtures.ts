@@ -2,6 +2,7 @@ import type { EventFrame } from '@openclaw/gateway-client/browser'
 import type { AssistantClient } from '../features/assistant/assistant.service'
 import type { ChatHistory } from '../lib/conversation'
 import { gateway } from '../lib/gateway'
+import { approvals } from '../lib/approvals'
 
 export const scenarios = ['Conversation', 'Long Markdown', 'Streaming', 'Tool execution', 'Approval required', 'Failed tool', 'Offline', 'Reconnecting', 'Scheduled results', 'Provider failure', 'Empty memory', 'Populated memory', 'Large file list', 'Interrupted onboarding'] as const
 export type Scenario = typeof scenarios[number]
@@ -34,9 +35,10 @@ export class MockGateway implements AssistantClient {
     gateway.epoch++
     window.dispatchEvent(new Event('androclaw:gateway'))
     this.emit('androclaw.reconnected', {})
+    if (gateway.status === 'ready') void approvals.refresh()
   }
   disconnect = () => { gateway.status = 'offline'; window.dispatchEvent(new Event('androclaw:gateway')) }
-  supported = (method: string) => ['sessions.fork', 'sessions.messages.subscribe', 'sessions.messages.unsubscribe', 'agents.files.get', 'agents.files.list', 'skills.status'].includes(method)
+  supported = (method: string) => ['sessions.fork', 'sessions.messages.subscribe', 'sessions.messages.unsubscribe', 'agents.files.get', 'agents.files.list', 'skills.status', 'exec.approval.list', 'exec.approval.resolve'].includes(method)
   async request<T = unknown>(method: string, params: unknown = {}): Promise<T> {
     const input = params as Record<string, unknown>
     if (gateway.status !== 'ready') throw new Error('Development fixture: assistant is offline.')
@@ -63,6 +65,7 @@ export class MockGateway implements AssistantClient {
     }
     if (method === 'sessions.patch') { if (typeof input.model === 'string') this.model = input.model; return {} as T }
     if (method === 'sessions.messages.subscribe' || method === 'sessions.messages.unsubscribe') return {} as T
+    if (method === 'exec.approval.resolve') return {} as T
     if (method === 'chat.abort') { this.history.inFlightRun = undefined; this.emit('chat', { sessionKey: input.sessionKey, runId: input.runId, state: 'aborted' }); return {} as T }
     if (method === 'chat.send') {
       const runId = crypto.randomUUID()

@@ -9,7 +9,7 @@ test('session drafts survive UI recreation without persisting attachments or can
   const disk = storage(), drafts = new DraftRepository(disk);
   const file = { id: 'attachment', content: 'PRIVATE_FILE_BYTES', fileName: 'private-name', sizeBytes: 42 };
   drafts.set('a', { text: 'First draft', attachments: [file] });
-  drafts.set('', { text: 'New conversation', model: 'provider/model', attachments: [] });
+  drafts.set('', { text: 'New conversation', model: 'provider/model', deliveryId: 'pending-delivery', attachments: [] });
   assert.equal(drafts.otherAttachmentBytes(''), 42);
   assert.doesNotMatch(disk.getItem(DRAFT_STORAGE_KEY), /PRIVATE_FILE_BYTES|private-name/);
   const restored = new DraftRepository(disk);
@@ -17,6 +17,7 @@ test('session drafts survive UI recreation without persisting attachments or can
   assert.deepEqual(restored.get('a').attachments, []);
   assert.match(restored.notice('a'), /Select the original attachments/);
   assert.equal(restored.get('').model, 'provider/model');
+  assert.equal(restored.get('').deliveryId, 'pending-delivery');
   restored.remove('a');
   assert.equal(new DraftRepository(disk).get('a').text, '');
 });

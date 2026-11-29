@@ -9,7 +9,7 @@ interface Storage {
   getItem(key: string): string | null
   setItem(key: string, value: string): void
 }
-interface SavedDraft { text: string; model?: string; hadAttachments: boolean }
+interface SavedDraft { text: string; model?: string; deliveryId?: string; hadAttachments: boolean }
 
 /** A bounded text cache, never a transcript store. Attachment bytes stay in memory. */
 export class DraftRepository {
@@ -31,7 +31,8 @@ export class DraftRepository {
         const [key, value] = entry as [unknown, Partial<SavedDraft> | null]
         if (typeof key !== 'string' || key.length > 2048 || !value || typeof value.text !== 'string' || value.text.length > MAX_TEXT) continue
         const model = typeof value.model === 'string' && value.model.length <= 512 ? value.model : undefined
-        this.drafts.set(key, { text: value.text, attachments: [], model })
+        const deliveryId = typeof value.deliveryId === 'string' && /^[a-zA-Z0-9-]{1,128}$/.test(value.deliveryId) ? value.deliveryId : undefined
+        this.drafts.set(key, { text: value.text, attachments: [], model, deliveryId })
         if (value.hadAttachments) this.notices.set(key, 'Draft text restored. Select the original attachments again before sending.')
       }
     } catch { this.storageFailed = true }
@@ -59,7 +60,7 @@ export class DraftRepository {
   private persist(): void {
     try {
       const entries = [...this.drafts].filter(([, value]) => value.text || value.attachments.length || value.model)
-        .map(([key, value]) => [key, { text: value.text, model: value.model, hadAttachments: value.attachments.length > 0 || this.notices.has(key) }])
+        .map(([key, value]) => [key, { text: value.text, model: value.model, deliveryId: value.deliveryId, hadAttachments: value.attachments.length > 0 || this.notices.has(key) }])
       const raw = JSON.stringify(entries)
       if (entries.length > MAX_SAVED_DRAFTS || raw.length > MAX_SERIALIZED) throw new Error('Draft storage limit')
       this.storage.setItem(DRAFT_STORAGE_KEY, raw)

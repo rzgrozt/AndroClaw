@@ -52,7 +52,7 @@ export class AssistantService {
     const message = outgoing.text.trim()
     const signature = JSON.stringify({ message, files: outgoing.attachments.map(file => file.id) })
     const saved = this.pending.get(sessionKey)
-    const delivery = saved?.signature === signature ? saved : { signature, key: this.newId() }
+    const delivery = saved?.signature === signature ? saved : { signature, key: outgoing.deliveryId || this.newId() }
     this.pending.set(sessionKey, delivery)
     const result = await this.client.request<{ runId?: string }>('chat.send', {
       sessionKey, message, idempotencyKey: delivery.key,

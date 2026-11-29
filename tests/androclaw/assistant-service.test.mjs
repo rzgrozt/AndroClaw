@@ -20,6 +20,9 @@ test('uncertain delivery retries once with the same key, independent of other se
   await service.send('a', { ...draft, text: 'Changed' });
   assert.notEqual(calls[2].params.idempotencyKey, calls[3].params.idempotencyKey);
   assert.equal(calls[0].params.message, 'Hello');
+  const recreated = new AssistantService({ request: async (method, params) => { calls.push({ method, params }); return {}; } });
+  await recreated.send('a', { ...draft, deliveryId: 'persisted-delivery' });
+  assert.equal(calls.at(-1).params.idempotencyKey, 'persisted-delivery');
 });
 
 test('branching cannot deliver until guarded permissions are applied; explicit default resets use null', async () => {

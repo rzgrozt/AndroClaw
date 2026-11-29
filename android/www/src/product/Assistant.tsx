@@ -49,9 +49,15 @@ export function Assistant() {
   }), [])
   useEffect(() => { if (follow.current) bottom.current?.scrollIntoView({ block: 'end' }) }, [history.messages, stream, tools])
   function updateDraft(owner: string, update: (draft: Draft) => Draft) {
+    const previous = owner === selectedRef.current ? draftRef.current : drafts.get(owner)
+    let next = update(previous)
+    if (next.text !== previous.text || next.attachments.map(file => file.id).join() !== previous.attachments.map(file => file.id).join()) {
+      next = { ...next, deliveryId: undefined }
+    }
+    drafts.set(owner, next)
     if (owner === selectedRef.current) {
-      const next = update(draftRef.current); drafts.set(owner, next); draftRef.current = next; setDraft(next)
-    } else drafts.set(owner, update(drafts.get(owner)))
+      draftRef.current = next; setDraft(next)
+    }
   }
   const choose = useCallback((key: string, suppliedDraft?: Draft) => {
     const next = suppliedDraft || drafts.get(key)
@@ -70,7 +76,10 @@ export function Assistant() {
   }, [choose])
   async function createSession(initialDraft?: Draft): Promise<string> {
     const created = await assistantService.create()
-    choose(created.key, initialDraft); setRevision(value => value + 1); return created.key
+    const movingNewDraft = !!initialDraft && !selectedRef.current
+    choose(created.key, initialDraft)
+    if (movingNewDraft) drafts.remove('')
+    setRevision(value => value + 1); return created.key
   }
   async function deliver(key: string, outgoing: Draft, guarded = false) {
     if (outgoing.model !== undefined) await assistantService.setModel(key, outgoing.model)
@@ -79,11 +88,15 @@ export function Assistant() {
     if (selectedRef.current === key) { history.trackRun(key, sent.runId || ''); setRevision(value => value + 1) }
   }
   async function send() {
-    const outgoing = draftRef.current
+    let outgoing = draftRef.current
     const message = outgoing.text.trim()
     if ((!message && !outgoing.attachments.length) || busy || runId || connection.status !== 'ready') return
     if (drafts.needsAttachments(selectedRef.current)) {
       setError('Select the original attachments again before sending, or clear this draft to write a new message.'); return
+    }
+    if (!outgoing.deliveryId) {
+      updateDraft(selectedRef.current, current => ({ ...current, deliveryId: crypto.randomUUID() }))
+      outgoing = draftRef.current
     }
     setBusy(true); setError(''); follow.current = true
     try {
