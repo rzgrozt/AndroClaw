@@ -93,3 +93,5 @@ Keep execution token-efficient: inspect concise CI status and failure excerpts; 
 - [ ] Resolve the cloud conversation tool-final-response timeout. The approval and reload-recovery checks passed; backup acceptance was not reached in this run. Diagnostic retry runs independent device scenarios and native ABI fixtures.
 
 Current overall estimate: about 61%. Interrupted setup, resource/network failure recovery, backup round trips, safe updates, and physical-device/cloud-account gates remain open.
+
+Saved-credential removal is implemented for the main assistant using owner-bound `models.authLogout`, explicit saved profile IDs or API-key selection, canonical status refresh, and the shared confirmation sheet. Endpoint/model choices remain configured; external credential sources are reported truthfully. Validation is pending on a separate CI branch. Contract source: OpenClaw v2026.10.2 gateway schema and Control UI profile-actions controller.

@@ -21,4 +21,5 @@ for script in run-native-fixtures.mjs run-conversation.mjs run-backup-relocation
     node "tests/androclaw/$script" || failed=1
 done
 node tests/androclaw/run-runtime-recovery.mjs /tmp/androclaw-ci-runtime || failed=1
+node tests/androclaw/run-ci-provider-disconnect.mjs || failed=1
 exit "$failed"

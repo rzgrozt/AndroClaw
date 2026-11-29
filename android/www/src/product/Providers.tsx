@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { motion } from 'motion/react'
-import { ArrowRight, ArrowUpRight, Network, CircleDot, Shuffle } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Network, CircleDot, Shuffle, LogOut } from 'lucide-react'
 import { gateway } from '../lib/gateway'
+import { confirmAction } from '../lib/confirmAction'
 import { providerLogin } from '../lib/providerAuth'
 import { endpointUrl, modelReference, applyAndVerifyModel, type ProviderConfig } from '../lib/providerConnection'
 import type { AuthOption } from '../lib/providerLogin'
@@ -9,7 +10,7 @@ import { useGateway, useResource, errorText, type Model } from './hooks'
 import { ProviderSignIn } from './ProviderSignIn'
 
 interface Capability { provider: string; apiKeySupported: boolean; loginOptions?: AuthOption[] }
-interface AuthStatus { providers: { provider: string; status?: string; profiles?: { id: string; status?: string }[] }[]; providerCapabilities: Capability[] }
+interface AuthStatus { providers: { provider: string; status?: string; profiles?: { profileId: string; status?: string }[] }[]; providerCapabilities: Capability[] }
 const brands: Record<string, { name: string; symbol: string; description: string }> = {
   openai: { name: 'OpenAI', symbol: 'O', description: 'ChatGPT sign-in or API key' },
   anthropic: { name: 'Anthropic', symbol: 'A', description: 'Claude with an API key' },
@@ -99,7 +100,21 @@ export function Providers({ onVerified }: { onVerified?: () => void }) {
       setRevision(value => value + 1)
     })
   }
+  async function disconnect(providerId: string) {
+    const name = brands[providerId]?.name || (providerId === 'openai-codex' ? 'ChatGPT / Codex' : providerId === 'androclaw-custom' ? 'Custom server' : providerId)
+    if (disabled || !await confirmAction({ title: `Remove ${name} credentials?`, description: 'Remove this provider’s saved sign-in and API keys for your main assistant. Models using those credentials may stop working until you connect again. Provider-side accounts and environment-supplied credentials require management at their source.', confirmLabel: 'Remove credentials', destructive: true })) return
+    await perform(async signal => {
+      const profiles = auth.data?.providers.find(item => item.provider === providerId)?.profiles?.map(item => item.profileId).filter(Boolean) || []
+      await gateway.request('models.authLogout', { provider: providerId, agentId: 'main', ...(profiles.length ? { profileIds: profiles } : { credentialType: 'api_key' }) }, { signal })
+      const latest = await gateway.request<AuthStatus>('models.authStatus', { agentId: 'main' }, { signal })
+      const remaining = latest.providers.find(item => item.provider === providerId)
+      const available = !!remaining && ((remaining.profiles?.length || 0) > 0 || ['ok', 'static', 'expiring'].includes(remaining.status || ''))
+      setKey(''); setStage('choose'); setRevision(value => value + 1)
+      setNotice(available ? 'OpenClaw still reports credentials for this provider. Review its authentication source before considering it disconnected.' : 'Saved credentials removed. Connect another provider or sign in again to use its models.')
+    })
+  }
   function invalidateModel(value: string) { setModel(value); setManualModel(''); setVerifiedModel(''); setNotice(''); setError('') }
+  const savedConnections = auth.data?.providers.filter(item => (item.profiles?.length || 0) > 0 || ['ok', 'static', 'expiring'].includes(item.status || '')) || []
   const credentialSaved = auth.data?.providers.some(item => item.provider === actualProvider && ['ok', 'static', 'expiring'].includes(item.status || ''))
   return <motion.div key={stage} className="provider-setup" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .2 }}>
     {connection.status !== 'ready' && <div className="connection-banner" role="status"><span className="spinner" /><span>Reconnecting to your local assistant. Your place is saved.</span></div>}
@@ -108,6 +123,7 @@ export function Providers({ onVerified }: { onVerified?: () => void }) {
       {auth.pending && <div className="inline-status" role="status"><span className="spinner" />Loading supported providers…</div>}
       {auth.error && <div className="error" role="alert"><p>Couldn’t load providers. Check the local connection and try again.</p><button className="text-button" onClick={() => setRevision(value => value + 1)}>Reload providers</button></div>}
       {options.some(item => !known.includes(item.provider)) && <details className="other-providers"><summary>More providers</summary><div className="provider-list">{options.filter(item => !known.includes(item.provider)).map(item => <button className="provider-list-row" key={item.provider} disabled={disabled} onClick={() => choose(item.provider)}><span>{item.provider}</span><ArrowRight size={16} aria-hidden="true" /></button>)}</div></details>}
+      {!onVerified && savedConnections.length > 0 && <details className="other-providers"><summary>Manage saved connections</summary>{gateway.supported('models.authLogout') ? <div className="provider-list">{savedConnections.map(item => <button className="provider-list-row" key={item.provider} disabled={disabled} onClick={() => void disconnect(item.provider)}><span>Remove {brands[item.provider]?.name || (item.provider === 'openai-codex' ? 'ChatGPT / Codex' : item.provider === 'androclaw-custom' ? 'Custom server' : item.provider)} credentials</span><LogOut size={16} aria-hidden="true" /></button>)}</div> : <p className="fine-print">This engine cannot remove saved accounts from this screen.</p>}</details>}
       <p className="fine-print provider-privacy">Your credentials stay with OpenClaw on this phone. Cloud providers receive the prompts and context you send.</p>
     </> : <>
       <div className="chosen-provider"><ProviderMark id={provider} /><div><strong>{brand.name}</strong><span>{stage === 'credentials' ? 'Connect your account' : 'Choose and verify a model'}</span></div><button className="text-button" disabled={disabled} onClick={() => { setStage('choose'); setKey(''); setError(''); setNotice('') }}>Change</button></div>
@@ -136,8 +152,8 @@ export function Providers({ onVerified }: { onVerified?: () => void }) {
         {verifiedModel !== targetModel || !verifiedModel ? <button className="primary wide" disabled={disabled || !targetModel} onClick={() => void verify()}>{busy ? 'Testing connection…' : 'Use model and test'}<ArrowRight size={16} aria-hidden="true" /></button> : onVerified ? <button className="primary wide" onClick={onVerified}>Continue with this model <ArrowRight size={16} aria-hidden="true" /></button> : <p className="verified-connection" role="status"><span>✓</span>Default model verified and saved</p>}
         <button className="text-button" disabled={disabled} onClick={() => { setStage('credentials'); setError(''); setNotice('') }}>Change sign-in or API key</button>
       </>}
+    </>}
       {notice && <p className={verifiedModel === targetModel && verifiedModel ? 'notice' : 'inline-status'} role="status">{busy && <span className="spinner" />}{notice}</p>}
       {error && <div className="error" role="alert"><strong>Let’s try that again</strong><p>{error}</p>{stage === 'model' && <p className="fine-print">Your model choice is saved, but access has not been verified. Change the model or credentials and test again.</p>}</div>}
-    </>}
   </motion.div>
 }
