@@ -7,7 +7,7 @@ assert.equal(process.env.GITHUB_ACTIONS, 'true');
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1280, height: 1100 } });
 const errors = [], external = [];
-const record = { checks: [], ok: false };
+const record = { checks: [], ok: false, previewTimings: { primaryNavigationMs: [] } };
 page.on('pageerror', error => errors.push(error.message));
 await page.route('**/*', route => {
   if (new URL(route.request().url()).hostname !== '127.0.0.1') { external.push(route.request().url()); return route.abort(); }
@@ -20,12 +20,16 @@ async function viewport(width) {
 }
 
 try {
+  const openedAt = performance.now();
   await page.goto('http://127.0.0.1:5173/showcase.html');
   const frame = page.frameLocator('iframe');
   await frame.getByRole('navigation', { name: 'Main navigation' }).waitFor();
+  record.previewTimings.shellReadyMs = Math.round(performance.now() - openedAt);
   for (const destination of ['Activity', 'Mind', 'Workspace', 'Assistant']) {
+    const beganAt = performance.now();
     await frame.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: destination, exact: true }).click();
     await frame.locator(`[data-destination="${destination.toLowerCase()}"]`).waitFor({ state: 'visible' });
+    record.previewTimings.primaryNavigationMs.push({ destination, ms: Math.round(performance.now() - beganAt) });
   }
   record.checks.push('All four primary destinations render through the actual application shell');
   await frame.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Workspace', exact: true }).click();
@@ -111,6 +115,16 @@ try {
     await frame.locator('body').screenshot({ path: `artifacts/qa/showcase-${theme}.png` });
   }
   record.checks.push('Light/dark and 320px phone preview stay within the viewport');
+  await frame.locator('html').evaluate(element => { element.style.fontSize = '150%'; });
+  for (const destination of ['Activity', 'Mind', 'Workspace', 'Assistant']) {
+    await frame.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: destination, exact: true }).click();
+    await frame.locator(`[data-destination="${destination.toLowerCase()}"]`).waitFor({ state: 'visible' });
+    assert.equal(await frame.locator(`[data-destination="${destination.toLowerCase()}"]`).evaluate(element=>element.scrollWidth<=element.clientWidth+1), true, `${destination} must fit at 150% CSS text size`);
+    assert.equal(await frame.locator('.bottom-nav').evaluate(element=>element.scrollWidth<=element.clientWidth+1), true);
+  }
+  await frame.locator('html').evaluate(element => { element.style.removeProperty('font-size'); });
+  record.checks.push('All primary destinations and navigation fit the narrow preview at 150% CSS text size');
+
   await page.getByLabel('Scenario', { exact: true }).selectOption('Offline');
   await frame.locator('.offline-note').waitFor();
   assert.equal(await frame.getByRole('button', { name: 'Send message', exact: true }).isDisabled(), true);
