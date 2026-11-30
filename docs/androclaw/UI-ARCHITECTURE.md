@@ -30,6 +30,7 @@ flowchart TD
 | Reads and cancellation | `product/hooks.ts`, `state/resources/resourceView.ts`, `app/lifecycle/PageActivity.tsx`. Epoch/method/parameter ownership prevents stale data crossing resources. |
 | Schedules / results | `features/activity`: canonical service, recurrence conversion, controller and shared fields. No frontend scheduler. |
 | Memory files | `features/mind/useMindController.ts`, existing scoped file methods, explicit whole-file save/clear. |
+| Background check-ins | Mind heartbeat service/status disclosure: actual latest event and explicitly acknowledged process-scoped controls. |
 | Assistants / skills / channels / browser | Corresponding feature controllers/services. The engine remains authoritative; unsupported methods and real failures remain visible. |
 | Workspace paths / file previews | Typed routes and `features/workspace/useWorkspaceFiles.ts`; preview generations and folder/agent ownership discard late results. |
 | Appearance | Existing persistent `lib/appearance.ts`, semantic CSS tokens and system preference handling. |
