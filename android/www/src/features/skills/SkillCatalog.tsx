@@ -1,14 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
-import { Puzzle, Search, ChevronDown } from 'lucide-react'
-import { gateway } from '../../lib/gateway'
-import { useGateway, useResource, errorText } from '../../product/hooks'
+import { useState } from 'react'
+import { Puzzle, Search, ChevronDown, Download } from 'lucide-react'
 import { EmptyState, Switch } from '../../product/ui/Primitives'
-import {
-  setSkillEnabled,
-  waitForSkillPreference,
-  type Skill,
-} from './skills.service'
-import { usePageActive } from '../../app/lifecycle/PageActivity'
+import { useSkillsController } from './useSkillsController'
 
 export function SkillCatalog({
   agentId,
@@ -18,55 +11,22 @@ export function SkillCatalog({
   query?: string
 }) {
   const [search, setSearch] = useState('')
-  const [revision, setRevision] = useState(0)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const pending = useRef(false)
-  const connection = useGateway()
-  const active = usePageActive()
-  const mutation = useRef<AbortController | null>(null)
-  useEffect(
-    () => () => mutation.current?.abort(),
-    [agentId, active, connection.epoch],
-  )
-  const resource = useResource<{ skills?: Skill[] }>(
-    'skills.status',
-    { agentId },
-    revision,
-  )
+  const {
+    connection,
+    resource,
+    operation,
+    canUpdate,
+    canInstall,
+    toggle,
+    install,
+    retry,
+  } = useSkillsController(agentId)
+  const { busy, error, notice } = operation
   const filter = (query ?? search).toLowerCase()
   const skills =
     resource.data?.skills?.filter((skill) =>
       `${skill.name} ${skill.description || ''}`.toLowerCase().includes(filter),
     ) || []
-  const canUpdate =
-    connection.status === 'ready' && connection.supported('skills.update')
-  async function toggle(skill: Skill) {
-    if (!skill.skillKey || !canUpdate || pending.current) return
-    pending.current = true
-    setBusy(true)
-    setError('')
-    const controller = new AbortController()
-    mutation.current = controller
-    try {
-      const enabled = !!skill.disabled
-      await setSkillEnabled(gateway, skill.skillKey, enabled)
-      await waitForSkillPreference(
-        gateway,
-        agentId,
-        skill.skillKey,
-        enabled,
-        controller.signal,
-      )
-      if (controller.signal.aborted) return
-      setRevision((value) => value + 1)
-    } catch (cause) {
-      if (!controller.signal.aborted) setError(errorText(cause))
-    } finally {
-      pending.current = false
-      setBusy(false)
-    }
-  }
   return (
     <section className="skill-catalog">
       <div className="section-heading">
@@ -100,21 +60,19 @@ export function SkillCatalog({
       )}
       {(resource.status === 'error' || error) &&
         connection.status === 'ready' && (
-          <button
-            className="text-button"
-            disabled={busy}
-            onClick={() => {
-              setError('')
-              setRevision((value) => value + 1)
-            }}
-          >
+          <button className="text-button" disabled={busy} onClick={retry}>
             Retry loading skills
           </button>
         )}
       {busy && (
         <p className="inline-status" role="status">
           <span className="spinner" />
-          Updating skill preference…
+          {operation.label}
+        </p>
+      )}
+      {notice && (
+        <p className="notice" role="status">
+          {notice}
         </p>
       )}
       {resource.refreshing && (
@@ -140,15 +98,30 @@ export function SkillCatalog({
             <span
               className={`tag ${skill.disabled || !skill.eligible ? 'quiet' : ''}`}
             >
-              {skill.disabled
-                ? 'Disabled'
-                : skill.eligible
-                  ? 'Available'
-                  : 'Needs setup'}
+              {skill.platformIncompatible
+                ? 'Different platform'
+                : skill.blockedByAllowlist || skill.blockedByAgentFilter
+                  ? 'Restricted'
+                  : skill.disabled
+                    ? 'Disabled'
+                    : skill.eligible
+                      ? 'Available'
+                      : 'Needs setup'}
             </span>
             <ChevronDown size={15} aria-hidden="true" />
           </summary>
           <p>{skill.description || 'No description supplied by this skill.'}</p>
+          {skill.source && (
+            <p className="fine-print">
+              Source: {skill.bundled ? 'Bundled with OpenClaw' : skill.source}
+            </p>
+          )}
+          {(skill.blockedByAllowlist || skill.blockedByAgentFilter) && (
+            <p className="fine-print">
+              Restricted by the engine’s skill policy for this assistant.
+            </p>
+          )}
+
           {skill.missing &&
             Object.entries(skill.missing)
               .filter(([, values]) => values?.length)
@@ -157,6 +130,7 @@ export function SkillCatalog({
                   {(
                     {
                       bins: 'Missing programs',
+                      anyBins: 'Missing alternative programs',
                       env: 'Required environment settings',
                       config: 'Required configuration',
                       os: 'Required platform',
@@ -165,13 +139,44 @@ export function SkillCatalog({
                   : {values?.join(', ')}
                 </p>
               ))}
+          {canInstall &&
+            !skill.platformIncompatible &&
+            !skill.blockedByAllowlist &&
+            !skill.blockedByAgentFilter &&
+            !!(
+              (skill.missing?.bins?.length || 0) +
+              (skill.missing?.anyBins?.length || 0)
+            ) &&
+            skill.install?.map((installer) => (
+              <button
+                className="text-button"
+                key={installer.id}
+                disabled={busy || resource.refreshing}
+                onClick={() => void install(skill, installer)}
+              >
+                <Download size={15} />
+                {installer.label || 'Install declared dependencies'}
+              </button>
+            ))}
+          <button
+            className="text-button"
+            disabled={
+              busy ||
+              resource.pending ||
+              resource.refreshing ||
+              connection.status !== 'ready'
+            }
+            onClick={retry}
+          >
+            Refresh availability
+          </button>
           {canUpdate && skill.skillKey && (
             <div className="skill-preference">
               <span>
                 <b>Use this skill</b>
                 <small>
                   This preference applies across assistants. Dependencies still
-                  need to be available.
+                  need to be available. Workspace restrictions still apply.
                 </small>
               </span>
               <Switch
