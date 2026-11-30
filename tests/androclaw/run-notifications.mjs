@@ -124,7 +124,7 @@ try {
   await gateway.request('exec.approval.resolve', { id: second.approval.id, decision: 'allow-once' });
   await wait('background final reply notification', () => hasNotice('replies', 'replies:' + digest(second.session)));
   await tapNotice('Assistant replies');
-  await wait('conversation deep link', async () => await key() === second.session && await app.evaluate('location.hash === "#/assistant"'));
+  await wait('conversation deep link', async () => await key() === second.session && await app.evaluate(`(()=>{const route=location.hash.slice(1).split('?');return route[0]==='/assistant'&&new URLSearchParams(route[1]||'').get('session')===${JSON.stringify(second.session)}})()`));
   await wait('canonical reply rendered after navigation', () => app.evaluate('document.querySelector(".assistant-screen")?.innerText.includes("MOCK-FINAL")'));
   checked('actual completed tool turn posts one private reply alert and its Android tap opens the canonical conversation');
   await app.native('notificationPreferences', { quietEnabled: true, quietStart: 0, quietEnd: 0 });

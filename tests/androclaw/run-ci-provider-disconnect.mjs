@@ -24,6 +24,7 @@ try {
   await wait(()=>page.evaluate("[...document.querySelectorAll('summary')].some(e=>e.textContent==='Manage saved connections')"));
   await page.evaluate("[...document.querySelectorAll('summary')].find(e=>e.textContent==='Manage saved connections').parentElement.open=true");
   await click('Remove Custom server credentials'); await click('Cancel');
+  await wait(()=>page.evaluate("!document.querySelector('[role=alertdialog]') && !document.querySelector('[role=dialog]')"));
   assert.equal((await gateway.request('config.get')).config.models.providers['androclaw-custom'].apiKey,before.models.providers['androclaw-custom'].apiKey);
   record.checks.push('Cancelling removal preserves the saved key');
   await click('Remove Custom server credentials'); await click('Remove credentials');

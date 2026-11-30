@@ -84,6 +84,9 @@ Dispatch `Android Build` on `codex/androclaw` with `device_tests=true` and
   conversation/approval/recovery/input journeys, a UI-refactor journey and
   small/large layout checks across all five destinations including Settings;
   canonical workspace previews, skill preferences, schedule edits and API availability.
+  Existing native notification delivery/deep-link checks and confirmed provider
+  credential removal also run; credential removal is last because it deliberately
+  disconnects the isolated mock provider.
 
 The existing `runtime` suite remains separately selectable. Its backup/runtime
 issues are not repaired as part of this UI workflow. Each run records current
