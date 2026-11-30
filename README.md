@@ -152,7 +152,9 @@ The development-only interactive showcase covers normal and unavailable states.
 See the [frontend guide](docs/androclaw/UI-DEVELOPMENT.md),
 [architecture](docs/androclaw/UI-ARCHITECTURE.md),
 [capability inventory](docs/androclaw/UI-CAPABILITIES.md) and
-[verification report](docs/androclaw/UI-TEST-REPORT.md). Builds and emulators run
+[verification report](docs/androclaw/UI-TEST-REPORT.md). The
+[acceptance audit](docs/androclaw/UI-ACCEPTANCE.md) separates verified behavior,
+pending checks and platform limits. Builds and emulators run
 on GitHub Actions. These changes are not
 included in the published 0.1.2 APK described above.
 
