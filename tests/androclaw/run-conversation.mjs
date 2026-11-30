@@ -138,8 +138,8 @@ try {
   try {
     if (gateway.hello.features.methods.includes('logs.tail')) {
       const tail = await gateway.request('logs.tail', { limit: 200, maxBytes: 60000 });
-      const lines = (tail.lines || []).filter(line => /approval|sqlite/i.test(line));
-      record.failure.engineDiagnostics = [...new Set(lines.flatMap(line => line.match(/SQLITE_[A-Z_]+|EACCES|EPERM|ENOENT|exec\.approval\.[A-Za-z]+|approval[-_][a-z-]+|\bunauthorized\b|\binsufficient scope\b|\btimeout\b/gi) || []))];
+      const lines = (tail.lines || []).filter(line => /approval|sqlite|auth|scope|origin|pair|connect/i.test(line));
+      record.failure.engineDiagnostics = [...new Set(lines.flatMap(line => line.match(/SQLITE_[A-Z_]+|EACCES|EPERM|ENOENT|exec\.approval\.[A-Za-z]+|approval[-_][a-z-]+|\bunauthorized\b|\binsufficient scope\b|\btimeout\b|\bdevice identity\b|\bpairing required\b|\bnot paired\b|\borigin not allowed\b|\bsignature invalid\b|\btoken mismatch\b|\brate limit\b|\bmissing scope\b/gi) || []))];
     }
   } catch { record.failure.engineDiagnostics = ['log-tail-unavailable']; }
   throw error;
