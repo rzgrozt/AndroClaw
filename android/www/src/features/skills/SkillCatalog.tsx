@@ -1,9 +1,14 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Puzzle, Search, ChevronDown } from 'lucide-react'
 import { gateway } from '../../lib/gateway'
 import { useGateway, useResource, errorText } from '../../product/hooks'
 import { EmptyState, Switch } from '../../product/ui/Primitives'
-import { setSkillEnabled, type Skill } from './skills.service'
+import {
+  setSkillEnabled,
+  waitForSkillPreference,
+  type Skill,
+} from './skills.service'
+import { usePageActive } from '../../app/lifecycle/PageActivity'
 
 export function SkillCatalog({
   agentId,
@@ -18,6 +23,12 @@ export function SkillCatalog({
   const [error, setError] = useState('')
   const pending = useRef(false)
   const connection = useGateway()
+  const active = usePageActive()
+  const mutation = useRef<AbortController | null>(null)
+  useEffect(
+    () => () => mutation.current?.abort(),
+    [agentId, active, connection.epoch],
+  )
   const resource = useResource<{ skills?: Skill[] }>(
     'skills.status',
     { agentId },
@@ -35,11 +46,22 @@ export function SkillCatalog({
     pending.current = true
     setBusy(true)
     setError('')
+    const controller = new AbortController()
+    mutation.current = controller
     try {
-      await setSkillEnabled(gateway, skill.skillKey, !!skill.disabled)
+      const enabled = !!skill.disabled
+      await setSkillEnabled(gateway, skill.skillKey, enabled)
+      await waitForSkillPreference(
+        gateway,
+        agentId,
+        skill.skillKey,
+        enabled,
+        controller.signal,
+      )
+      if (controller.signal.aborted) return
       setRevision((value) => value + 1)
     } catch (cause) {
-      setError(errorText(cause))
+      if (!controller.signal.aborted) setError(errorText(cause))
     } finally {
       pending.current = false
       setBusy(false)
@@ -76,8 +98,30 @@ export function SkillCatalog({
           {error || resource.error}
         </p>
       )}
-      {resource.status === 'error' && connection.status === 'ready' && <button className="text-button" onClick={() => setRevision(value => value + 1)}>Retry loading skills</button>}
-      {resource.refreshing && <p className="fine-print" role="status">Refreshing skill availability…</p>}
+      {(resource.status === 'error' || error) &&
+        connection.status === 'ready' && (
+          <button
+            className="text-button"
+            disabled={busy}
+            onClick={() => {
+              setError('')
+              setRevision((value) => value + 1)
+            }}
+          >
+            Retry loading skills
+          </button>
+        )}
+      {busy && (
+        <p className="inline-status" role="status">
+          <span className="spinner" />
+          Updating skill preference…
+        </p>
+      )}
+      {resource.refreshing && (
+        <p className="fine-print" role="status">
+          Refreshing skill availability…
+        </p>
+      )}
       {!resource.pending && !resource.error && !skills.length && (
         <EmptyState
           icon={Puzzle}
