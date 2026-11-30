@@ -6,7 +6,7 @@ import { adb, APP, waitDebugApp } from './android-webview.mjs';
 import { connectDebugGateway } from './debug-gateway.mjs';
 assert.equal(process.env.GITHUB_ACTIONS, 'true');
 assert.equal(adb('shell', 'getprop', 'ro.kernel.qemu'), '1');
-const record = { checks: [], recoveryWallMs: [], ok: false, boundary: 'Same-source debug APK reinstall, isolated local model; no release signing or cross-version migration claim' };
+const record = { checks: [], uiReadyWallMs: [], recoveryWallMs: [], ok: false, boundary: 'Same-source debug APK reinstall, isolated local model; no release signing or cross-version migration claim' };
 let page = await waitDebugApp();
 let gateway;
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -22,6 +22,8 @@ async function launch() {
   const beganAt = performance.now();
   adb('shell', 'am', 'start', '-n', `${APP}/com.openclaw.android.MainActivity`);
   page = await waitDebugApp();
+  await wait('product shell mounted', () => page.evaluate("!!document.querySelector('[aria-label=\"Main navigation\"]')"));
+  record.uiReadyWallMs.push(Math.round(performance.now() - beganAt));
   await wait('trusted UI and Gateway recovered', () => page.evaluate("document.querySelector('.conversation-title')?.innerText.includes('Connected')"));
   record.recoveryWallMs.push(Math.round(performance.now() - beganAt));
   assert.equal(await selection(), session);
