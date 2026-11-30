@@ -16,6 +16,7 @@ import {
 import { transferText } from '../lib/native'
 import { usePageActive } from '../app/lifecycle/PageActivity'
 import { AgentManager } from '../features/agents/AgentManager'
+import { HeartbeatStatus } from '../features/mind/HeartbeatStatus'
 import { errorText } from './hooks'
 import { PageHeader, IconTile, Segmented } from './ui/Primitives'
 import { Sheet } from './ui/Sheet'
@@ -158,6 +159,7 @@ export function Mind() {
       />
       {tab === 'files' ? (
         <section>
+          <HeartbeatStatus />
           <div className="section-heading">
             <div>
               <h2>What makes it yours</h2>
