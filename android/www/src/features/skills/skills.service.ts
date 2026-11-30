@@ -6,12 +6,39 @@ export interface Skill {
   disabled?: boolean
   eligible?: boolean
   skillKey?: string
+  source?: string
+  bundled?: boolean
+  platformIncompatible?: boolean
+  blockedByAllowlist?: boolean
+  blockedByAgentFilter?: boolean
+  install?: SkillInstaller[]
   missing?: {
     bins?: string[]
+    anyBins?: string[]
     env?: string[]
     config?: string[]
     os?: string[]
   }
+}
+export interface SkillInstaller {
+  id: string
+  kind: string
+  label: string
+  bins?: string[]
+}
+
+export function installSkillDependencies(
+  client: GatewayClient,
+  agentId: string,
+  name: string,
+  installId: string,
+) {
+  // Select only an installer advertised by canonical status. Never send a force-policy bypass.
+  return client.request<{ ok: boolean; message?: string }>(
+    'skills.install',
+    { agentId, name, installId, timeoutMs: 180_000 },
+    { timeoutMs: 190_000 },
+  )
 }
 
 /** The admitted schema's enabled preference is global, not scoped to an agent. */
