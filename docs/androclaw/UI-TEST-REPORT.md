@@ -3,7 +3,25 @@
 This report tracks the unreleased frontend workflow. Runtime implementation and
 the published 0.1.2 release are outside this refactor.
 
-## Verified cloud checkpoint
+## Latest source checkpoint — `ea538bd`
+
+[Run 46492497013](https://github.com/rzgrozt/AndroClaw/actions/runs/46492497013)
+has passed frontend lint, domain/protocol checks, production compilation and
+fixture isolation. All **15 broad browser checks** passed, including declared
+installer failure, heartbeat controls, overlay visibility across route changes,
+120-message transcripts and enlarged-text layouts. The full native XML evidence
+contains **2,094 tests in 152 suites, zero failures/errors/skips**; Kotlin checks
+and debug APK assembly passed. Android integration is still running, so this is
+not final acceptance.
+
+[Structured evidence](evidence/2026-11-30-final-ui-checkpoint.json) keeps this
+source separate from older checkpoints below. The downloaded debug APK is
+12,144,227 bytes with SHA-256
+`e23ac30c3fd2761155e9d702f5cc2aeca44a7e3cdd1e7475a89e571acb72bff7`.
+Notification/deep-link and provider-removal acceptance is being added to the
+UI suite in a later test-only commit; those results are not implied here.
+
+## Historical cloud checkpoint
 
 Source `8d328fb`, [run 46284763740](https://github.com/rzgrozt/AndroClaw/actions/runs/46284763740):
 

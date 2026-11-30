@@ -1,0 +1,79 @@
+{
+  "source": "ea538bddc4c93b6dfb74cfe1c7c90f268c3695ac",
+  "run": "https://github.com/rzgrozt/AndroClaw/actions/runs/46492497013",
+  "frontend": {
+    "ok": true,
+    "preview": {
+      "checks": [
+        "All four primary destinations render through the actual application shell",
+        "Scoped workspace folders, readable previews, route restoration and file pagination use the actual UI",
+        "Schedule creation and editing preserve explicit recurrence through the shared feature UI",
+        "Assistant creation, guarded conversation handoff and later selections survive Settings navigation",
+        "Declared skill installers require confirmation and an unavailable installer does not become a ready capability",
+        "Mind reports actual-shaped heartbeat events and confirms only acknowledged process-scoped controls",
+        "Connections and browser state stay truthful; browser page metadata does not expose URL credentials",
+        "Shared Markdown/code, model search and page-scoped overlays work through route changes",
+        "Light/dark and 320px phone preview stay within the viewport",
+        "All primary destinations and navigation fit the narrow preview at 150% CSS text size",
+        "Offline state disables sending; the approval fixture uses the real approval presentation",
+        "Execution details display observed tool failure without fabricated progress stages",
+        "Completed canonical tool output stays available through compact disclosure",
+        "A 120-message transcript renders and scrolls with bounded content widths; preview timing is recorded",
+        "Wide navigation adapts to a rail; interrupted setup presents an explicit recovery action"
+      ],
+      "ok": true,
+      "previewTimings": {
+        "primaryNavigationMs": [
+          {
+            "destination": "Activity",
+            "ms": 101
+          },
+          {
+            "destination": "Mind",
+            "ms": 80
+          },
+          {
+            "destination": "Workspace",
+            "ms": 83
+          },
+          {
+            "destination": "Assistant",
+            "ms": 79
+          }
+        ],
+        "shellReadyMs": 947
+      },
+      "longTranscript": {
+        "messages": 120,
+        "scrollHeight": 46313,
+        "viewportHeight": 596,
+        "overflow": false,
+        "readyWallMs": 550
+      }
+    }
+  },
+  "native": {
+    "ok": true,
+    "suites": 152,
+    "tests": 2094,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "apk": {
+    "source": "ea538bddc4c93b6dfb74cfe1c7c90f268c3695ac",
+    "run": "https://github.com/rzgrozt/AndroClaw/actions/runs/46492497013",
+    "file": "app-debug.apk",
+    "sha256": "e23ac30c3fd2761155e9d702f5cc2aeca44a7e3cdd1e7475a89e571acb72bff7",
+    "bytes": 12144227,
+    "type": "debug",
+    "versionName": "0.1.2-DEBUG",
+    "versionCode": 102,
+    "package": "com.androclaw.android.debug",
+    "verification": "Frontend/browser and native checks passed. Android acceptance is in progress; this is not final acceptance."
+  },
+  "android": {
+    "status": "in_progress",
+    "accepted": false
+  }
+}
