@@ -19,7 +19,7 @@ try{
  await setText('textarea[aria-label="Message your assistant"]','An unsent thought kept across destinations.');
  await nav('Activity');await wait(`!document.querySelector('.tab-surface[data-destination="activity"] .inline-status')`,'schedules');await shot('activity-dark');
  await click('New task');await wait(`!!document.querySelector('[role="dialog"]')`,'schedule sheet');await shot('schedule-sheet');
- await back();assert.equal(await page.evaluate(`!!document.querySelector('[role="dialog"]')`),false);assert.equal(await page.evaluate(`location.hash`),'#/activity');checks.push('Android Back closes schedule sheet before navigating');
+ await back();await wait(`!document.querySelector('[role="dialog"]')`,'schedule sheet exit completes',5000);assert.equal(await page.evaluate(`!!document.querySelector('[role="dialog"]')`),false);assert.equal(await page.evaluate(`location.hash`),'#/activity');checks.push('Android Back closes schedule sheet before navigating');
  await nav('Mind');await wait(`document.querySelectorAll('.memory-tile').length>0`,'canonical workspace files');await shot('mind-dark');
  await page.evaluate(`[...document.querySelectorAll('.memory-tile')].find(b=>b.textContent.includes('SOUL.md')).click()`,true);
  await wait(`!!document.querySelector('.file-editor .markdown')`,'readable file');await click('Edit Markdown');await wait(`!!document.querySelector('textarea[aria-label="Edit SOUL.md"]')`,'file editor');const original=await page.evaluate(`document.querySelector('textarea[aria-label="Edit SOUL.md"]').value`);await delay(400);await shot('memory-editor');

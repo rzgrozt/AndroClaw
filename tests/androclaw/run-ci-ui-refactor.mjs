@@ -203,7 +203,11 @@ try {
   }
   record.ok = true;
   console.log(JSON.stringify(record));
-} catch (error) { record.failure = error.message; throw error; }
+} catch (error) {
+  record.failure = error.message;
+  try { record.surface = await page.evaluate(`({ switches:[...document.querySelectorAll('[data-destination=workspace] [role=switch]')].map(button=>({label:button.getAttribute('aria-label'),checked:button.getAttribute('aria-checked'),disabled:button.disabled,visible:!!button.getClientRects().length})), refreshing:document.querySelector('[data-destination=workspace]')?.textContent.includes('Refreshing skill'), updating:document.querySelector('[data-destination=workspace]')?.textContent.includes('Updating skill'), connected:document.querySelector('.conversation-title')?.textContent.includes('Connected') })`); } catch { /* Renderer may be replacing. */ }
+  throw error;
+}
 finally {
   if (scheduleCreated) await gateway.request('cron.remove', { id: scheduleCreated }).catch(() => {});
   if (skillRestore) await gateway.request('skills.update', skillRestore).catch(() => {});
