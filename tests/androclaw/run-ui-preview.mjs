@@ -84,6 +84,14 @@ try {
   assert.equal(await frame.getByRole('textbox', { name: 'Message your assistant', exact: true }).inputValue(), 'Keep this unsent draft.');
   record.checks.push('Assistant creation, guarded conversation handoff and later selections survive Settings navigation');
   await page.getByLabel('Scenario', { exact: true }).selectOption('Populated memory');
+  await frame.getByRole('button', { name: 'Skills', exact: true }).click();
+  await frame.locator('.skill-card').filter({ hasText: 'Web research' }).locator('summary').click();
+  await frame.getByRole('button', { name: 'Install fixture dependency', exact: true }).click();
+  await frame.getByRole('dialog', { name: 'Install dependencies for Web research?', exact: true }).getByRole('button', { name: 'Install dependencies', exact: true }).click();
+  await frame.locator('.skill-catalog [role=alert]').filter({ hasText: 'Development fixture: dependency installation is not executed.' }).waitFor();
+  await frame.locator('.skill-card').filter({ hasText: 'Web research' }).getByText('Needs setup', { exact: true }).waitFor();
+  record.checks.push('Declared skill installers require confirmation and an unavailable installer does not become a ready capability');
+  await frame.locator('#mind-tabs').getByRole('button', { name: 'Workspace', exact: true }).click();
   await frame.locator('.heartbeat-status > summary').click();
   await frame.getByText('Checked · no update', { exact: true }).waitFor();
   await frame.getByRole('button', { name: 'Pause check-ins', exact: true }).click();

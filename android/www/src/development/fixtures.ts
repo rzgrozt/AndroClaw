@@ -45,10 +45,11 @@ export class MockGateway implements AssistantClient {
     if (gateway.status === 'ready') void approvals.refresh()
   }
   disconnect = () => { gateway.status = 'offline'; window.dispatchEvent(new Event('androclaw:gateway')) }
-  supported = (method: string) => ['sessions.list', 'models.list', 'agents.list', 'agents.create', 'agents.update', 'sessions.create', 'cron.list', 'cron.runs', 'cron.add', 'cron.update', 'cron.remove', 'cron.run', 'models.authStatus', 'sessions.fork', 'sessions.messages.subscribe', 'sessions.messages.unsubscribe', 'agents.files.get', 'agents.files.list', 'agents.workspace.list', 'agents.workspace.get', 'skills.status', 'last-heartbeat', 'set-heartbeats', 'channels.status', 'browser.request', 'exec.approval.list', 'exec.approval.resolve'].includes(method)
+  supported = (method: string) => ['sessions.list', 'models.list', 'agents.list', 'agents.create', 'agents.update', 'sessions.create', 'cron.list', 'cron.runs', 'cron.add', 'cron.update', 'cron.remove', 'cron.run', 'models.authStatus', 'sessions.fork', 'sessions.messages.subscribe', 'sessions.messages.unsubscribe', 'agents.files.get', 'agents.files.list', 'agents.workspace.list', 'agents.workspace.get', 'skills.status', 'skills.install', 'last-heartbeat', 'set-heartbeats', 'channels.status', 'browser.request', 'exec.approval.list', 'exec.approval.resolve'].includes(method)
   async request<T = unknown>(method: string, params: unknown = {}): Promise<T> {
     const input = params as Record<string, unknown>
     if (gateway.status !== 'ready') throw new Error('Development fixture: assistant is offline.')
+    if (method === 'skills.install') throw new Error('Development fixture: dependency installation is not executed.')
     if (method === 'browser.request' && input.method !== 'GET') throw new Error('Development fixture: browser lifecycle operations are not executed.')
     const resources: Record<string, unknown> = {
       'sessions.list': { sessions: this.sessions.map(session => ({ ...session, ...(this.model ? { modelProvider: 'fixture', model: this.model.replace('fixture/', '') } : {}) })) },
@@ -76,7 +77,7 @@ export class MockGateway implements AssistantClient {
       'set-heartbeats': { ok: true, enabled: input.enabled },
       'channels.status': { channelOrder: this.scenario === 'Connected channels' ? ['fixture'] : [], channelLabels: { fixture: 'Development channel' }, channelAccounts: { fixture: [{ accountId: 'fixture-account', configured: true, linked: true, running: true, connected: true, dmPolicy: 'pairing' }] } },
       'browser.request': input.path === '/tabs' ? { running: true, tabs: [{ targetId: 'fixture-tab', title: 'Research notes', url: 'https://example.com/report?token=fixture#private' }] } : { enabled: true, running: this.scenario === 'Browser tabs', profile: 'openclaw', detectedBrowser: this.scenario === 'Browser tabs' ? 'chromium' : null, attachOnly: false },
-      'skills.status': { skills: [{ name: 'Workspace search', description: 'Find relevant information in assistant files.', eligible: true }, { name: 'Web research', description: 'Search and collect sources.', eligible: false }] },
+      'skills.status': { skills: [{ name: 'Workspace search', description: 'Find relevant information in assistant files.', eligible: true }, { name: 'Web research', description: 'Search and collect sources.', eligible: false, missing: { bins: ['fixture-program'] }, install: [{ id: 'fixture-install', kind: 'node', label: 'Install fixture dependency', bins: ['fixture-program'] }] }] },
       'cron.list': { jobs: this.jobs },
       'cron.runs': { entries: this.scenario === 'Scheduled results' ? [{ jobId: 'fixture-job', jobName: 'Morning briefing', ts: Date.now(), status: 'ok', summary: 'Development fixture: your briefing is ready.' }] : [] },
       'exec.approval.list': this.scenario === 'Approval required' ? [{ id: 'fixture-approval', request: { command: 'echo development-fixture', sessionKey }, createdAtMs: Date.now(), expiresAtMs: Date.now() + 300000 }] : [],
