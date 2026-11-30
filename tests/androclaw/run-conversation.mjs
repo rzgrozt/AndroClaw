@@ -133,13 +133,15 @@ try {
     record.failure.history = { roles: saved.messages.map(m => m.role), inFlight: !!saved.inFlightRun,
       diagnostics: categories.filter(category => JSON.stringify(saved.messages).toLowerCase().includes(category.toLowerCase())) };
     record.failure.approvals = (await gateway.request('exec.approval.list')).length;
+
+  } catch { record.failure.history = 'unavailable'; }
+  try {
     if (gateway.hello.features.methods.includes('logs.tail')) {
       const tail = await gateway.request('logs.tail', { limit: 200, maxBytes: 60000 });
       const lines = (tail.lines || []).filter(line => /approval|sqlite/i.test(line));
       record.failure.engineDiagnostics = [...new Set(lines.flatMap(line => line.match(/SQLITE_[A-Z_]+|EACCES|EPERM|ENOENT|exec\.approval\.[A-Za-z]+|approval[-_][a-z-]+|\bunauthorized\b|\binsufficient scope\b|\btimeout\b/gi) || []))];
     }
-
-  } catch { record.failure.history = 'unavailable'; }
+  } catch { record.failure.engineDiagnostics = ['log-tail-unavailable']; }
   throw error;
 } finally {
   for (const sessionKey of created) await gateway.request('chat.abort', { sessionKey }).catch(() => {});
