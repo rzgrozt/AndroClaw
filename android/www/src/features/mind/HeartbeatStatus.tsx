@@ -42,8 +42,8 @@ export function HeartbeatStatus() {
           ? 'Enable background check-ins?'
           : 'Pause background check-ins?',
         description: next
-          ? 'Configured check-ins for all assistants can use your selected model and connected channels. This control applies to the current Gateway process.'
-          : 'Pause periodic check-ins for all assistants for this Gateway process.',
+          ? 'Configured check-ins for all assistants can use your selected model and connected channels. This control applies to the current assistant runtime.'
+          : 'Pause periodic check-ins for all assistants for this assistant runtime.',
         confirmLabel: next ? 'Enable check-ins' : 'Pause check-ins',
       }))
     )
@@ -87,7 +87,7 @@ export function HeartbeatStatus() {
       )}
       {!resource.pending && !resource.error && !event && (
         <p className="fine-print">
-          No check-in has been reported since the Gateway started.
+          No check-in has been reported since the assistant runtime started.
         </p>
       )}
       {event && (
@@ -114,8 +114,8 @@ export function HeartbeatStatus() {
       {enabled !== undefined && (
         <p className="notice" role="status">
           Last confirmed request:{' '}
-          {enabled ? 'enable check-ins' : 'pause check-ins'} for this Gateway
-          process.
+          {enabled ? 'enable check-ins' : 'pause check-ins'} for this assistant
+          runtime.
         </p>
       )}
       {error && (
