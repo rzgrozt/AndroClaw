@@ -45,7 +45,7 @@ export class MockGateway implements AssistantClient {
     if (gateway.status === 'ready') void approvals.refresh()
   }
   disconnect = () => { gateway.status = 'offline'; window.dispatchEvent(new Event('androclaw:gateway')) }
-  supported = (method: string) => ['sessions.list', 'models.list', 'agents.list', 'agents.create', 'agents.update', 'sessions.create', 'cron.list', 'cron.runs', 'cron.add', 'cron.update', 'cron.remove', 'cron.run', 'models.authStatus', 'sessions.fork', 'sessions.messages.subscribe', 'sessions.messages.unsubscribe', 'agents.files.get', 'agents.files.list', 'agents.workspace.list', 'agents.workspace.get', 'skills.status', 'channels.status', 'browser.request', 'exec.approval.list', 'exec.approval.resolve'].includes(method)
+  supported = (method: string) => ['sessions.list', 'models.list', 'agents.list', 'agents.create', 'agents.update', 'sessions.create', 'cron.list', 'cron.runs', 'cron.add', 'cron.update', 'cron.remove', 'cron.run', 'models.authStatus', 'sessions.fork', 'sessions.messages.subscribe', 'sessions.messages.unsubscribe', 'agents.files.get', 'agents.files.list', 'agents.workspace.list', 'agents.workspace.get', 'skills.status', 'last-heartbeat', 'set-heartbeats', 'channels.status', 'browser.request', 'exec.approval.list', 'exec.approval.resolve'].includes(method)
   async request<T = unknown>(method: string, params: unknown = {}): Promise<T> {
     const input = params as Record<string, unknown>
     if (gateway.status !== 'ready') throw new Error('Development fixture: assistant is offline.')
@@ -72,6 +72,8 @@ export class MockGateway implements AssistantClient {
       })(),
       'agents.workspace.get': { agentId: input.agentId, file: { path: input.path, name: String(input.path).split('/').at(-1), size: 1024, updatedAtMs: Date.now(), mimeType: 'text/markdown', encoding: 'utf8', content: '# Development workspace\n\nA scoped file preview fixture.' } },
 
+      'last-heartbeat': this.scenario === 'Populated memory' ? { ts: Date.now() - 120000, status: 'ok-empty', durationMs: 340 } : null,
+      'set-heartbeats': { ok: true, enabled: input.enabled },
       'channels.status': { channelOrder: this.scenario === 'Connected channels' ? ['fixture'] : [], channelLabels: { fixture: 'Development channel' }, channelAccounts: { fixture: [{ accountId: 'fixture-account', configured: true, linked: true, running: true, connected: true, dmPolicy: 'pairing' }] } },
       'browser.request': input.path === '/tabs' ? { running: true, tabs: [{ targetId: 'fixture-tab', title: 'Research notes', url: 'https://example.com/report?token=fixture#private' }] } : { enabled: true, running: this.scenario === 'Browser tabs', profile: 'openclaw', detectedBrowser: this.scenario === 'Browser tabs' ? 'chromium' : null, attachOnly: false },
       'skills.status': { skills: [{ name: 'Workspace search', description: 'Find relevant information in assistant files.', eligible: true }, { name: 'Web research', description: 'Search and collect sources.', eligible: false }] },

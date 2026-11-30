@@ -35,6 +35,9 @@ try {
     skills: ['skills.status', 'skills.update', 'skills.install'],
     integrations: ['channels.status', 'channels.logout'],
     browser: ['browser.request'],
+    checkins: ['last-heartbeat', 'set-heartbeats'],
+    plugins: [...methods].filter(method=>/^(mcp[.]|integrations[.]|plugins[.])/.test(method)),
+    memory: [...methods].filter(method=>/memory|dream|consolid/i.test(method)),
   }).map(([feature, candidates]) => [feature, candidates.filter(method => methods.has(method))]));
   const config = (await gateway.request('config.get')).config;
   assert.equal(config.agents.defaults.model.primary, 'androclaw-custom/mock-exec');
@@ -173,6 +176,13 @@ try {
   }
   await page.evaluate("location.hash='#/mind'");
   await wait('Mind assistant navigation', () => page.evaluate("!!document.querySelector('#mind-tabs')"));
+  if (methods.has('last-heartbeat')) {
+    const event = await gateway.request('last-heartbeat', {});
+    await wait('actual check-in status', () => page.evaluate("!!document.querySelector('.heartbeat-status') && !document.querySelector('.heartbeat-status').textContent.includes('Reading status')"));
+    record.heartbeat = { recorded: !!event, status: event?.status };
+    assert.equal(await page.evaluate("document.querySelector('.heartbeat-status')?.textContent.includes('No check-in recorded')"), !event);
+    record.checks.push('Mind reads the actual latest engine check-in without inventing consolidation state');
+  }
   await page.evaluate("[...document.querySelectorAll('#mind-tabs button')].find(button=>button.textContent==='Assistants').click()", true);
   const canonicalAgents = (await gateway.request('agents.list')).agents;
   await wait('canonical assistant cards', () => page.evaluate(`document.querySelectorAll('.agent-card').length===${canonicalAgents.length}`));

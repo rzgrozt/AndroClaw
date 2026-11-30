@@ -83,6 +83,13 @@ try {
   assert.equal(await frame.locator('body').evaluate(() => localStorage.getItem('androclaw.selectedSession')), selectedSession);
   assert.equal(await frame.getByRole('textbox', { name: 'Message your assistant', exact: true }).inputValue(), 'Keep this unsent draft.');
   record.checks.push('Assistant creation, guarded conversation handoff and later selections survive Settings navigation');
+  await page.getByLabel('Scenario', { exact: true }).selectOption('Populated memory');
+  await frame.locator('.heartbeat-status > summary').click();
+  await frame.getByText('Checked · no update', { exact: true }).waitFor();
+  await frame.getByRole('button', { name: 'Pause check-ins', exact: true }).click();
+  await frame.getByRole('dialog', { name: 'Pause background check-ins?', exact: true }).getByRole('button', { name: 'Pause check-ins', exact: true }).click();
+  await frame.getByText(/Last confirmed request: pause check-ins/).waitFor();
+  record.checks.push('Mind reports actual-shaped heartbeat events and confirms only acknowledged process-scoped controls');
   await page.getByLabel('Scenario', { exact: true }).selectOption('Connected channels');
   await frame.getByRole('heading', { name: 'Development channel', exact: true }).waitFor();
   await frame.locator('.integrations-panel').getByText('Connected', { exact: true }).waitFor();
