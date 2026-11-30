@@ -166,3 +166,19 @@ final artifact provenance and documentation. Later minimal frontend refinements
 clear a closed task deep-link target, initialize optional syntax grammars lazily
 with plain-text recovery, and disclose completed tool output without parsing
 hidden Markdown. They require a final source checkpoint before delivery.
+
+## Canonical Android UI acceptance milestone
+
+Estimated overall progress is about 85%. Source `d16dd6c` passed all eleven
+actual-Gateway UI-refactor checks, input and lifecycle journeys, all ten
+small/tablet destination layouts, thirteen browser checks and 2,094 native tests.
+The overall run remains failed for restored tool execution and a confirmation
+exit timing assertion. Preserve these failures; do not weaken the echo check.
+
+The scope audit identified supported heartbeat event/control APIs and declared
+skill-dependency installers. Their frontend surfaces are now wired to the pinned
+contracts with actual state/acknowledgements, confirmation and shared pending
+operation ownership. No backend implementation or runtime version changed.
+Additional broad checks cover real assistant creation/configuration, ordinary
+execution before recovery, active-page overlay ownership and landscape rail.
+These changes await the next GitHub Actions checkpoint.

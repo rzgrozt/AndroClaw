@@ -105,3 +105,35 @@ Three checks failed:
 [Structured device evidence](evidence/2026-11-30-expanded-ui-device.json) keeps
 passed scenarios and failures tied to the exact source. One schedule screenshot
 was inspected to diagnose Back; no broad image sweep was performed.
+
+## Canonical UI checkpoint — `d16dd6c`
+
+[Run 46485799212](https://github.com/rzgrozt/AndroClaw/actions/runs/46485799212)
+passed source checks, all 2,094 native tests and APK assembly. All thirteen
+browser checks passed, including the 120-message transcript (435ms fixture
+readiness on that runner, no content-width overflow).
+
+Its actual Android **UI-refactor journey passed all eleven checks**: canonical
+model/draft restoration, nested Settings/Back, memory read/edit/discard, scoped
+Workspace previews, global skill preference mutation/restoration, schedule
+creation/pause/edit, task deep-link dismissal, agent roster, channel inventory
+and local browser status. Inputs and lifecycle journeys also passed. Recovery
+wall times were 173ms after backgrounding, 27,178ms after process recreation and
+26,837ms after same-APK replacement, including adb/CDP/Gateway readiness. The
+WebView reported an approximate 10MB used / 14.3MB allocated JS heap; this is not
+total Android process memory. All five destinations passed 320px/768px layout.
+
+The full run still failed. Restored tool approval again reached the engine and
+then produced `approval-request-failed`; the bounded diagnostic log slice only
+identified approval list/resolve methods. The glass journey passed empty-sheet
+Back and reached nested memory discard, then hit another fixed-delay assertion
+before the confirmation exit finished. The harness now waits for that exit.
+The ordinary guarded tool journey will run before the unchanged reload-recovery
+case to isolate the failure's scope.
+
+The engine reported browser enabled, stopped, and **no detected executable**.
+This establishes the local browser availability limit without a fabricated
+preview. Later heartbeat status/controls, declared dependency installers,
+shared-operation ownership and real assistant mutation checks require the next
+checkpoint. [Structured source-bound evidence](evidence/2026-11-30-canonical-ui-checkpoint.json)
+keeps those pending changes separate from these results.

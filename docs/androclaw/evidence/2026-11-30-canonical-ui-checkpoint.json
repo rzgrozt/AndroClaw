@@ -1,0 +1,309 @@
+{
+  "source": "d16dd6cec9eecf77145cfa35857889deceaf2b8d",
+  "run": "https://github.com/rzgrozt/AndroClaw/actions/runs/46485799212",
+  "overall": "failed",
+  "native": {
+    "tests": 2094,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "preview": {
+    "checks": [
+      "All four primary destinations render through the actual application shell",
+      "Scoped workspace folders, readable previews, route restoration and file pagination use the actual UI",
+      "Schedule creation and editing preserve explicit recurrence through the shared feature UI",
+      "Assistant creation, guarded conversation handoff and later selections survive Settings navigation",
+      "Connections and browser state stay truthful; browser page metadata does not expose URL credentials",
+      "Shared Markdown/code rendering, copy feedback and searchable model sheet work interactively",
+      "Light/dark and 320px phone preview stay within the viewport",
+      "All primary destinations and navigation fit the narrow preview at 150% CSS text size",
+      "Offline state disables sending; the approval fixture uses the real approval presentation",
+      "Execution details display observed tool failure without fabricated progress stages",
+      "Completed canonical tool output stays available through compact disclosure",
+      "A 120-message transcript renders and scrolls with bounded content widths; preview timing is recorded",
+      "Wide navigation adapts to a rail; interrupted setup presents an explicit recovery action"
+    ],
+    "ok": true,
+    "previewTimings": {
+      "primaryNavigationMs": [
+        {
+          "destination": "Activity",
+          "ms": 111
+        },
+        {
+          "destination": "Mind",
+          "ms": 79
+        },
+        {
+          "destination": "Workspace",
+          "ms": 82
+        },
+        {
+          "destination": "Assistant",
+          "ms": 81
+        }
+      ],
+      "shellReadyMs": 599
+    },
+    "longTranscript": {
+      "messages": 120,
+      "scrollHeight": 46313,
+      "viewportHeight": 596,
+      "overflow": false,
+      "readyWallMs": 435
+    }
+  },
+  "device": {
+    "ci-install.json": {
+      "ok": true,
+      "checks": [
+        "Clean consumer bootstrap and managed engine installation reach provider setup",
+        "Graphical custom provider discovery, live verification, personalization and automatic host startup"
+      ]
+    },
+    "input-qa.json": {
+      "ok": true,
+      "checks": [
+        "Android content picker imports the selected document into the real composer",
+        "removing a selected attachment removes it from the outgoing draft",
+        "switching sessions preserves independent text and attachment drafts",
+        "Android-selected PNG produces a local image preview",
+        "9 MB provider stream is rejected, partial cache is deleted, and existing draft survives",
+        "dictation cancellation/unavailability preserves the unsent draft and never sends it",
+        "voice preference UI persists the native offline preference",
+        "PNG is delivered through chat.send and persisted as image/png in canonical OpenClaw media; mock transport only, no real vision inference claimed",
+        "attachment-only document message is delivered and its filename renders from canonical transcript metadata"
+      ]
+    },
+    "conversation-qa.json": {
+      "ok": false,
+      "checks": [
+        "native file input stays hidden",
+        "real tool run prompts inline and in the Activity badge",
+        "WebView reload restores canonical history, pending approval and active Stop control"
+      ],
+      "failure": {
+        "reason": "Timed out: actual tool result and final stream",
+        "runtime": {
+          "message": "Gateway is responding",
+          "phase": "running",
+          "restarts": 0
+        },
+        "history": {
+          "roles": [
+            "user",
+            "assistant",
+            "toolResult",
+            "assistant"
+          ],
+          "inFlight": false,
+          "diagnostics": [
+            "denied",
+            "approval-request-failed"
+          ]
+        },
+        "approvals": 0,
+        "engineDiagnostics": [
+          "exec.approval.list",
+          "exec.approval.resolve"
+        ]
+      },
+      "approvalEvents": [
+        {
+          "event": "exec.approval.requested",
+          "at": 1796064829106,
+          "decision": null,
+          "remainingMs": 1799144
+        },
+        {
+          "event": "exec.approval.resolved",
+          "at": 1796064831743,
+          "decision": "allow-once"
+        }
+      ],
+      "allowClickedAt": 1796064831685
+    },
+    "ui-refactor.json": {
+      "ok": true,
+      "checks": [
+        "New-conversation model selection and unsent text survive WebView recreation",
+        "Chosen model is applied through canonical sessions.patch before the first chat.send",
+        "Global Settings uses restorable nested hash routes and native Back returns to the parent",
+        "Readable memory files retain Markdown editing and nested Back preserves unsaved input before explicit discard",
+        "Workspace reads actual scoped files and installed skill eligibility from OpenClaw",
+        "Advertised skill preferences update canonical configuration and restore the original state",
+        "Schedule UI creates explicit canonical recurrence, pauses it and edits without changing unrelated state",
+        "Task deep links open canonical results and native Back clears the modal target",
+        "Mind assistant cards render the canonical agent roster",
+        "Workspace connection inventory matches actual installed channel plugins",
+        "Browser UI reflects the actual local engine status without launching or embedding page content"
+      ],
+      "capabilities": {
+        "workspace": [
+          "agents.files.list",
+          "agents.files.get",
+          "agents.files.set",
+          "agents.workspace.list",
+          "agents.workspace.get"
+        ],
+        "agents": [
+          "agents.list",
+          "agents.create",
+          "agents.update",
+          "agents.delete"
+        ],
+        "skills": [
+          "skills.status",
+          "skills.update",
+          "skills.install"
+        ],
+        "integrations": [
+          "channels.status",
+          "channels.logout"
+        ],
+        "browser": [
+          "browser.request"
+        ]
+      },
+      "browser": {
+        "enabled": true,
+        "running": false,
+        "detected": false,
+        "attachOnly": false
+      }
+    },
+    "ui-lifecycle.json": {
+      "ok": true,
+      "checks": [
+        "Background/foreground preserves the selected conversation and unsent input",
+        "Android process recreation preserves onboarding, selection and bounded draft state; Gateway reconnects",
+        "Same-APK replacement retains canonical sessions, configured fixture model and unsent draft without onboarding reset"
+      ],
+      "recoveryWallMs": [
+        173,
+        27178,
+        26837
+      ],
+      "webViewJsHeap": {
+        "usedBytes": 10000000,
+        "totalBytes": 14300000
+      },
+      "measurementBoundary": "Recovery wall time includes adb/CDP polling and Gateway startup; JS heap is a browser estimate, not total Android/WebView process memory."
+    },
+    "glass-ui-qa.json": {
+      "ok": false,
+      "checks": [
+        "Activity: no horizontal overflow",
+        "Android Back closes schedule sheet before navigating",
+        "Mind: no horizontal overflow"
+      ],
+      "error": "Expected values to be strictly equal:\n\ntrue !== false\n"
+    },
+    "glass-layout-qa.json": {
+      "ok": true,
+      "results": [
+        {
+          "name": "small",
+          "tab": "Assistant",
+          "width": 320,
+          "height": 587,
+          "documentOverflow": false,
+          "pageOverflow": false,
+          "navBottom": 575.1428756713867,
+          "minTarget": 56.000003814697266
+        },
+        {
+          "name": "small",
+          "tab": "Activity",
+          "width": 320,
+          "height": 587,
+          "documentOverflow": false,
+          "pageOverflow": false,
+          "navBottom": 575.1428756713867,
+          "minTarget": 56.000003814697266
+        },
+        {
+          "name": "small",
+          "tab": "Mind",
+          "width": 320,
+          "height": 587,
+          "documentOverflow": false,
+          "pageOverflow": false,
+          "navBottom": 575.1428756713867,
+          "minTarget": 56.000003814697266
+        },
+        {
+          "name": "small",
+          "tab": "Workspace",
+          "width": 320,
+          "height": 587,
+          "documentOverflow": false,
+          "pageOverflow": false,
+          "navBottom": 575.1428756713867,
+          "minTarget": 56.000003814697266
+        },
+        {
+          "name": "small",
+          "tab": "Settings",
+          "width": 320,
+          "height": 587,
+          "documentOverflow": false,
+          "pageOverflow": false,
+          "navBottom": 575.1428756713867,
+          "minTarget": 56.000003814697266
+        },
+        {
+          "name": "large",
+          "tab": "Assistant",
+          "width": 768,
+          "height": 953,
+          "documentOverflow": false,
+          "pageOverflow": false,
+          "navBottom": 935.1428756713867,
+          "minTarget": 56.000003814697266
+        },
+        {
+          "name": "large",
+          "tab": "Activity",
+          "width": 768,
+          "height": 953,
+          "documentOverflow": false,
+          "pageOverflow": false,
+          "navBottom": 935.1428756713867,
+          "minTarget": 56.000003814697266
+        },
+        {
+          "name": "large",
+          "tab": "Mind",
+          "width": 768,
+          "height": 953,
+          "documentOverflow": false,
+          "pageOverflow": false,
+          "navBottom": 935.1428756713867,
+          "minTarget": 56.000003814697266
+        },
+        {
+          "name": "large",
+          "tab": "Workspace",
+          "width": 768,
+          "height": 953,
+          "documentOverflow": false,
+          "pageOverflow": false,
+          "navBottom": 935.1428756713867,
+          "minTarget": 56.000003814697266
+        },
+        {
+          "name": "large",
+          "tab": "Settings",
+          "width": 768,
+          "height": 953,
+          "documentOverflow": false,
+          "pageOverflow": false,
+          "navBottom": 935.1428756713867,
+          "minTarget": 56.000003814697266
+        }
+      ]
+    }
+  }
+}
