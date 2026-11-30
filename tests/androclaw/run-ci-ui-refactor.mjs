@@ -11,6 +11,7 @@ const record = { at: new Date().toISOString(), provider: 'isolated deterministic
 let created;
 let skillRestore;
 let scheduleCreated;
+let agentCreated;
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function wait(description, predicate, timeout = 60000) {
   const end = Date.now() + timeout;
@@ -176,6 +177,38 @@ try {
   const canonicalAgents = (await gateway.request('agents.list')).agents;
   await wait('canonical assistant cards', () => page.evaluate(`document.querySelectorAll('.agent-card').length===${canonicalAgents.length}`));
   record.checks.push('Mind assistant cards render the canonical agent roster');
+  if (['agents.create', 'agents.update', 'agents.delete', 'sessions.create'].every(method=>methods.has(method))) {
+    const name = 'UI assistant ' + Date.now();
+    await page.evaluate("[...document.querySelectorAll('.agent-manager button')].find(button=>button.textContent.trim()==='New assistant').click()", true);
+    await wait('assistant create form', () => page.evaluate("!!document.querySelector('[role=dialog] input[maxlength=\"120\"]')"));
+    await field('[role=dialog] input[maxlength="120"]', name);
+    await click('[role=dialog] button[type=submit]');
+    await wait('canonical assistant created', async () => {
+      const agent = (await gateway.request('agents.list')).agents.find(agent=>agent.name===name || agent.identity?.name===name);
+      if (!agent) return false;
+      agentCreated = agent.id;
+      return true;
+    });
+    await wait('created assistant card', () => page.evaluate(`!![...document.querySelectorAll('.agent-card')].find(card=>card.querySelector('h3')?.textContent.trim()===${JSON.stringify(name)}) && !document.querySelector('[role=dialog]')`));
+    await page.evaluate(`[...[...document.querySelectorAll('.agent-card')].find(card=>card.querySelector('h3')?.textContent.trim()===${JSON.stringify(name)}).querySelectorAll('button')].find(button=>button.textContent.trim()==='Configure').click()`, true);
+    await wait('assistant configuration form', () => page.evaluate("!!document.querySelector('[role=dialog] input[maxlength=\"120\"]')"));
+    await field('[role=dialog] input[maxlength="120"]', name + ' edited');
+    await click('[role=dialog] button[type=submit]');
+    await wait('canonical assistant configuration edited', async () => (await gateway.request('agents.list')).agents.some(agent=>agent.id===agentCreated && (agent.name===name+' edited' || agent.identity?.name===name+' edited')));
+    await wait('edited assistant card', () => page.evaluate(`!![...document.querySelectorAll('.agent-card')].find(card=>card.querySelector('h3')?.textContent.trim()===${JSON.stringify(name+' edited')}) && !document.querySelector('[role=dialog]')`));
+    await page.evaluate(`[...[...document.querySelectorAll('.agent-card')].find(card=>card.querySelector('h3')?.textContent.trim()===${JSON.stringify(name+' edited')}).querySelectorAll('button')].find(button=>button.textContent.trim()==='Start conversation').click()`, true);
+    await wait('specialized assistant conversation selected', () => page.evaluate(`localStorage.getItem('androclaw.selectedSession')?.startsWith(${JSON.stringify('agent:' + agentCreated + ':')}) && location.hash.startsWith('#/assistant?session=')`));
+    const selected = await page.evaluate("localStorage.getItem('androclaw.selectedSession')");
+    const sessions = (await gateway.request('sessions.list', { agentId: agentCreated, limit: 100 })).sessions;
+    assert.equal(sessions.find(session=>session.key===selected)?.permissionMode, 'guarded');
+    record.checks.push('Mind creates and configures a canonical assistant and starts an explicitly guarded conversation for it');
+    await page.evaluate(`location.hash='#/assistant?session='+encodeURIComponent(${JSON.stringify(created)})`);
+    await wait('main conversation restored before cleanup', () => page.evaluate(`localStorage.getItem('androclaw.selectedSession')===${JSON.stringify(created)}`));
+    await gateway.request('sessions.delete', { key: selected, deleteTranscript: true });
+    await gateway.request('agents.delete', { agentId: agentCreated, deleteFiles: true });
+    agentCreated = null;
+  }
+
   if (methods.has('channels.status')) {
     await page.evaluate("location.hash='#/workspace/integrations'");
     await wait('connection status loaded', () => page.evaluate("!!document.querySelector('.integrations-panel') && !document.querySelector('.integrations-panel .inline-status')"));
@@ -209,6 +242,7 @@ try {
   throw error;
 }
 finally {
+  if (agentCreated) await gateway.request('agents.delete', { agentId: agentCreated, deleteFiles: true }).catch(() => {});
   if (scheduleCreated) await gateway.request('cron.remove', { id: scheduleCreated }).catch(() => {});
   if (skillRestore) await gateway.request('skills.update', skillRestore).catch(() => {});
   if (created) await gateway.request('chat.abort', { sessionKey: created }).catch(() => {});
