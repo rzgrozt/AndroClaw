@@ -121,7 +121,13 @@ try {
   await frame.getByRole('button', { name: 'Conversation model', exact: true }).click();
   await frame.getByRole('searchbox', { name: 'Search models' }).fill('Focused');
   await frame.getByRole('button', { name: /Focused assistant/ }).click();
-  record.checks.push('Shared Markdown/code rendering, copy feedback and searchable model sheet work interactively');
+  await frame.getByRole('button', { name: 'Conversation model', exact: true }).click();
+  await frame.getByRole('dialog', { name: 'Choose a model', exact: true }).waitFor();
+  await frame.locator('body').evaluate(() => { location.hash = '#/activity'; });
+  await frame.getByRole('dialog', { name: 'Choose a model', exact: true }).waitFor({ state: 'hidden' });
+  await frame.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Assistant', exact: true }).click();
+  await frame.getByRole('button', { name: 'Close Choose a model', exact: true }).click();
+  record.checks.push('Shared Markdown/code, model search and page-scoped overlays work through route changes');
   for (const theme of ['light', 'dark']) {
     await page.getByLabel('Theme', { exact: true }).selectOption(theme);
     await frame.locator(`html[data-theme="${theme}"]`).waitFor();
