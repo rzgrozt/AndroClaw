@@ -12,7 +12,7 @@ try {
  const ratio=await page.evaluate('devicePixelRatio');
  assert.ok(Number.isFinite(ratio)&&ratio>0);
  page.close();page=null;
- for (const [name,width,height] of [['small',320,640],['large',768,1024]]) {
+ for (const [name,width,height] of [['small',320,640],['large',768,1024],['landscape',900,500]]) {
   const size=`${Math.round(width*ratio)}x${Math.round(height*ratio)}`;
   adb('shell','wm','size',size);await delay(1500);page=await waitDebugApp();
   assert.equal(await page.evaluate('innerWidth'),width);
@@ -20,10 +20,11 @@ try {
    if(tab==='Settings') await page.evaluate(`document.querySelector('[aria-label="Settings"]').click()`,true);
    else await page.evaluate(`[...document.querySelectorAll('[aria-label="Main navigation"] button')].find(b=>b.textContent==='${tab}').click()`,true);
    await delay(800);
-   const metrics=await page.evaluate(`(()=>{const e=document.querySelector('.tab-surface:not([hidden])');const nav=document.querySelector('.bottom-nav').getBoundingClientRect();return {width:innerWidth,height:innerHeight,documentOverflow:document.documentElement.scrollWidth>innerWidth+1,pageOverflow:e.scrollWidth>e.clientWidth+1,navBottom:nav.bottom,minTarget:Math.min(...[...document.querySelectorAll('.bottom-nav button')].map(b=>b.getBoundingClientRect().height))}})()`);
+   const metrics=await page.evaluate(`(()=>{const e=document.querySelector('.tab-surface:not([hidden])');const nav=document.querySelector('.bottom-nav').getBoundingClientRect();return {width:innerWidth,height:innerHeight,documentOverflow:document.documentElement.scrollWidth>innerWidth+1,pageOverflow:e.scrollWidth>e.clientWidth+1,navBottom:nav.bottom,navWidth:nav.width,navHeight:nav.height,minTarget:Math.min(...[...document.querySelectorAll('.bottom-nav button')].map(b=>b.getBoundingClientRect().height))}})()`);
    assert.equal(metrics.documentOverflow,false,`${name} ${tab} document`);assert.equal(metrics.pageOverflow,false,`${name} ${tab} page`);assert.ok(metrics.navBottom<=metrics.height+1);assert.ok(metrics.minTarget>=44);
+   if(name==='landscape')assert.ok(metrics.navHeight>metrics.navWidth,'Landscape uses the native WebView rail');
    results.push({name,tab,...metrics});
-   writeFileSync(`artifacts/qa/glass-${name}-${tab.toLowerCase()}.png`,execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:16*1024*1024}));
+   if(name!=='landscape'||tab==='Assistant')writeFileSync(`artifacts/qa/glass-${name}-${tab.toLowerCase()}.png`,execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:16*1024*1024}));
   }
   page.close();page=null;
  }
