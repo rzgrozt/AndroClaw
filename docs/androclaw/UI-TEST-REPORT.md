@@ -78,3 +78,30 @@ regression and debug APK assembly. Its XML artifact contains **2,094 tests in
 contracts passed while retaining terminal/update prohibitions.
 [Native evidence](evidence/2026-11-30-expanded-ui-native.json) records this result
 independently of the ongoing emulator job.
+
+## Actual Android results for `071d84b`
+
+The emulator job completed with failures; the full run is **not accepted**.
+Fresh graphical installation/provider verification passed. Attachments, separate
+drafts, native voice preferences, image/document delivery, background recovery,
+process recreation and same-source APK replacement all passed. Canonical model
+selection, Settings/Back, memory read/edit/discard and scoped Workspace previews
+passed. All five destinations passed 320px/768px layout and 44px target checks.
+
+Three checks failed:
+
+- The engine recorded `allow-once` 22ms after the click, then persisted a tool
+  denial containing `approval-request-failed`. The strict real echo/final-response
+  assertion remains unchanged. This evidence establishes successful UI decision
+  delivery, not successful tool execution. More backend diagnostics are pending;
+  runtime fixes remain outside the user-authorized UI scope.
+- A skill preference changed canonically, but its UI reread did not settle. The
+  frontend now waits for canonical configuration adoption with bounded/cancelled
+  reads before refreshing. This correction awaits a new device run.
+- The glass journey asserted schedule-sheet removal after a fixed Back delay.
+  Its captured empty form had no keyboard. The harness now waits for the sheet's
+  exit completion, preserving the close/route assertion.
+
+[Structured device evidence](evidence/2026-11-30-expanded-ui-device.json) keeps
+passed scenarios and failures tied to the exact source. One schedule screenshot
+was inspected to diagnose Back; no broad image sweep was performed.
