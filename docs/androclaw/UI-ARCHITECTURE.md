@@ -31,6 +31,7 @@ flowchart TD
 | Schedules / results | `features/activity`: canonical service, recurrence conversion, controller and shared fields. No frontend scheduler. |
 | Memory files | `features/mind/useMindController.ts`, existing scoped file methods, explicit whole-file save/clear. |
 | Background check-ins | Mind heartbeat service/status disclosure: actual latest event and explicitly acknowledged process-scoped controls. |
+| Pending skill operations | One shared observed RPC operation across catalog mounts; no independent installed-package state or automatic retry. |
 | Assistants / skills / channels / browser | Corresponding feature controllers/services. The engine remains authoritative; unsupported methods and real failures remain visible. |
 | Workspace paths / file previews | Typed routes and `features/workspace/useWorkspaceFiles.ts`; preview generations and folder/agent ownership discard late results. |
 | Appearance | Existing persistent `lib/appearance.ts`, semantic CSS tokens and system preference handling. |
@@ -77,3 +78,9 @@ protocol/native fixtures. It refuses an existing Android bridge and is excluded
 from production builds. GitHub Actions alone runs builds, tests, Chromium and
 Android emulators in this workflow. See [UI-DEVELOPMENT.md](UI-DEVELOPMENT.md),
 [UI-CAPABILITIES.md](UI-CAPABILITIES.md) and [UI-TEST-REPORT.md](UI-TEST-REPORT.md).
+
+Dependency installation uses only engine-declared installer IDs. Policy bypass
+flags and arbitrary commands are never sent. Pending RPC state survives catalog
+remounts in the same WebView; the engine exposes no durable install-job handle.
+After process recreation, canonical readiness must be refreshed before a manual
+retry. This workflow does not execute arbitrary dependency installers as QA.
