@@ -155,7 +155,9 @@ export function SkillCatalog({
                 onClick={() => void install(skill, installer)}
               >
                 <Download size={15} />
-                {installer.label || 'Install declared dependencies'}
+                <span>
+                  {installer.label || 'Install declared dependencies'}
+                </span>
               </button>
             ))}
           <button

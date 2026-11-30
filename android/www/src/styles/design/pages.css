@@ -68,3 +68,5 @@
 .heartbeat-status > summary { min-height: var(--touch-min); cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .heartbeat-status > summary small { color: var(--muted); font-size: var(--font-size-caption); }
 .heartbeat-status p { overflow-wrap: anywhere; font-size: var(--font-size-body); }
+.skill-card > .text-button { max-width: 100%; text-align: left; }
+.skill-card > .text-button > span { min-width: 0; overflow-wrap: anywhere; }
