@@ -12,6 +12,11 @@ is waived for this release, **not recorded as passed**. The user subsequently re
 release APK is built and signed locally with the existing release identity; no
 new emulator is started. See [RELEASE-0.2.md](RELEASE-0.2.md).
 
+The local signed release build succeeded. APK package/version/code, non-debug
+status, ARM64/x86_64 ABIs, packaged web assets and the unchanged 0.1.2 signing
+certificate were verified. This artifact verification does not substitute for
+the canceled Android interaction gate.
+
 ## Application acceptance — `f97e794`
 
 [Run 46612045166](https://github.com/rzgrozt/AndroClaw/actions/runs/46612045166)

@@ -45,3 +45,14 @@ SHA-256 checksums, public certificate information and build provenance.
 
 Install `AndroClaw-0.2.apk` over the existing official application to retain its
 private data. Debug `.debug` builds are a separate application identity.
+
+## Published artifact verification
+
+Local `assembleRelease` succeeded. The signed APK is 9,904,581 bytes, is not
+debuggable, supports ARM64/x86_64 and requires Android API 24 or newer. Its
+bundled web assets match the generated repository assets byte for byte.
+
+APK SHA-256: `9f0fc4bc7a090139629a1d06480dd9945e47234f1cbedfed8ae298d3b3175e07`.
+
+Signing certificate SHA-256 (matches 0.1.2):
+`0a620956cfab14c4c06cd20587577a15a5804314a1e759585bcf3ef0ad42bfff`.
