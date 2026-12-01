@@ -158,6 +158,19 @@ pending checks and platform limits. Builds and emulators run
 on GitHub Actions. These changes are not
 included in the published 0.1.2 APK described above.
 
+<details>
+<summary>Unreleased UI preview — actual Android captures</summary>
+<p align="center">
+  <img src="docs/androclaw/readme/ui-refactor/assistant-dark.png" alt="Unreleased Assistant and four primary destinations" width="31%">
+  <img src="docs/androclaw/readme/ui-refactor/workspace-light.png" alt="Unreleased scoped Workspace in light appearance" width="31%">
+  <img src="docs/androclaw/readme/ui-refactor/settings-light.png" alt="Unreleased global Settings" width="31%">
+</p>
+
+Source `f97e794`, cloud Android emulator, isolated test workspace.
+See all [major destinations and source provenance](docs/androclaw/UI-SCREENSHOTS.md).
+Screenshots are separate from the full acceptance results in the verification report.
+</details>
+
 Use JDK 21, Node.js 24, Android SDK 36, and NDK `28.2.13676358`.
 
 ```bash

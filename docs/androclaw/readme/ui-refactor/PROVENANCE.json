@@ -1,0 +1,56 @@
+{
+  "source": "f97e79437f899d0b74ba3f4cd4e9183e9cd75396",
+  "run": "https://github.com/rzgrozt/AndroClaw/actions/runs/46612045166",
+  "capture": "Actual API 36 x86_64 cloud Android emulator, debug APK, isolated deterministic provider/workspace. Original PNG bytes, no compositing or retouching.",
+  "acceptanceBoundary": "Screenshots document rendered UI; the full run failed test/cleanup assumptions recorded in UI-TEST-REPORT.md. They do not prove physical-device or personal-provider acceptance.",
+  "images": [
+    {
+      "file": "assistant-dark.png",
+      "artifactFile": "glass-assistant-dark.png",
+      "width": 1440,
+      "height": 3120,
+      "bytes": 899435,
+      "sha256": "edfeff79ae929831184b13ec10089cc24286929a8c61370087c32df5a5dd475e"
+    },
+    {
+      "file": "activity-dark.png",
+      "artifactFile": "glass-activity-dark.png",
+      "width": 1440,
+      "height": 3120,
+      "bytes": 895466,
+      "sha256": "ab10727ab33bc95132bb9b9a90daed1ac6329cbe405e2fed3ce56da01ebb722b"
+    },
+    {
+      "file": "mind-dark.png",
+      "artifactFile": "glass-mind-dark.png",
+      "width": 1440,
+      "height": 3120,
+      "bytes": 899358,
+      "sha256": "a583dfd87b1bee70b5391a3e2b1321f9a1f83573054d2b239ec43aabbc3f33ee"
+    },
+    {
+      "file": "workspace-light.png",
+      "artifactFile": "glass-small-workspace.png",
+      "width": 1120,
+      "height": 2240,
+      "bytes": 533358,
+      "sha256": "38464e8795510ff2f2245770f6b0b86652c9600ba828c9d1f8a8599f82743166"
+    },
+    {
+      "file": "settings-light.png",
+      "artifactFile": "glass-settings-light.png",
+      "width": 1440,
+      "height": 3120,
+      "bytes": 829895,
+      "sha256": "5b8911a9a407166cbc042aeeb90183bb0a58255bb5c740b09c29186824320521"
+    },
+    {
+      "file": "schedule-sheet.png",
+      "artifactFile": "glass-schedule-sheet.png",
+      "width": 1440,
+      "height": 3120,
+      "bytes": 334681,
+      "sha256": "ebd6507550456c4ec49a8eaa7350149e0ce9e50836b12cc1207a2b1ca37ba054"
+    }
+  ]
+}
