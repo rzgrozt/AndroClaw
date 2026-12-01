@@ -18,7 +18,7 @@ are separate. Source-bound results are in [UI-TEST-REPORT.md](UI-TEST-REPORT.md)
 | Workspace, outputs and capabilities | Scoped file explorer/previews, actual skill eligibility/preferences/declared installers, channel/account state and local browser status. [UI-CAPABILITIES.md](UI-CAPABILITIES.md) identifies exact API limits. | Current files/skills reads and preference mutations pass. Later channel/browser inventory checks must finish after fixture cleanup is moved out of their path. Browser executable was absent on the preceding cloud device. Binary transfer, generic integration credentials and generated HTML execution are not admitted through a new backend contract. |
 | Settings, onboarding and providers | Existing native setup/authentication/model verification/runtime/storage/backup mechanisms retained through feature controllers and common shell. Fresh cloud installation and actual exact-model fixture verification pass at `f97e794`. | Actual approval notification delivery/tap/Deny pass. Complete notification and credential removal acceptance await the corrected test-only checkpoint. Personal OAuth/inference are not inferred from mock credentials. |
 | Responsive/accessibility and performance | Narrow/tablet layouts, 150% CSS text, 44px target checks, long transcripts, lifecycle recovery and measured browser timings recorded separately. Resources pause while hidden; caches/events/drafts are bounded. | Actual keyboard/Back and selected screenshots are verified. Landscape viewport/rail confirmation remains pending. No blanket accessibility or device-performance certification. |
-| Broad cloud verification | All automated build/test/browser/emulator work runs on GitHub Actions. Latest frontend/browser/native/APK jobs pass; no local build/emulator is used. | The corrected suite is running at `2f8a3a2` in run `46617394616`. Prior failures remain recorded, including the engine cleanup limitation. Existing strict failures remain failures. |
+| Broad cloud verification | All automated build/test/browser/emulator work runs on GitHub Actions. Latest frontend/browser/native/APK jobs pass; no local build/emulator is used. | The corrected suite at `2f8a3a2` in run `46617394616` was canceled at the user’s request; remaining device acceptance is waived for release 0.2, not passed. Prior failures remain recorded, including the engine cleanup limitation. Existing strict failures remain failures. |
 
 ## Deliverable coverage
 
@@ -35,5 +35,6 @@ are separate. Source-bound results are in [UI-TEST-REPORT.md](UI-TEST-REPORT.md)
 | Verification report and evidence | [UI-TEST-REPORT.md](UI-TEST-REPORT.md), `evidence/`; source-bound device results are retained; final corrected-harness reconciliation is pending. |
 | Meaningful Git history | Atomic source/test/document commits on the development branch; no history rewrite or release publication. |
 
-The goal remains active. This audit is not a completion declaration and does not
-turn an unverified or blocked requirement into a passing result.
+The user authorized release 0.2 without waiting for the remaining device gate.
+Unfinished acceptance remains explicitly unverified; publication does not turn
+an unverified or blocked requirement into a passing result.

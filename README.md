@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rzgrozt/AndroClaw/releases/tag/v0.1.2"><img alt="Version 0.1.2 — testing preview" src="https://img.shields.io/badge/0.1.2-testing_preview-096F68?style=flat-square"></a>
+  <a href="https://github.com/rzgrozt/AndroClaw/releases/tag/v0.2"><img alt="Version 0.2 — testing preview" src="https://img.shields.io/badge/0.2-testing_preview-096F68?style=flat-square"></a>
   <img alt="Android 7.0 and newer" src="https://img.shields.io/badge/Android-7.0%2B-2E7777?style=flat-square">
   <img alt="ARM64 and x86_64" src="https://img.shields.io/badge/CPU-ARM64_%C2%B7_x86__64-526A75?style=flat-square">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-526A75?style=flat-square"></a>
@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rzgrozt/AndroClaw/releases/download/v0.1.2/AndroClaw-0.1.2.apk"><strong>Download the 0.1.2 APK</strong></a>
+  <a href="https://github.com/rzgrozt/AndroClaw/releases/download/v0.2/AndroClaw-0.2.apk"><strong>Download the 0.2 APK</strong></a>
   &nbsp; · &nbsp;
   <a href="docs/androclaw/DEVICE-TESTING.md">Device testing guide</a>
   &nbsp; · &nbsp;
@@ -33,17 +33,17 @@ AndroClaw brings an on-device OpenClaw runtime into a focused Android app. There
 ## A look inside
 
 <p align="center">
-  <img src="docs/androclaw/readme/assistant-dark.png" alt="Assistant with floating glass controls in dark appearance" width="31%">
+  <img src="docs/androclaw/readme/ui-refactor/assistant-dark.png" alt="Assistant with floating glass controls in dark appearance" width="31%">
   &nbsp;&nbsp;
-  <img src="docs/androclaw/readme/mind-dark.png" alt="Mind with canonical workspace files and installed skills" width="31%">
+  <img src="docs/androclaw/readme/ui-refactor/mind-dark.png" alt="Mind with canonical workspace files and installed skills" width="31%">
   &nbsp;&nbsp;
-  <img src="docs/androclaw/readme/settings-light.png" alt="Grouped Settings in the light glass appearance" width="31%">
+  <img src="docs/androclaw/readme/ui-refactor/settings-light.png" alt="Grouped Settings in the light glass appearance" width="31%">
 </p>
 
-<p align="center"><sub>Actual Android emulator captures · 0.1.2 · isolated test workspace</sub></p>
+<p align="center"><sub>Actual cloud Android UI captures · source f97e794 · isolated test workspace; see screenshot provenance</sub></p>
 
 <details>
-<summary>Setup & provider selection</summary>
+<summary>Earlier setup & provider captures (0.1.2)</summary>
 <p align="center">
   <img src="docs/androclaw/readme/welcome.png" alt="0.1.2 signed release welcome and setup requirements" width="31%">
   &nbsp;&nbsp;
@@ -58,7 +58,9 @@ AndroClaw brings an on-device OpenClaw runtime into a focused Android app. There
 | **Assistant** | Streaming conversations, Markdown and code, history, model selection, files/photos, copy/share, Stop, retry/regenerate, and contextual command approvals. |
 | **Activity** | Actual execution events, pending decisions, graphical cron schedules, and stored task results. |
 | **Mind** | OpenClaw's memory and identity files: inspect, search, edit, export, and clear supported information. |
-| **Settings** | Providers and default/fallback models, themes, runtime and battery preferences, dictation preferences, experimental notifications, diagnostics, and optional terminal access. |
+| **Workspace** | Scoped files and outputs, installed skills, channel connections, and actual local browser availability. |
+
+**Settings is globally accessible**, with providers, appearance, voice/notifications, runtime, storage, diagnostics, and advanced tools.
 
 Layered glass surfaces, an ambient navy or opal canvas, and spring motion give each destination the same visual language. Light, dark, and system appearance are available, with explicit reduced-motion and reduced-transparency preferences.
 
@@ -71,7 +73,13 @@ Layered glass surfaces, an ambient navy or opal canvas, and spring motion give e
 - **Let the phone host the assistant.** A foreground service owns the Gateway, checks its health, and recovers from crashes with restart backoff.
 - **Use the Android speech service.** Dictation fills a draft for you to review and send. Service availability and offline recognition vary by device.
 
-### New in 0.1.2
+### New in 0.2
+
+- Four primary destinations, global Settings, adaptive navigation/history, persistent bounded drafts, and searchable models.
+- Canonical routines, specialized assistants, memory consolidation status/diary, scoped Workspace resources, skill controls, and channel/browser state.
+- The [0.2 release notes](docs/androclaw/RELEASE-0.2.md) distinguish completed checks from the cloud Android acceptance stopped at the user’s request.
+
+### Previously in 0.1.2
 
 - **A shared glass interface.** Floating navigation, conversation controls, focused settings, workspace cards, sheets, and onboarding use one set of design tokens and locally bundled Lucide icons.
 - **Motion with purpose.** Spring selection indicators, destination transitions, and sheet entrances honor system and app reduced-motion preferences. Large scrolling lists avoid stacked blur.
@@ -92,7 +100,7 @@ Native approval/reply posting, protected notification targets, category preferen
 
 ## Install on your phone
 
-1. Download [AndroClaw-0.1.2.apk](https://github.com/rzgrozt/AndroClaw/releases/download/v0.1.2/AndroClaw-0.1.2.apk).
+1. Download [AndroClaw-0.2.apk](https://github.com/rzgrozt/AndroClaw/releases/download/v0.2/AndroClaw-0.2.apk).
 2. Allow your browser or file manager to install the APK when Android asks.
 3. Open **AndroClaw**, keep a reliable network connection available, and follow the setup screens.
 4. Connect and test a provider you are authorized to use, then send a short message.
@@ -144,7 +152,7 @@ The product layer reuses OpenClaw rather than maintaining a second memory engine
 
 ### Build from source
 
-The `codex/androclaw` branch contains an unreleased UI refactor with a separate
+Version 0.2 contains the UI refactor with a separate
 Workspace destination, global Settings, adaptive navigation/history, recoverable
 text/model drafts, editable routines and specialized assistants. Scoped files,
 skill preferences, channel accounts and browser status use existing engine APIs.
@@ -155,11 +163,10 @@ See the [frontend guide](docs/androclaw/UI-DEVELOPMENT.md),
 [verification report](docs/androclaw/UI-TEST-REPORT.md). The
 [acceptance audit](docs/androclaw/UI-ACCEPTANCE.md) separates verified behavior,
 pending checks and platform limits. Builds and emulators run
-on GitHub Actions. These changes are not
-included in the published 0.1.2 APK described above.
+on GitHub Actions. These changes are included in 0.2; the earlier 0.1.2 release remains available in the release history.
 
 <details>
-<summary>Unreleased UI preview — actual Android captures</summary>
+<summary>0.2 UI gallery — actual Android captures</summary>
 <p align="center">
   <img src="docs/androclaw/readme/ui-refactor/assistant-dark.png" alt="Unreleased Assistant and four primary destinations" width="31%">
   <img src="docs/androclaw/readme/ui-refactor/workspace-light.png" alt="Unreleased scoped Workspace in light appearance" width="31%">

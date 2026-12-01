@@ -1,4 +1,4 @@
-# Unreleased UI screenshots
+# 0.2 UI screenshots
 
 Actual Android emulator captures from source `f97e794`,
 [cloud run 46612045166](https://github.com/rzgrozt/AndroClaw/actions/runs/46612045166).

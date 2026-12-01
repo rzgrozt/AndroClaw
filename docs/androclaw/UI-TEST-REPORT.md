@@ -1,9 +1,18 @@
 # UI refactor verification
 
-This report tracks the unreleased frontend workflow. Runtime implementation and
+This report tracks the 0.2 frontend workflow. Runtime implementation and
 the published 0.1.2 release are outside this refactor.
 
-## Current acceptance — `f97e794`
+## Release decision — 0.2
+
+The user requested ending cloud Android operations and publishing 0.2 without
+waiting. Run `46617394616` (`2f8a3a2`) was canceled at that request after its
+frontend/browser/native/APK gates passed. The remaining corrected device gate
+is waived for this release, **not recorded as passed**. The new 0.2 release
+artifact is built separately on GitHub Actions without an emulator and signed
+locally with the existing release identity. See [RELEASE-0.2.md](RELEASE-0.2.md).
+
+## Application acceptance — `f97e794`
 
 [Run 46612045166](https://github.com/rzgrozt/AndroClaw/actions/runs/46612045166)
 passed lint, broad protocol/domain tests, production compilation and fixture

@@ -12,7 +12,7 @@ const nav=async(name)=>{if(name==='Settings')await page.evaluate(`document.query
 const back=async()=>{adb('shell','input','keyevent','KEYCODE_BACK');await delay(450)};
 const setText=async(selector,value)=>page.evaluate(`(()=>{const input=document.querySelector(${JSON.stringify(selector)});Object.getOwnPropertyDescriptor(input.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype,'value').set.call(input,${JSON.stringify(value)});input.dispatchEvent(new Event('input',{bubbles:true}))})()`,true);
 try{
- assert.match(await page.evaluate('OpenClaw.getAppInfo()'),/0\.1\.2/);
+ assert.match(await page.evaluate('OpenClaw.getAppInfo()'),/0\.2/);
  await page.evaluate(`localStorage.setItem('androclaw.theme','dark');localStorage.removeItem('androclaw.reduceMotion');localStorage.removeItem('androclaw.reduceTransparency');document.documentElement.dataset.theme='dark';document.documentElement.dataset.motion='system';document.documentElement.dataset.glass='full';localStorage.removeItem('androclaw.selectedSession');location.hash='/assistant';setTimeout(()=>location.reload(),50);true`);
  await delay(700);await wait(`!!document.querySelector('[aria-label="Main navigation"]')`,'main navigation');
  await wait(`document.querySelector('.conversation-title')?.innerText.includes('Connected')`,'real local Gateway');await delay(400);assert.equal(await page.evaluate(`getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()`),'#8de2d1');await shot('assistant-dark');

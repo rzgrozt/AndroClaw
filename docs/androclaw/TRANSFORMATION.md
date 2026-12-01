@@ -205,3 +205,12 @@ Source `f97e794`, run `46612045166`, now passes all sixteen browser journeys,
 at 92%. The current device gate includes actual rotation, consolidation reads,
 assistant mutation, native notification routes and provider removal. It remains
 in progress. Final APK provenance and selected screenshots must follow its result.
+
+## User-directed 0.2 publication
+
+The user requested ending cloud Android operations and releasing 0.2 without
+waiting for the remaining device gate. Run `46617394616` was canceled. Its
+frontend/browser/native/APK checks passed; the remaining corrected device
+acceptance is waived for publication, not declared successful. The release
+artifact is built on GitHub Actions without an emulator, then signed locally
+with the existing release key to preserve update identity.

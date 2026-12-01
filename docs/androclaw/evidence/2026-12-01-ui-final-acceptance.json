@@ -76,10 +76,13 @@
     "versionName": "0.1.2-DEBUG",
     "versionCode": 102,
     "package": "com.androclaw.android.debug",
-    "verification": "Frontend/browser and native checks passed. Corrected Android acceptance is pending."
+    "verification": "Frontend/browser/native gates passed. Android device acceptance was canceled by the user; no final device pass is claimed."
   },
   "android": {
-    "status": "in_progress",
-    "accepted": false
+    "status": "cancelled",
+    "accepted": false,
+    "canceledByUser": true,
+    "remainingGateWaivedForRelease": "0.2",
+    "reason": "User requested ending cloud Android operations and publishing 0.2 without waiting."
   }
 }

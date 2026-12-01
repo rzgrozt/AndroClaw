@@ -33,7 +33,7 @@ These references inform the implementation; the app remains an Android product w
 
 ## UI-refactor development branch
 
-The unreleased shell uses Assistant, Activity, Mind and Workspace as primary
+The 0.2 shell uses Assistant, Activity, Mind and Workspace as primary
 destinations, with Settings available globally. Settings detail pages have typed
 hash routes; larger viewports use a navigation rail. Resource reads pause for
 hidden pages while conversation recovery remains active.

@@ -1,6 +1,6 @@
 # UI capability inventory
 
-This is the unreleased frontend refactor over the existing OpenClaw 2026.10.2
+This is the 0.2 frontend refactor over the existing OpenClaw 2026.10.2
 runtime. A method advertised by the engine is necessary, but not proof that its
 platform dependency works. Production errors stay visible; fixture data is
 restricted to the development entry. Verification is tracked separately in
