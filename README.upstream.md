@@ -1,6 +1,10 @@
+> **Inherited upstream CLI reference.** The current Android app is [AndroClaw 0.2](README.md), with [its own signed APK](https://github.com/rzgrozt/AndroClaw/releases/tag/v0.2) and no separate Termux requirement. The original OpenClaw/Termux guide below is retained for attribution and the separate CLI workflow; it is not the current app installation guide.
+
+---
+
 # OpenClaw on Android
 
-[한국어](README.ko.md) | [中文](README.zh.md) | [日本語](README.ja.md)
+[한국어](README.upstream.ko.md) | [中文](README.upstream.zh.md) | [日本語](README.upstream.ja.md)
 
 <img src="docs/images/openclaw_android.jpg" alt="OpenClaw on Android">
 

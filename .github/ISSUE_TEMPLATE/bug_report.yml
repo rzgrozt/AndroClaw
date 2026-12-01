@@ -1,6 +1,6 @@
 name: Device test / bug report
 description: Report a reproducible issue from AndroClaw on your Android device.
-title: "[0.1] "
+title: "[0.2] "
 labels: []
 body:
   - type: markdown
@@ -17,7 +17,7 @@ body:
     id: version
     attributes:
       label: AndroClaw version
-      placeholder: "0.1.0"
+      placeholder: "0.2 (version code 200)"
     validations:
       required: true
   - type: input

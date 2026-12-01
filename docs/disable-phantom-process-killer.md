@@ -1,3 +1,8 @@
+> Inherited CLI/Termux reference. Package paths, commands and examples below
+> belong to that workflow, not the AndroClaw 0.2 APK setup. For the current app,
+> see the [documentation index](androclaw/README.md) and
+> [device guide](androclaw/DEVICE-TESTING.md).
+
 # Keeping Processes Alive on Android
 
 OpenClaw runs as a server, so Android's power management and process killing can interfere with stable operation. This guide covers all the settings needed to keep your processes running reliably.

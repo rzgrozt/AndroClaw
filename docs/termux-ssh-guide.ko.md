@@ -1,3 +1,5 @@
+> 상속된 CLI/Termux 참고 문서입니다. 아래 경로·명령·예시는 해당 작업 흐름을 설명하며, AndroClaw 0.2 APK 설정 절차가 아닙니다. 현재 앱은 [문서 색인](androclaw/README.md)과 [기기 안내](androclaw/DEVICE-TESTING.md)를 참고하세요.
+
 # Termux SSH 접속 가이드
 
 폰의 Termux에 컴퓨터에서 SSH로 접속하면, 컴퓨터 키보드로 모든 명령어를 입력할 수 있습니다.

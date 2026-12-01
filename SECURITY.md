@@ -1,68 +1,28 @@
-# Security Policy
+# AndroClaw security policy
 
-## Supported Versions
+## Release scope
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 1.0.x   | :white_check_mark: |
+The current app release is [0.2 preview](https://github.com/rzgrozt/AndroClaw/releases/tag/v0.2). Earlier 0.1.x releases are historical checkpoints. This preview has no guaranteed support or security response timetable; do not infer one from inherited upstream documentation.
 
-## Reporting a Vulnerability
+## Reporting a vulnerability
 
-**Please do NOT open a public GitHub issue for security vulnerabilities.**
+Do not post credentials, private configuration, personal prompts or exploit details in a public issue. Arrange a private reporting channel with the [repository maintainer](https://github.com/rzgrozt) for AndroClaw-specific issues. GitHub private vulnerability reporting was not enabled on this repository when this policy was updated on 2026-12-01; this document does not promise an available private advisory form.
 
-Instead, please report them responsibly:
+A useful private report identifies the affected app/source version, device/Android version, trust boundary, reproduction and impact. Runtime/library issues may also require responsible upstream reporting to [OpenClaw](https://github.com/openclaw/openclaw/security/policy) or [Termux](https://github.com/termux/termux-app/security/policy). Issues in how AndroClaw integrates those components remain relevant to this repository.
 
-1. **GitHub**: Use [GitHub Security Advisories](https://github.com/AidanPark/openclaw-android/security/advisories/new)
+## Current architecture
 
-### What to Include
+The standalone APK runs its runtime under its own Android app UID and private storage. It does not require a separate `/data/data/com.termux` application sandbox. Android's per-app isolation and SELinux continue to apply; the app does not require root.
 
-- Description of the vulnerability
-- Steps to reproduce
-- Impact assessment
-- Suggested fix (if any)
+- Privileged WebView bridges are restricted to trusted bundled content. External pages and generated HTML must not receive them.
+- The Gateway is authenticated and loopback-bound. The native observer is restricted to read/subscription operations and never grants tool approval.
+- Android Keystore protects the native device identity. Credentials and private signing material must not enter logs, tracked files or CI artifacts.
+- Tool execution remains guarded. Android isolation does not make model-selected commands harmless or prevent authorized tools from accessing data/services deliberately granted to the app.
+- Scoped file access and archive validation retain filesystem confinement and path/link checks. UI path filtering does not replace backend authorization.
+- Downloaded runtime admission and APK signing are separate trust mechanisms. Preserve pinned runtime verification and the existing APK update certificate.
 
-### Response Timeline
+The app retains target SDK 28 for its current private-runtime execution strategy; changing it requires separate compatibility/security work. App version 0.2 does not admit a newer OpenClaw or Node engine.
 
-- **Acknowledgment**: Within 48 hours
-- **Assessment**: Within 1 week
-- **Fix**: Within 2 weeks for critical issues
+## Verification limits
 
-## Security Architecture
-
-OpenClaw on Android runs standard Linux binaries on Android without proot-distro. The security model is shaped by this unique execution environment.
-
-### Execution Isolation
-
-```
-┌─────────────────────────────────────────────┐
-│ Android Kernel (SELinux enforced)            │
-│ ┌─────────────────────────────────────────┐ │
-│ │ Termux sandbox (/data/data/com.termux)  │ │
-│ │ ┌─────────────────────────────────────┐ │ │
-│ │ │ glibc-runner (ld.so userspace only) │ │ │
-│ │ │ Node.js → OpenClaw                  │ │ │
-│ │ └─────────────────────────────────────┘ │ │
-│ └─────────────────────────────────────────┘ │
-└─────────────────────────────────────────────┘
-```
-
-### Isolation Layers
-
-1. **Android app sandbox** — Termux runs in its own Linux user namespace; no access to other app data
-2. **SELinux** — Android's mandatory access control applies to all Termux processes
-3. **No root required** — The entire stack runs as a regular unprivileged user
-4. **No proot** — No filesystem translation layer; glibc-runner provides only the dynamic linker
-5. **Path conversion** — Standard Linux paths (`/tmp`, `/bin/sh`) are mapped to Termux equivalents at install time, not at runtime via syscall interception
-
-### What We Protect Against
-
-- Unauthorized access to Android system or other app data (enforced by Android sandbox)
-- Arbitrary code execution outside Termux (prevented by SELinux + app sandbox)
-- Path traversal from Termux into Android system paths (Termux prefix isolation)
-
-### What Is Out of Scope
-
-- Vulnerabilities in OpenClaw core (report to [OpenClaw upstream](https://github.com/openclaw/openclaw))
-- Vulnerabilities in Termux (report to [Termux](https://github.com/termux/termux-app))
-- Vulnerabilities in glibc-runner (report to [termux-pacman](https://github.com/AidanPark/openclaw-android))
-- Device-level security (rooted devices, unlocked bootloaders)
+Published signature/checksum verification is not a full security audit. Physical/OEM, personal-provider and remaining Android acceptance limits are in [TEST-REPORT.md](docs/androclaw/TEST-REPORT.md) and [UI-CAPABILITIES.md](docs/androclaw/UI-CAPABILITIES.md). Rooted-device or operating-system compromise is not addressed by the app's private-storage guarantees.

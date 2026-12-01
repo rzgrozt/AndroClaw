@@ -1,97 +1,68 @@
-# OpenClaw Android App
+# AndroClaw 0.2 Android developer guide
 
-Standalone APK for running OpenClaw on Android. Thin APK (~5MB) with WebView UI, native PTY terminal, and the Termux bootstrap runtime.
+The current app is a Kotlin Android host with a React/TypeScript/Vite UI, an embedded private OpenClaw runtime and native terminal infrastructure. The signed 0.2 APK is 9,904,581 bytes (approximately 9.9 MB); runtime components are downloaded during setup.
 
-## Architecture
+## Application and runtime versions
 
-```
-APK (~5MB)
-├── Native: TerminalView (PTY terminal via libtermux.so)
-├── WebView: React SPA (setup, dashboard, settings)
-├── JsBridge: WebView ↔ Kotlin communication (31 methods, 7 domains)
-├── EventBridge: Kotlin → WebView event dispatch
-```
+| Item | Current value |
+| --- | --- |
+| App version / code | `0.2` / `200` |
+| Release application ID | `com.androclaw.android` |
+| Debug application ID | `com.androclaw.android.debug` |
+| Android minimum / target / compile SDK | `24` / `28` / `36` |
+| Native ABIs | ARM64 and x86_64 |
+| Selected engine / Node | OpenClaw `2026.10.2` / Node `24.21.0` |
+
+The app version and selected engine version are independent. The existing runtime, private storage, trusted origin and signing identity are retained. The UI supports landscape after removal of the inherited portrait lock.
 
 ## Build
 
-### Prerequisites
+Install JDK 21, Node.js 24, SDK platform 36, Build Tools 36.0.0 and NDK `28.2.13676358`.
 
-- JDK 21
-- Android SDK (API 28+)
-- NDK 28+
-- Node.js 22+ (for WebView UI)
+From the repository root:
 
-### Build APK
-
-```bash
-cd android
-./gradlew assembleDebug
-# Output: app/build/outputs/apk/debug/app-debug.apk
-```
-
-### Build WebView UI
-
-```bash
+```sh
 cd android/www
-npm install
-npm run build        # Output: dist/
+npm ci
+npm run lint
+cd ..
+./gradlew --no-daemon detekt ktlintCheck testDebugUnitTest assembleDebug
 ```
 
-## Project Structure
+Output: `app/build/outputs/apk/debug/app-debug.apk`. Gradle runs the frontend production build and copies it to `app/src/main/assets/www/`; this directory contains generated React assets, not a separate vanilla-JavaScript fallback UI. Make UI changes under `www/src/` and regenerate assets through the build.
 
-```
+For an official signed APK, configure the existing release key in ignored `local.properties`, then run `./gradlew --no-daemon assembleRelease`. See [release maintenance](../docs/androclaw/RELEASING.md). Never generate a replacement production key or upload private signing material to CI.
+
+## Architecture and source map
+
+```text
 android/
-├── app/src/main/
-│   ├── java/com/openclaw/android/
-│   │   ├── MainActivity.kt           # WebView + TerminalView container
-│   │   ├── OpenClawService.kt        # Foreground Service (START_STICKY)
-│   │   ├── BootstrapManager.kt       # Bootstrap download/extract/configure
-│   │   ├── JsBridge.kt               # 31 @JavascriptInterface methods
-│   │   ├── EventBridge.kt            # Kotlin → WebView CustomEvent
-│   │   ├── CommandRunner.kt          # Shell command execution
-│   │   ├── EnvironmentBuilder.kt     # Termux environment variables
-│   │   ├── BootstrapDownloader.kt    # Pinned-SHA-256 bootstrap download with mirrors
-│   │   ├── BridgeGuard.kt            # Allow-list for commands from the web view
-│   │   ├── ArtifactSecurity.kt       # Archive path validation
-│   │   └── TerminalSessionManager.kt # Multi-session terminal management
-│   ├── assets/www/                    # Bundled fallback UI (vanilla JS)
-│   └── res/                           # Android resources
-├── www/                               # React SPA (production WebView UI)
-│   ├── src/
-│   │   ├── lib/bridge.ts              # JsBridge typed wrapper
-│   │   ├── lib/useNativeEvent.ts      # EventBridge React hook
-│   │   ├── lib/router.tsx             # Hash-based router
-│   │   └── screens/                   # All UI screens
-│   └── dist/                          # Build output
-├── terminal-emulator/                 # PTY emulator (from ReTerminal)
-└── terminal-view/                     # Terminal rendering (from ReTerminal)
+├── app/src/main/java/com/openclaw/android/   Kotlin host, service, bridges and security
+├── app/src/main/assets/www/                 Generated bundled React UI and notices
+├── www/src/app/                             Shell, typed hash routes and page activity
+├── www/src/features/                        Feature presenters, controllers and services
+├── www/src/state/                           Drafts and current-owner resource projections
+├── www/src/lib/                             Gateway/native integration and shared policies
+├── www/src/product/                         Retained presenters and shared controls
+├── www/src/styles/design/                   Tokens, typography, themes and responsive CSS
+├── www/src/development/                     Dev-only fixtures and UI showcase
+├── terminal-emulator/                       Terminal emulation
+└── terminal-view/                           Native terminal rendering
 ```
 
-## Key Design Decisions
+The primary destinations are Assistant, Activity, Mind and Workspace. Settings is global. Hash routes carry canonical session/job/approval IDs and scoped Workspace targets. OpenClaw owns transcripts, agents, memory, files, schedules and relevant configuration; the frontend must not create competing databases.
 
-| Decision | Rationale |
-|----------|-----------|
-| `targetSdk 28` | W^X bypass — allows exec in /data/data/ |
-| `minSdk 24` | apt-android-7 bootstrap requirement |
-| Hash routing | `file://` protocol doesn't support History API |
-| No CSS framework | Minimal bundle size |
-| System font stack | Android WebView, no custom font loading needed |
+Native bridges remain limited to trusted packaged content. Gateway access is authenticated and loopback-only. Generated HTML is shown as text, never executed in the privileged WebView. The manifest target SDK reflects the existing private-runtime execution strategy; changing it requires separate compatibility work.
 
-## JsBridge API Domains
+## Development and verification
 
-| Domain | Methods | Description |
-|--------|---------|-------------|
-| Terminal | 7 | show/hide, create/switch/close sessions |
-| Setup | 5 | bootstrap status, start setup, setup state, tool selections |
-| Platform | 2 | read-only: available and active platform |
-| Tools | 7 | install/uninstall/cancel CLI tools, installed state |
-| Managed runs / Gateway | 6 | `startRun`, `cancelRun`, `getRunState`, `getLastRun` (`oa --update` as a child process), `getGatewayStatus`, `stopGateway` |
-| Commands | 1 | allow-listed version probes (`runProbeAsync`) |
-| Updates | 1 | app (APK) update check (`getApkUpdateInfoAsync`) |
-| System | 8 | app info, battery, settings, storage |
+- [Feature ownership and lifecycle](../docs/androclaw/UI-ARCHITECTURE.md)
+- [Live component showcase and broad QA](../docs/androclaw/UI-DEVELOPMENT.md)
+- [Current verification report](../docs/androclaw/TEST-REPORT.md)
+- [Capabilities and actual limitations](../docs/androclaw/UI-CAPABILITIES.md)
 
-## License
+The 0.2 application checkpoint passed 16 broad browser checks and 2,094 native tests. Final corrected Android acceptance was canceled at the user's request; the signed release was built and verified locally. Do not claim physical-device or signed-release interaction acceptance from debug-emulator fixtures.
 
-MIT — see [`LICENSE`](../LICENSE) at the repository root.
+## Licenses
 
-The `terminal-emulator` and `terminal-view` libraries come from [Termux](https://github.com/termux/termux-app) and are under the Apache License 2.0 — see `LICENSE` and `NOTICE` in each library folder.
+AndroClaw is MIT licensed; see [LICENSE](../LICENSE). Terminal libraries retain their Apache-2.0 `LICENSE` and `NOTICE` files. Third-party UI notices are bundled under `app/src/main/assets/www/licenses/`.

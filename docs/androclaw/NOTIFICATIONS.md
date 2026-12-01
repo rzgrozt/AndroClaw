@@ -1,18 +1,22 @@
-# Experimental Android notifications
+# Experimental notifications in AndroClaw 0.2
 
-This is the 0.1 testing checkpoint, not full notification acceptance.
+Notification controls and native delivery are implemented. **Complete acceptance of the current UI routes remains unverified.** The latest completed application run passed screen-off private approval delivery and exact approval tap/Deny behavior, then its reply fixture selected an older same-title notification. The corrected fixture isolates that target; the follow-up cloud Android run was canceled at the user's request before full acceptance.
 
-The foreground service owns a native authenticated Gateway observer independently of the WebView. It reads canonical approval, session, and cron metadata, restores pending information on reconnect, and projects supported events into generic Android notifications. It never sends model requests or resolves approvals. Its fixed RPC allow-list contains only reads and subscriptions.
+Use [TEST-REPORT.md](TEST-REPORT.md) and [UI-TEST-REPORT.md](UI-TEST-REPORT.md) for current results. The seven-check record below is a historical native implementation checkpoint, not a claim that the later 0.2 UI route suite passed.
 
-The selected engine grants no useful scopes to an unsigned backend connection. A signed device identity is therefore required. Cross-session approval visibility additionally needs the owner's administrative scope in this engine; the observer verifies the granted scopes before reporting a connected state. The key is protected as described in [NATIVE-IDENTITY.md](NATIVE-IDENTITY.md).
+## Current controls and ownership
 
-Notifications omit message text, commands, paths, and credentials. They use private visibility, bounded hashed delivery receipts, category preferences, and local-time quiet hours. Quiet hours preserve alerts silently. They do not create another task scheduler, memory database, or conversation store.
+Global Settings → Notifications provides category preferences and local-time quiet hours. Android permission, Do Not Disturb, force-stop and OEM background policies also apply. Quiet hours keep supported alerts silent; they do not resolve pending approvals.
 
-Notification targets pass through a non-exported Activity and a bounded one-shot launch token before reaching the exported main Activity. Taps navigate to canonical state; approval decisions still require an explicit action inside the app. The implementation follows the official OpenClaw Android protected-handoff pattern; its MIT license is retained in APK assets.
+The foreground service owns an authenticated, read/subscription-only Gateway observer independently of the WebView. OpenClaw remains canonical for approvals, sessions and cron metadata. The observer never sends model requests or grants approvals. Its private device identity is protected as described in [NATIVE-IDENTITY.md](NATIVE-IDENTITY.md).
 
-## API 36 emulator verification — unreleased
+Android alerts omit prompt text, commands, paths and credentials. Protected targets pass through the non-exported handoff Activity and a bounded one-shot token. Tapping an alert navigates to canonical conversation/approval/task state; a decision still requires an explicit in-app action. Invalid or unavailable targets must not authorize execution.
 
-The actual native notification scenario now passes seven checks using the real Gateway and an isolated deterministic model fixture:
+Until the remaining current-route and physical-device checks pass, open history or Activity directly if a notification does not reach the expected item. Experimental availability is distinct from full delivery acceptance.
+
+## Historical native checkpoint — 2026-11-29
+
+The earlier native notification scenario passed seven checks using the real Gateway and an isolated deterministic model fixture:
 
 - Screen-off pending approval delivery, with no prompt or command in the Android alert.
 - Android notification taps open and highlight the exact approval; opening grants no permission, and explicit Deny removes the alert.

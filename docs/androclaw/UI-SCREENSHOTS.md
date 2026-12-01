@@ -2,8 +2,9 @@
 
 Actual Android emulator captures from source `f97e794`,
 [cloud run 46612045166](https://github.com/rzgrozt/AndroClaw/actions/runs/46612045166).
-These show the debug application with an isolated deterministic provider and
-workspace. They are separate from the published 0.1.2 screenshots.
+These show the application UI before the 0.2 version bump, using a debug APK
+and an isolated deterministic provider/workspace. They are not captures of a
+new signed-0.2 device acceptance run; the source provenance is retained.
 
 <p>
   <img src="readme/ui-refactor/assistant-dark.png" alt="Assistant in dark appearance with the four-destination dock and global Settings" width="31%">
@@ -21,8 +22,8 @@ All images retain their original PNG bytes. Dimensions, checksums and artifact
 filenames are recorded in [PROVENANCE.json](readme/ui-refactor/PROVENANCE.json).
 The complete run failed test/cleanup assumptions described in the
 [verification report](UI-TEST-REPORT.md); these images are rendering evidence,
-not a claim that every acceptance gate passed. The application source remains
-the same in the later test-only checkpoint.
+not a claim that every acceptance gate passed. The application UI is the same in the later test-only checkpoint; the release
+subsequently changes version metadata and includes its generated web assets.
 
 Representative visual review inspected light Assistant, narrow Workspace before
 and after its header refinement, and the schedule sheet used to diagnose Back.

@@ -1,4 +1,7 @@
-# Glass interface checkpoint — 0.1.2
+# Historical glass interface checkpoint — 0.1.2
+
+> Historical 0.1.2 report. Its version, test counts and device observations remain
+> unchanged. For the current 0.2 release, use [TEST-REPORT.md](TEST-REPORT.md).
 
 Date: 2026-11-29. This report covers the interface redesign, not acceptance of the complete product goal.
 

@@ -1,3 +1,8 @@
+> Inherited CLI/Termux reference. Package paths, commands and examples below
+> belong to that workflow, not the AndroClaw 0.2 APK setup. For the current app,
+> see the [documentation index](androclaw/README.md) and
+> [device guide](androclaw/DEVICE-TESTING.md).
+
 # Troubleshooting
 
 Common issues and solutions when using OpenClaw on Termux.

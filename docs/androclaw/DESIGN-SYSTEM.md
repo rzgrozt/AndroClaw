@@ -18,7 +18,7 @@ Glass is concentrated on the floating destination dock, conversation header/comp
 
 ## Screen hierarchy
 
-Assistant keeps the conversation primary, with a floating header/composer, readable message typography, a considered empty state, and an accessible history sheet. Activity groups pending decisions, schedules, results, and actual execution events. Mind separates canonical files from the installed skill catalog and brings file editing into a focused sheet. Settings uses grouped navigation with focused detail views instead of presenting every preference at once. Onboarding and provider flows share the same controls and materials.
+Assistant keeps the conversation primary, with a floating header/composer, readable message typography, a considered empty state, and an accessible history sheet. Activity groups pending decisions, schedules, results, and actual execution events. Mind presents canonical memory/identity files, specialized assistants and real heartbeat/consolidation records. Workspace organizes scoped files, skills, channel connections and browser availability. Settings uses grouped navigation with focused detail views instead of presenting every preference at once. Onboarding and provider flows share the same controls and materials.
 
 ## Research and implementation references
 
@@ -42,8 +42,9 @@ The searchable model sheet, grouped/searchable conversation history and shared
 Markdown/code renderer extend the existing tokens and Radix sheet foundation.
 Streaming and canonical messages share one HTTPS handoff policy. A separate
 development-only Vite showcase previews complete pages and component states;
-see [UI-DEVELOPMENT.md](UI-DEVELOPMENT.md). These changes remain subject to fresh
-cloud/browser/APK acceptance and are not part of the published 0.1.2 package.
+see [UI-DEVELOPMENT.md](UI-DEVELOPMENT.md). These surfaces ship in 0.2.
+The final corrected Android gate was canceled, not passed; current verification
+and accessibility limits are in [TEST-REPORT.md](TEST-REPORT.md).
 
 ## Shared typography and capability surfaces
 

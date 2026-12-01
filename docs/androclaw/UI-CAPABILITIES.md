@@ -36,8 +36,9 @@ Actual method inventory corrected the earlier assumption that consolidation
 status/history was absent. The pinned [doctor handlers](https://github.com/openclaw/openclaw/blob/v2026.10.2/src/gateway/server-methods/doctor.ts)
 and [diary reader](https://github.com/openclaw/openclaw/blob/v2026.10.2/src/gateway/server-methods/doctor-memory-files.ts)
 define agent-scoped configuration and canonical diary reads. Mind exposes these
-read-only, including unavailable search and missing-record states; current-source
-acceptance is pending. Heartbeat remains separate and reports only its latest
+read-only, including unavailable search and missing-record states. Actual
+agent-scoped configuration/diary reads passed at the recorded `f97e794` checkpoint;
+remaining overall device acceptance was canceled for release. Heartbeat remains separate and reports only its latest
 event, without invented durable history.
 
 The engine also advertises plugin/MCP app methods. A generic connection editor is

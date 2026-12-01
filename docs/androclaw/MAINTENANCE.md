@@ -1,5 +1,9 @@
 # Runtime maintenance
 
+App release 0.2 is published. This guide concerns the separate runtime trust and
+compatibility process; 0.2 retains OpenClaw 2026.10.2 / Node 24.21.0. See the
+[current app release notes](RELEASE-0.2.md) for APK signing and verification.
+
 These files must stay byte-identical when bundled assets change:
 
 - `post-setup.sh` ↔ `android/app/src/main/assets/post-setup.sh`
@@ -7,7 +11,7 @@ These files must stay byte-identical when bundled assets change:
 
 The shell installer reads the OpenClaw/Node version pair in `platforms/openclaw/config.env`; the bundled post-setup script carries the same pair. Update both only after the candidate passes compatibility tests and Android execution.
 
-The current candidate is OpenClaw 2026.11.10 (Node support: >=24.16.0 <25 || >=26.1.0). The upstream verified pin remains 2026.10.2 / Node 24.21.0 until the candidate passes. The upstream hardlink patch check currently reports 20 unmatched or missing targets for the candidate. Do not enable unrestricted engine updates.
+The evaluated candidate recorded in this repository is OpenClaw 2026.11.10 (Node support: >=24.16.0 <25 || >=26.1.0). The upstream verified pin remains 2026.10.2 / Node 24.21.0 until the candidate passes. The upstream hardlink patch check currently reports 20 unmatched or missing targets for the candidate. Do not enable unrestricted engine updates.
 
 Before changing the pair:
 1. Review release notes, supported Node ranges, protocol changes and migrations.
@@ -21,7 +25,7 @@ The private sideload app retains targetSdk 28 because Android 10+ blocks exec fr
 
 The Gateway is owned by OpenClawService. MainActivity and terminal sessions are clients. BootReceiver requests service recovery only when both run-on-boot and runtime-enabled preferences are set; it never launches a background Activity. Force-stop and manufacturer restrictions can prevent recovery and must be explained to the user.
 
-## Latest-engine candidate (not yet admitted)
+## Recorded engine candidate (not admitted)
 
 `platforms/openclaw/patches/androclaw-compat.mjs` targets exactly OpenClaw 2026.11.10 and fs-safe 0.27.1. Run it only against an isolated candidate install until Android validation is complete:
 

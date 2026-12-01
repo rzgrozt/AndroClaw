@@ -1,3 +1,5 @@
+> 상속된 CLI/Termux 참고 문서입니다. 아래 경로·명령·예시는 해당 작업 흐름을 설명하며, AndroClaw 0.2 APK 설정 절차가 아닙니다. 현재 앱은 [문서 색인](androclaw/README.md)과 [기기 안내](androclaw/DEVICE-TESTING.md)를 참고하세요.
+
 # 트러블슈팅
 
 Termux에서 OpenClaw 사용 중 발생할 수 있는 문제와 해결 방법을 정리합니다.

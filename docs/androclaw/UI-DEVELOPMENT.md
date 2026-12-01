@@ -3,7 +3,7 @@
 This workflow refactors the UI over the existing Android/OpenClaw backend. It
 does not admit a new engine, change runtime installation, or implement backend
 features. Use the existing application identity, credentials and private storage
-boundaries. Build and emulator verification run on GitHub Actions.
+boundaries. GitHub Actions provides broad build/browser/native checks and opt-in emulator suites. Local builds are supported; the signed 0.2 release was built locally at the user’s request. See [current verification](TEST-REPORT.md).
 
 ## Live UI lab
 
@@ -72,7 +72,7 @@ the existing scoped session/token cache invalidation.
 
 ## Cloud acceptance
 
-Dispatch `Android Build` on `codex/androclaw` with `device_tests=true` and
+When a new device run is explicitly wanted, dispatch `Android Build` on `main` (or the branch under review) with `device_tests=true` and
 `device_suite=ui`. The workflow runs:
 
 - Frontend lint, all broad domain/protocol tests, Kotlin checks, full native
@@ -93,3 +93,10 @@ issues are not repaired as part of this UI workflow. Each run records current
 source and uploads fresh JSON evidence, screenshots and the debug APK. Browser
 fixtures, actual Android fixture inference and personal cloud-provider access
 must remain clearly distinguished in reports.
+
+## Published 0.2 boundary
+
+The current application version is 0.2, code 200. The corrected cloud device run
+was canceled at the user’s request; no emulator job is currently being awaited.
+The 16 browser/2,094 native checks belong to the recorded application checkpoints,
+while the signed release artifact was built and verified locally. Use [RELEASING.md](RELEASING.md) for the existing-key local release procedure.

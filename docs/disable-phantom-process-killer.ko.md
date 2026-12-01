@@ -1,3 +1,5 @@
+> 상속된 CLI/Termux 참고 문서입니다. 아래 경로·명령·예시는 해당 작업 흐름을 설명하며, AndroClaw 0.2 APK 설정 절차가 아닙니다. 현재 앱은 [문서 색인](androclaw/README.md)과 [기기 안내](androclaw/DEVICE-TESTING.md)를 참고하세요.
+
 # Android에서 프로세스 라이브 상태 유지
 
 OpenClaw는 서버로 동작하므로 Android의 전원 관리 및 프로세스 종료 기능이 안정적인 운영을 방해할 수 있습니다. 이 가이드에서는 프로세스를 안정적으로 유지하기 위한 모든 설정을 다룹니다.

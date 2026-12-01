@@ -1,151 +1,58 @@
-# Contributing to OpenClaw on Android
+# Contributing to AndroClaw
 
-Thanks for your interest in contributing! This guide will help you get started.
+The current app release is [0.2](https://github.com/rzgrozt/AndroClaw/releases/tag/v0.2). Start with the [documentation index](docs/androclaw/README.md), [current backlog](docs/androclaw/BACKLOG.md) and [verification report](docs/androclaw/TEST-REPORT.md).
 
-## First-Time Contributors
+## Repository workflow
 
-Welcome — contributions of all sizes are valued. If this is your first contribution:
+1. Fork [rzgrozt/AndroClaw](https://github.com/rzgrozt/AndroClaw), clone it and create a focused branch from `main`.
+2. Keep UI work, runtime changes and engine admission separate. Use a `codex/` branch prefix for Codex-created work.
+3. Make the smallest coherent change and run checks appropriate to it.
+4. Use descriptive atomic commits. Existing history uses prefixes such as `fix(ui):`, `test(ui):`, `docs(ui):` and `release:`.
+5. Open a pull request against `main` describing the behavior change, validation and material limits.
 
-1. **Find an issue.** Look for issues labeled [`good first issue`](https://github.com/AidanPark/openclaw-android/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) — these are scoped for newcomers.
+Do not commit credentials, private signing files, personal provider data, backups, scratch logs or test artifacts. Do not rewrite inherited history or replace release signing identity.
 
-2. **Pick a scope.** Good first contributions include:
-   - Typo and documentation fixes
-   - Shell script improvements
-   - Bug fixes with clear reproduction steps
+## Development setup
 
-3. **Follow the fork → PR workflow** described below.
+Use JDK 21, Node.js 24, Android SDK 36, Build Tools 36.0.0 and NDK `28.2.13676358`.
 
-## Development Setup
-
-### Shell Scripts (installer, updater, patches)
-
-```bash
-# Clone the repo
-git clone https://github.com/AidanPark/openclaw-android.git
-cd openclaw-android
-
-# Validate shell scripts
-bash -n install.sh
-bash -n update-core.sh
-bash -n oa.sh
-```
-
-Shell scripts follow POSIX-compatible style with 4-space indentation. See `scripts/lib.sh` for shared conventions.
-
-### Android App
-
-```bash
-cd android
-
-# Build APK
-./gradlew assembleDebug
-
-# Run lint checks
-./gradlew ktlintCheck
-./gradlew detekt
-
-# Format code
-./gradlew ktlintFormat
-```
-
-**Prerequisites**: JDK 21, Android SDK (API 28+), NDK 28+, Node.js 22+ (for WebView UI).
-
-### WebView UI
-
-```bash
-cd android/www
-npm install
+```sh
+git clone https://github.com/rzgrozt/AndroClaw.git
+cd AndroClaw/android/www
+npm ci
+npm run lint
 npm run build
+cd ../..
+node --test tests/androclaw/*.test.mjs tests/androclaw/*.test.cjs
+cd android
+./gradlew --no-daemon detekt ktlintCheck testDebugUnitTest assembleDebug
 ```
 
-### Enable Git Hooks
+Gradle bundles the production UI automatically. Edit `android/www/src/`, not generated JavaScript/CSS in APK assets. See the [Android guide](android/README.md) for output paths and the [UI guide](docs/androclaw/UI-DEVELOPMENT.md) for the dev-only showcase.
 
-```bash
-git config core.hooksPath .githooks
-```
+The optional pre-commit hook can be enabled with `git config core.hooksPath .githooks`; inspect the hook and install its required tools before enabling it. It is a convenience, not a substitute for appropriate CI results.
 
-This enables the pre-commit hook that automatically runs before every commit:
+## Architecture and trust boundaries
 
-- **Kotlin**: ktlint (formatting) + detekt (static analysis)
-- **Shell scripts**: shellcheck (requires `shellcheck` installed)
-- **Markdown**: markdownlint (requires `markdownlint-cli2` installed)
-- **WebView**: ESLint on TypeScript/React files in `android/www/`
-- **Sync check**: Verifies `post-setup.sh` root and app assets are identical
+- Keep Kotlin, React/TypeScript/Vite and the existing official Gateway transport.
+- OpenClaw remains authoritative for conversations, agents, files, memory, tools and schedules.
+- Separate presenters from typed services/controllers. Cancel hidden resource reads and protect against stale responses; preserve active conversation delivery and bounded drafts.
+- Retain trusted WebView origins, loopback restrictions, guarded execution and Android private storage.
+- Never expose privileged bridges to external/generated HTML or normalize permanent execution grants.
+- Keep runtime/Node updates behind the separate [engine admission process](docs/androclaw/MAINTENANCE.md).
 
-## How to Contribute
+## Testing and documentation
 
-### 1. Fork and Clone
+Use broad behavioral/protocol coverage and actual APK journeys for the affected flow. Keep fixture-backed browser previews, actual engine/emulator behavior and personal cloud-provider inference clearly separate. Do not label a failed or canceled gate as passed, or reuse old evidence as a new result.
 
-```bash
-git clone https://github.com/<your-username>/openclaw-android.git
-cd openclaw-android
-```
+GitHub Actions provides build/browser checks and explicitly requested emulator suites. Local builds are also supported; 0.2 was built locally at the user's request. Do not start an emulator just for a documentation-only change.
 
-### 2. Make Your Changes
+Update current guides, release notes and relevant capability/verification records with product changes. Keep earlier reports and evidence explicitly historical. App release numbers, Node versions and OpenClaw engine pins are different version domains; do not replace them indiscriminately.
 
-All work happens on `main` — we use a single-branch workflow with no prefixes.
+## Other components
 
-### 3. Test Your Changes
+The repository retains inherited CLI/Termux scripts. Their references live in [README.upstream.md](README.upstream.md) and the labeled language guides. Runtime script changes must retain Termux path handling, Bionic/glibc boundaries, non-root behavior and idempotency.
 
-- **Shell scripts**: Run `bash -n <script>` to validate syntax
-- **Android app**: Run `./gradlew assembleDebug` to verify build
-- **Kotlin code**: Run `./gradlew ktlintCheck && ./gradlew detekt`
+Report app bugs in [this repository](https://github.com/rzgrozt/AndroClaw/issues). Include app version, device/Android version, provider/model names and a reproducible action; exclude secrets and personal prompts. See [SECURITY.md](SECURITY.md) for security reporting and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community expectations.
 
-### 4. Commit
-
-Commit messages use English, imperative style, with no prefix:
-
-```
-Fix update-core.sh syntax error
-Add multi-session terminal tab bar
-Upgrade Node.js to v22.22.0 for FTS5 support
-```
-
-- Start with a capital letter, no period at the end
-- Keep the subject line under 50 characters
-- Use imperative present tense ("Fix", not "Fixed" or "Fixes")
-
-### 5. Open a Pull Request
-
-Open a PR against `main`. Describe:
-- What the change does
-- Why it's needed
-- How to test it
-
-## Project Structure
-
-The project has two main parts:
-
-- **Shell scripts** (root) — Installer, updater, patches, CLI. These run in Termux on Android.
-- **Android app** (`android/`) — Kotlin/Android APK with WebView UI and native terminal.
-
-See the [README](README.md) for the full project structure and architecture details.
-
-## Code Style
-
-| Language | Style | Indentation |
-|----------|-------|-------------|
-| Shell (bash) | POSIX compatible, `scripts/lib.sh` conventions | 4 spaces |
-| Kotlin | [Official coding conventions](https://kotlinlang.org/docs/coding-conventions.html) | 4 spaces |
-| XML | Standard Android conventions | 2 spaces |
-| TypeScript/React | ESLint config in `android/www/` | 2 spaces |
-
-## Key Considerations
-
-When contributing to this project, keep in mind:
-
-- **Termux compatibility** — Scripts must work in Termux's environment (`$PREFIX` paths, no root)
-- **glibc boundary** — Node.js runs under glibc-runner while system tools use Bionic libc
-- **Path handling** — Standard Linux paths (`/tmp`, `/bin/sh`) must be converted to Termux equivalents
-- **Android version range** — The app targets `minSdk 24` (Android 7.0) to `targetSdk 28`
-- **Idempotency** — Install and update scripts should be safe to run multiple times
-
-## Reporting Issues
-
-- **Bugs**: Include Android version, device model, Termux version, steps to reproduce
-- **Features**: Describe the use case and proposed approach
-- **Security**: See [SECURITY.md](SECURITY.md) for responsible disclosure
-
-## License
-
-By contributing, you agree that your contributions will be licensed under the MIT License.
+Contributions retain the [MIT license](LICENSE) and applicable third-party notices.

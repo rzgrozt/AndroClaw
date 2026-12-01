@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rzgrozt/AndroClaw/releases/tag/v0.2"><img alt="Version 0.2 — testing preview" src="https://img.shields.io/badge/0.2-testing_preview-096F68?style=flat-square"></a>
+  <a href="https://github.com/rzgrozt/AndroClaw/releases/tag/v0.2"><img alt="AndroClaw 0.2 preview" src="https://img.shields.io/badge/0.2-testing_preview-096F68?style=flat-square"></a>
   <img alt="Android 7.0 and newer" src="https://img.shields.io/badge/Android-7.0%2B-2E7777?style=flat-square">
   <img alt="ARM64 and x86_64" src="https://img.shields.io/badge/CPU-ARM64_%C2%B7_x86__64-526A75?style=flat-square">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-526A75?style=flat-square"></a>
@@ -11,190 +11,108 @@
 
 <p align="center">
   <strong>A personal AI workspace, hosted on your Android phone.</strong><br>
-  Conversations, memory, tools, and schedules — with OpenClaw doing the thinking behind the scenes.
+  Conversations, memory, tools and schedules, powered by OpenClaw.
 </p>
 
 <p align="center">
-  <a href="https://github.com/rzgrozt/AndroClaw/releases/download/v0.2/AndroClaw-0.2.apk"><strong>Download the 0.2 APK</strong></a>
+  <a href="https://github.com/rzgrozt/AndroClaw/releases/download/v0.2/AndroClaw-0.2.apk"><strong>Download AndroClaw 0.2</strong></a>
   &nbsp; · &nbsp;
-  <a href="docs/androclaw/DEVICE-TESTING.md">Device testing guide</a>
+  <a href="docs/androclaw/DEVICE-TESTING.md">Device testing</a>
   &nbsp; · &nbsp;
-  <a href="https://github.com/rzgrozt/AndroClaw/issues">Feedback & issues</a>
+  <a href="docs/androclaw/README.md">Documentation</a>
 </p>
 
----
+## AndroClaw 0.2
 
-## Your own space to think
+AndroClaw runs a private OpenClaw runtime inside a Kotlin Android app with a React interface. Normal setup does not require a separate Termux app, an AndroClaw account or terminal commands.
 
-AndroClaw brings an on-device OpenClaw runtime into a focused Android app. There is no separate Termux application to install, no application-specific cloud account, and no shell command required for normal onboarding.
+**0.2 is the current testing preview.** It introduces four primary destinations, global Settings, adaptive navigation/history, recoverable text/model drafts and expanded canonical resource views. The signed release APK uses `com.androclaw.android`, version code `200`, and the existing release signing identity. It was built and signed locally at the user's request.
 
-**0.1.2 is an early testing release.** The core app has been built and exercised in an Android emulator. Physical-device compatibility, provider authorization, and several advanced features still need verification. This is a starting point you can install and explore, with the unfinished areas called out below.
+The complete corrected Android acceptance suite was stopped before completion at the user's request. Completed checks and remaining limits are recorded in the [verification report](docs/androclaw/TEST-REPORT.md) and [0.2 release notes](docs/androclaw/RELEASE-0.2.md).
 
 ## A look inside
 
 <p align="center">
-  <img src="docs/androclaw/readme/ui-refactor/assistant-dark.png" alt="Assistant with floating glass controls in dark appearance" width="31%">
-  &nbsp;&nbsp;
-  <img src="docs/androclaw/readme/ui-refactor/mind-dark.png" alt="Mind with canonical workspace files and installed skills" width="31%">
-  &nbsp;&nbsp;
-  <img src="docs/androclaw/readme/ui-refactor/settings-light.png" alt="Grouped Settings in the light glass appearance" width="31%">
+  <img src="docs/androclaw/readme/ui-refactor/assistant-dark.png" alt="Assistant with four primary destinations and global Settings" width="31%">
+  <img src="docs/androclaw/readme/ui-refactor/mind-dark.png" alt="Mind with canonical memory and identity resources" width="31%">
+  <img src="docs/androclaw/readme/ui-refactor/workspace-light.png" alt="Scoped Workspace file browsing in light appearance" width="31%">
 </p>
 
-<p align="center"><sub>Actual cloud Android UI captures · source f97e794 · isolated test workspace; see screenshot provenance</sub></p>
+These are actual cloud Android captures of the application UI at source `f97e794`, before the 0.2 version bump. They use an isolated test workspace. See the [six-image gallery and source provenance](docs/androclaw/UI-SCREENSHOTS.md); screenshots do not imply that every acceptance gate passed.
 
-<details>
-<summary>Earlier setup & provider captures (0.1.2)</summary>
-<p align="center">
-  <img src="docs/androclaw/readme/welcome.png" alt="0.1.2 signed release welcome and setup requirements" width="31%">
-  &nbsp;&nbsp;
-  <img src="docs/androclaw/readme/provider-picker.png" alt="Provider cards in the redesigned connection step" width="31%">
-</p>
-</details>
+## Four destinations, with Settings everywhere
 
-## Four places, one assistant
+| Destination | What it provides |
+| --- | --- |
+| **Assistant** | Streaming chat, safe Markdown/code, searchable history/models, files/photos, contextual actions, observed tools, approvals, Stop and guarded retry/regeneration. |
+| **Activity** | Pending approvals, explicit schedules/timezones, create/edit/pause/resume/run controls, recorded results and a bounded live event list. |
+| **Mind** | Canonical memory/identity files, search/read/edit/export/clear, specialized assistant creation/configuration, guarded handoff, actual heartbeat status and read-only consolidation configuration/diary. |
+| **Workspace** | Scoped folders/files and previews, skill eligibility/preferences/declared dependency controls, actual channel accounts and local browser status. |
 
-| | Your space |
-| :-- | :-- |
-| **Assistant** | Streaming conversations, Markdown and code, history, model selection, files/photos, copy/share, Stop, retry/regenerate, and contextual command approvals. |
-| **Activity** | Actual execution events, pending decisions, graphical cron schedules, and stored task results. |
-| **Mind** | OpenClaw's memory and identity files: inspect, search, edit, export, and clear supported information. |
-| **Workspace** | Scoped files and outputs, installed skills, channel connections, and actual local browser availability. |
+**Global Settings** contains providers/models, appearance/accessibility, voice/notifications, runtime/background, storage/backup, diagnostics and advanced tools. Phone layouts use a dock; wide layouts adapt to a rail and persistent conversation history. Light, dark and system appearance include reduced-motion and reduced-transparency preferences.
 
-**Settings is globally accessible**, with providers, appearance, voice/notifications, runtime, storage, diagnostics, and advanced tools.
+OpenClaw owns conversations, schedules, agents, files and relevant configuration. The UI projects that state and gates operations on supported methods. See the [capability inventory](docs/androclaw/UI-CAPABILITIES.md) for exact contracts and boundaries.
 
-Layered glass surfaces, an ambient navy or opal canvas, and spring motion give each destination the same visual language. Light, dark, and system appearance are available, with explicit reduced-motion and reduced-transparency preferences.
-
-## What you can try today
-
-- **Settle in without a terminal.** Follow graphical preparation, provider setup, and optional personalization.
-- **Carry a conversation across interruptions.** History stays in OpenClaw; reconnect restores the current run and pending approvals.
-- **Bring a file or a photo.** Use Android's picker, review a preview, remove a selection, and keep separate drafts for different conversations.
-- **Stay in control of tools.** Review a command and choose Allow once or Deny. Regenerate creates a guarded conversation branch and preserves the original.
-- **Let the phone host the assistant.** A foreground service owns the Gateway, checks its health, and recovers from crashes with restart backoff.
-- **Use the Android speech service.** Dictation fills a draft for you to review and send. Service availability and offline recognition vary by device.
-
-### New in 0.2
-
-- Four primary destinations, global Settings, adaptive navigation/history, persistent bounded drafts, and searchable models.
-- Canonical routines, specialized assistants, memory consolidation status/diary, scoped Workspace resources, skill controls, and channel/browser state.
-- The [0.2 release notes](docs/androclaw/RELEASE-0.2.md) distinguish completed checks from the cloud Android acceptance stopped at the user’s request.
-
-### Previously in 0.1.2
-
-- **A shared glass interface.** Floating navigation, conversation controls, focused settings, workspace cards, sheets, and onboarding use one set of design tokens and locally bundled Lucide icons.
-- **Motion with purpose.** Spring selection indicators, destination transitions, and sheet entrances honor system and app reduced-motion preferences. Large scrolling lists avoid stacked blur.
-- **Safer navigation.** Android Back closes the current sheet or confirmation first. Unsaved memory edits ask before discarding; conversation drafts survive destination changes.
-- **Focused setup.** Provider choice, authentication, model discovery, and exact-model verification retain the repaired 0.1.1 flow. Installation continues to show genuine stages and measured download progress.
-
-The [redesign test report](docs/androclaw/GLASS-TEST-REPORT.md) records automated tests, actual APK scenarios, screen-size checks, and remaining verification limits. The [design system](docs/androclaw/DESIGN-SYSTEM.md) documents materials, motion, and research sources.
-
-### Models and providers
-
-The graphical provider setup exposes OpenClaw's supported authentication and model interfaces: OpenAI/Codex subscription options where advertised, OpenAI API, Anthropic, Gemini, Groq, OpenRouter, Ollama, and custom compatible endpoints. It includes model discovery, connection testing, and default/fallback selection.
-
-Availability, subscriptions, free tiers, quotas, and model costs belong to the provider. At the 0.1.1 checkpoint, all three advertised ChatGPT methods reached a real sign-in URL in the emulator; device-code display, browser handoff, and cancellation were checked. Invalid OpenAI credentials were rejected without marking the model connected. Completing a personal OAuth login and successful cloud-model inference remain **unverified**. Successful end-to-end model tests used an explicitly isolated local mock.
-
-### Notifications are experimental
-
-Native approval/reply posting, protected notification targets, category preferences, and quiet-hours controls are implemented. Background approval posting has been observed in the emulator, but the complete grouped-notification/deep-link test has not passed. Open conversations and Activity directly when an alert does not lead to the expected item.
-
-## Install on your phone
+## Install or update
 
 1. Download [AndroClaw-0.2.apk](https://github.com/rzgrozt/AndroClaw/releases/download/v0.2/AndroClaw-0.2.apk).
-2. Allow your browser or file manager to install the APK when Android asks.
-3. Open **AndroClaw**, keep a reliable network connection available, and follow the setup screens.
-4. Connect and test a provider you are authorized to use, then send a short message.
-5. Explore the [physical-device checklist](docs/androclaw/DEVICE-TESTING.md) and [report what you find](https://github.com/rzgrozt/AndroClaw/issues/new?template=bug_report.yml).
+2. Allow your browser or file manager to install it. Install over the existing official app to retain private data; uninstalling removes that data.
+3. Open AndroClaw with a reliable connection and storage available for the private runtime download. The APK does not contain the complete engine.
+4. Follow device preparation, provider connection, exact-model verification and optional personalization.
+5. Use a provider you are authorized to access. Review every tool approval and the [device checklist](docs/androclaw/DEVICE-TESTING.md).
 
-**Requirements:** Android 7.0+, a 64-bit ARM64 or x86_64 environment, a reliable connection for first-run downloads, and at least 2 GB of free storage. The complete runtime is downloaded during setup. ARM64 phones are a target for this first manual testing round; emulator evidence comes from API 36 x86_64.
+Requirements: Android 7.0+ (API 24), ARM64 or x86_64, at least 2 GB of free storage and a reliable first-run network connection. The release APK is approximately 9.9 MB. Debug builds use the separate `com.androclaw.android.debug` identity and do not share release-app data.
 
-The release package is `com.androclaw.android`. Debug builds use a separate `.debug` application ID. Release assets include SHA-256 checksums and the signing-certificate fingerprint. Install subsequent official APKs over the existing app to retain its private data; uninstalling removes that data.
+The release includes `SHA256SUMS`, `build-info.json` and `SIGNING-CERTIFICATE.txt`. The signing identity matches the previous official release. See [release provenance](docs/androclaw/RELEASE-0.2.md) for the APK digest and public certificate fingerprint.
 
-## Local hosting, clearly explained
+## Local hosting and privacy
 
-**The engine and workspace live on the phone. Model inference depends on your provider.** A cloud model receives prompts and relevant context. A local model server, such as an Ollama instance you connect, performs inference on its own host.
+The runtime and canonical workspace live in Android private app storage. **Model inference happens at your configured provider**: a cloud provider receives prompts and relevant context, while a local model server runs inference on its own host. Provider accounts, subscriptions, quotas and costs belong to that provider.
 
-- No AndroClaw account, proprietary backend, analytics, or advertising.
-- Conversations, configuration, and workspaces use Android private app storage.
-- The Gateway binds to loopback; privileged WebView bridges are restricted to bundled app content.
-- The native Gateway identity is encrypted using Android Keystore.
-- File selection uses scoped Android pickers. Dictation delegates to the chosen Android speech service.
+There is no AndroClaw account, proprietary inference backend, analytics or advertising. The Gateway uses loopback; privileged bridges are limited to trusted bundled content. Native device identity is protected with Android Keystore. File/photo selection uses Android pickers, and dictation uses the selected Android speech service.
 
-OpenClaw tools can act on the workspace and use connected services. Review approvals and be deliberate about the credentials and data you give an early testing build.
+The selected runtime remains **OpenClaw 2026.10.2 / Node 24.21.0**. App version 0.2 does not admit a new engine. Candidate engine versions require separate compatibility and migration acceptance.
 
-## Current limits
+## Verification and current limits
 
-| Area | 0.1.2 status |
-| :-- | :-- |
-| Core chat, attachments, approvals, reconnect | Implemented; deterministic emulator scenarios passed. |
-| Background health and crash recovery | Tested with the UI backgrounded and screen off; Android/OEM restrictions still apply. |
-| Notifications and deep links | Experimental; full scenario remains incomplete. |
-| Speech, model vision, personal OAuth, ARM64/OEM behavior | Further device/provider verification needed. |
-| Agent, skill, dreaming, and integration management | Basic surfaces exist; fuller management remains in development. |
-| Encrypted backups and safe engine updates | Unfinished; avoid manual engine updates during initial testing. |
+| Area | 0.2 status |
+| --- | --- |
+| Frontend/browser/native checks | The application checkpoint passed lint/build, 16 broad browser journeys and 2,094 native tests. The signed 0.2 artifact's signature, package/version, ABIs and bundled web assets were verified locally. |
+| Canonical Android UI | Actual debug-APK journeys passed chat/tool execution, restored approvals, inputs/attachments, lifecycle, Back/keyboard/themes, schedule edits, assistant mutation and consolidation reads. This is not a full signed-0.2 device sign-off. |
+| Draft durability | Bounded unsent text, model and delivery metadata survive recreation/process death. Attachment bytes/names do not persist; reselect attachments before sending. |
+| Notifications, landscape and provider removal | Implemented, but final corrected acceptance was canceled. Notifications remain experimental. |
+| Browser | Status is real; the verified emulator had no detected executable. No fabricated browser preview is shown. |
+| Backups and engine maintenance | Native encrypted backup/import flows are present; a complete live-engine round trip is not accepted. Engine admission/update/rollback gates remain separate from this UI release. |
+| Engine archive export | Isolated session cleanup reported a committed deletion with a pending SQLite transcript archive export. This release does not fix that backend limitation. |
+| Hardware and personal providers | Physical ARM64/OEM behavior, full TalkBack, successful speech/vision inference and personal OAuth/cloud inference are not established by deterministic emulator fixtures. |
 
-Unsent drafts currently survive session switching within the active UI, not process death. Retry may require reselecting files. Force-stop, Doze, and manufacturer battery controls can interrupt background work.
+Force-stop, Doze and manufacturer battery controls can interrupt background work. The [current backlog](docs/androclaw/BACKLOG.md) lists remaining acceptance and platform work without marking implemented 0.2 surfaces as missing.
 
-See the [verification record](docs/androclaw/TEST-REPORT.md), [backlog](docs/androclaw/BACKLOG.md), and [device testing guide](docs/androclaw/DEVICE-TESTING.md) for the exact scope and remaining work.
+## Build and contribute
 
-## Under the surface
+Use JDK 21, Node.js 24, Android SDK 36, Build Tools 36.0.0 and NDK `28.2.13676358`.
 
-```text
-Android foreground service
-    └── private runtime · Node.js · OpenClaw Gateway
-                         ├── canonical sessions, memory, agents, tools, cron
-                         └── authenticated Gateway protocol
-                              ├── React + TypeScript conversation interface
-                              └── native Android integrations
-```
-
-The product layer reuses OpenClaw rather than maintaining a second memory engine, scheduler, or conversation database. The current selected runtime is **OpenClaw 2026.10.2 / Node 24.21.0**. A newer engine candidate is isolated until Android compatibility and migration checks pass.
-
-### Build from source
-
-Version 0.2 contains the UI refactor with a separate
-Workspace destination, global Settings, adaptive navigation/history, recoverable
-text/model drafts, editable routines and specialized assistants. Scoped files,
-skill preferences, channel accounts and browser status use existing engine APIs.
-The development-only interactive showcase covers normal and unavailable states.
-See the [frontend guide](docs/androclaw/UI-DEVELOPMENT.md),
-[architecture](docs/androclaw/UI-ARCHITECTURE.md),
-[capability inventory](docs/androclaw/UI-CAPABILITIES.md) and
-[verification report](docs/androclaw/UI-TEST-REPORT.md). The
-[acceptance audit](docs/androclaw/UI-ACCEPTANCE.md) separates verified behavior,
-pending checks and platform limits. Builds and emulators run
-on GitHub Actions. These changes are included in 0.2; the earlier 0.1.2 release remains available in the release history.
-
-<details>
-<summary>0.2 UI gallery — actual Android captures</summary>
-<p align="center">
-  <img src="docs/androclaw/readme/ui-refactor/assistant-dark.png" alt="Unreleased Assistant and four primary destinations" width="31%">
-  <img src="docs/androclaw/readme/ui-refactor/workspace-light.png" alt="Unreleased scoped Workspace in light appearance" width="31%">
-  <img src="docs/androclaw/readme/ui-refactor/settings-light.png" alt="Unreleased global Settings" width="31%">
-</p>
-
-Source `f97e794`, cloud Android emulator, isolated test workspace.
-See all [major destinations and source provenance](docs/androclaw/UI-SCREENSHOTS.md).
-Screenshots are separate from the full acceptance results in the verification report.
-</details>
-
-Use JDK 21, Node.js 24, Android SDK 36, and NDK `28.2.13676358`.
-
-```bash
+```sh
 git clone https://github.com/rzgrozt/AndroClaw.git
 cd AndroClaw/android/www
 npm ci
 npm run lint
 cd ..
-./gradlew testDebugUnitTest assembleDebug
+./gradlew --no-daemon testDebugUnitTest assembleDebug
 ```
 
-The debug APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. Gradle builds and bundles the frontend automatically. Release signing uses local credentials excluded from Git; see [release maintenance](docs/androclaw/RELEASING.md).
+Gradle builds the frontend and copies its output into APK assets. Edit `android/www/src`, not generated bundles. The debug APK is `android/app/build/outputs/apk/debug/app-debug.apk`. Official release signing requires the existing private key; never commit or upload it.
 
-## Built on good foundations
+- [Android developer guide](android/README.md) and [contributing](CONTRIBUTING.md)
+- [Architecture](docs/androclaw/UI-ARCHITECTURE.md), [design system](docs/androclaw/DESIGN-SYSTEM.md) and [live UI lab](docs/androclaw/UI-DEVELOPMENT.md)
+- [Verification](docs/androclaw/TEST-REPORT.md), [release maintenance](docs/androclaw/RELEASING.md) and [engine maintenance](docs/androclaw/MAINTENANCE.md)
 
-AndroClaw is based on [AidanPark/openclaw-android](https://github.com/AidanPark/openclaw-android) and powered by [OpenClaw](https://github.com/openclaw/openclaw). It preserves the embedded runtime, terminal infrastructure, applicable licenses, and upstream attribution while developing a separate Android product experience.
+GitHub Actions remains available for builds and opt-in emulator suites. The 0.2 release was built locally at the user's explicit request; no emulator run is active or required merely to read or update these docs.
 
-The [original upstream README](README.upstream.md) documents the inherited CLI and Termux workflows. For this app's installation and use, follow the AndroClaw instructions above.
+## Upstream and history
 
-[MIT license](LICENSE) · [OpenClaw documentation](https://docs.openclaw.ai/) · [Engine maintenance notes](docs/androclaw/MAINTENANCE.md)
+AndroClaw is based on [AidanPark/openclaw-android](https://github.com/AidanPark/openclaw-android) and powered by [OpenClaw](https://github.com/openclaw/openclaw). It retains upstream attribution and applicable licenses while providing its own Android product interface.
+
+[README.upstream.md](README.upstream.md) and the inherited language guides document the separate CLI/Termux workflow, not the current APK installation flow. Earlier app checkpoints are explicitly historical: [0.1.2 glass report](docs/androclaw/GLASS-TEST-REPORT.md) and [implementation journals](docs/androclaw/history/README.md).
+
+[MIT license](LICENSE) · [Security](SECURITY.md) · [Issues](https://github.com/rzgrozt/AndroClaw/issues)
