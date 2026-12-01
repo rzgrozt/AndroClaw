@@ -7,14 +7,20 @@ assert.equal(adb('shell','getprop','ro.kernel.qemu'),'1');
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const results=[];
 let page;
+const previousRotation=adb('shell','settings','get','system','user_rotation');
+const previousAutoRotation=adb('shell','settings','get','system','accelerometer_rotation');
 try {
+ adb('shell','settings','put','system','accelerometer_rotation','0');
+ adb('shell','settings','put','system','user_rotation','0');
  page=await waitDebugApp();
  const ratio=await page.evaluate('devicePixelRatio');
  assert.ok(Number.isFinite(ratio)&&ratio>0);
  page.close();page=null;
  for (const [name,width,height] of [['small',320,640],['large',768,1024],['landscape',900,500]]) {
-  const size=`${Math.round(width*ratio)}x${Math.round(height*ratio)}`;
-  adb('shell','wm','size',size);await delay(1500);page=await waitDebugApp();
+  const size=`${Math.round(Math.min(width,height)*ratio)}x${Math.round(Math.max(width,height)*ratio)}`;
+  adb('shell','wm','size',size);
+  adb('shell','settings','put','system','user_rotation',name==='landscape'?'1':'0');
+  await delay(1500);page=await waitDebugApp();
   assert.equal(await page.evaluate('innerWidth'),width);
   for(const tab of ['Assistant','Activity','Mind','Workspace','Settings']) {
    if(tab==='Settings') await page.evaluate(`document.querySelector('[aria-label="Settings"]').click()`,true);
@@ -29,4 +35,8 @@ try {
   page.close();page=null;
  }
  writeFileSync('artifacts/qa/glass-layout-qa.json',JSON.stringify({ok:true,results},null,2));console.log(JSON.stringify({ok:true,results}));
-} finally {page?.close();adb('shell','wm','size','reset')}
+} finally {
+ page?.close();adb('shell','wm','size','reset');
+ for(const [key,value] of [['user_rotation',previousRotation],['accelerometer_rotation',previousAutoRotation]])
+  adb('shell','settings',value==='null'?'delete':'put','system',key,...(value==='null'?[]:[value]));
+}
