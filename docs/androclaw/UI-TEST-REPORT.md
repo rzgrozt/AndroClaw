@@ -3,7 +3,32 @@
 This report tracks the unreleased frontend workflow. Runtime implementation and
 the published 0.1.2 release are outside this refactor.
 
-## Latest source checkpoint — `ea538bd`
+## Current acceptance — `f97e794`
+
+[Run 46612045166](https://github.com/rzgrozt/AndroClaw/actions/runs/46612045166)
+passed lint, broad protocol/domain tests, production compilation and fixture
+isolation. All **16 browser checks** passed, including agent-name/identity
+separation, canonical-shaped consolidation configuration and diary, declared
+installer failure, scoped overlays, enlarged text and the 120-message transcript.
+Kotlin checks, all **2,094 native tests in 152 suites** (zero failures/errors/skips)
+and debug APK assembly passed. Android integration is still running.
+
+The source-matched APK is `0.1.2-DEBUG`, version code `102`, package
+`com.androclaw.android.debug`, 12,145,639 bytes. SHA-256:
+`ab7df1ac90924cd48903217f73fdef36672b4c3581419ec313f28c0b3d27b0bd`.
+This is a debug build; production signing material was not supplied to CI.
+[Structured acceptance evidence](evidence/2026-12-01-ui-acceptance.json) records
+the pending Android gate explicitly. The preceding source checkpoint and its
+failures are retained below rather than counted as current-source acceptance.
+
+Two actual `ea538bd` screenshots were reviewed: light Assistant and narrow
+Workspace. Content and navigation were legible, with no clipping. Workspace
+spent too much of its initial viewport on duplicated section descriptions;
+`f97e794` removes that redundancy while retaining the accessible section heading.
+Fresh Android screenshots and landscape/notification/provider acceptance remain
+pending on the current run.
+
+## Previous source checkpoint — `ea538bd`
 
 [Run 46492497013](https://github.com/rzgrozt/AndroClaw/actions/runs/46492497013)
 has passed frontend lint, domain/protocol checks, production compilation and

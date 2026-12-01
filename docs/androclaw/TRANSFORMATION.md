@@ -199,3 +199,9 @@ inspected, and Mind now exposes their read-only scoped configuration/records.
 The added existing notification/provider-removal journeys, current UI corrections
 and consolidation view await cloud acceptance, followed by selected actual
 screenshot review and final artifact/report delivery.
+
+Source `f97e794`, run `46612045166`, now passes all sixteen browser journeys,
+2,094 native tests, Kotlin checks and APK assembly. Overall progress is estimated
+at 92%. The current device gate includes actual rotation, consolidation reads,
+assistant mutation, native notification routes and provider removal. It remains
+in progress. Final APK provenance and selected screenshots must follow its result.

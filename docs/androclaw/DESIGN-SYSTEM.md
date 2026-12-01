@@ -1,6 +1,6 @@
 # AndroClaw interface system
 
-The redesign uses one React design system across Assistant, Activity, Mind, Settings, onboarding, authentication, and advanced panels. Product state and authentication stay in their existing canonical OpenClaw integrations.
+The redesign uses one React design system across Assistant, Activity, Mind, Workspace, global Settings, onboarding, authentication, and advanced panels. Product state and authentication stay in their existing canonical OpenClaw integrations.
 
 ## Visual foundations
 

@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Activity supports explicit recurrence/timezones, schedule editing and recorded results. Mind adds canonical specialized-assistant configuration and guarded conversation handoff.
 - Workspace browses scoped folders and supported outputs, shares skill eligibility/preferences, and exposes actual channel/browser state with capability gating.
 - Declared skill dependency installers require confirmation and canonical readiness checks. Mind shows actual heartbeat events and acknowledges only confirmed process-scoped controls.
+- Mind exposes read-only agent-scoped consolidation configuration and the canonical diary. Assistant saves await canonical roster adoption, and the UI supports Android landscape orientation without changing runtime logic.
 - Product typography supports enlarged root text; shared surfaces retain light/dark, reduced-motion and reduced-transparency behavior. Settings includes native app identity and bundled source notices.
 - A development-only interactive showcase and broad GitHub Actions browser/APK/lifecycle journeys accompany the refactor. Current acceptance and genuine platform limits are documented in `docs/androclaw/UI-TEST-REPORT.md` and `UI-CAPABILITIES.md`.
 
