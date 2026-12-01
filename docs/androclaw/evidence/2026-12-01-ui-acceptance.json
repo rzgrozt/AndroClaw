@@ -71,10 +71,298 @@
     "versionName": "0.1.2-DEBUG",
     "versionCode": 102,
     "package": "com.androclaw.android.debug",
-    "verification": "Frontend/browser and native checks passed. Android acceptance is in progress; this is not final acceptance."
+    "verification": "Frontend/browser/native gates passed. Real conversation, inputs, lifecycle, glass and 12 expanded UI checks passed. Full Android job failed fixture cleanup, viewport calibration, notification-target isolation and a raw-key assumption against a redacted configuration response."
   },
   "android": {
-    "status": "in_progress",
-    "accepted": false
+    "status": "completed",
+    "accepted": false,
+    "conclusion": "failure",
+    "journeys": {
+      "conversation-qa.json": {
+        "at": "2026-12-01T09:20:25.265Z",
+        "device": "API 36 x86_64 emulator, non-root app",
+        "provider": "local deterministic mock only",
+        "checks": [
+          "native file input stays hidden",
+          "real tool run prompts inline and in the Activity badge",
+          "Allow once executes the real echo command, streams final answer and persists without duplicate user messages",
+          "Regenerate uses a separate canonical fork; Deny is respected; original transcript is unchanged",
+          "Stop aborts the owned run and canonical history reports no in-flight run",
+          "WebView reload restores canonical history, pending approval and active Stop control",
+          "Restored approval executes the real echo command and persists one user turn without duplicates"
+        ],
+        "ok": true,
+        "approvalEvents": [
+          {
+            "event": "exec.approval.requested",
+            "at": 1796116835990,
+            "decision": null,
+            "remainingMs": 1799306
+          },
+          {
+            "event": "exec.approval.resolved",
+            "at": 1796116836669,
+            "decision": "allow-once"
+          },
+          {
+            "event": "exec.approval.requested",
+            "at": 1796116841984,
+            "decision": null,
+            "remainingMs": 1799559
+          },
+          {
+            "event": "exec.approval.resolved",
+            "at": 1796116842130,
+            "decision": "deny"
+          },
+          {
+            "event": "exec.approval.requested",
+            "at": 1796116848211,
+            "decision": null,
+            "remainingMs": 1799513
+          },
+          {
+            "event": "exec.approval.resolved",
+            "at": 1796116851511,
+            "decision": "allow-once"
+          }
+        ],
+        "allowClickedAt": 1796116851497
+      },
+      "input-qa.json": {
+        "at": "2026-12-01T09:20:53.556Z",
+        "device": "API 36 x86_64 emulator, non-root app",
+        "checks": [
+          "Android content picker imports the selected document into the real composer",
+          "removing a selected attachment removes it from the outgoing draft",
+          "switching sessions preserves independent text and attachment drafts",
+          "Android-selected PNG produces a local image preview",
+          "9 MB provider stream is rejected, partial cache is deleted, and existing draft survives",
+          "dictation cancellation/unavailability preserves the unsent draft and never sends it",
+          "voice preference UI persists the native offline preference",
+          "PNG is delivered through chat.send and persisted as image/png in canonical OpenClaw media; mock transport only, no real vision inference claimed",
+          "attachment-only document message is delivered and its filename renders from canonical transcript metadata"
+        ],
+        "voice": "Native recognizer launched and cancelled; actual audio recognition requires hardware/service QA.",
+        "ok": true
+      },
+      "ui-refactor.json": {
+        "at": "2026-12-01T09:22:07.338Z",
+        "provider": "isolated deterministic fixture",
+        "checks": [
+          "New-conversation model selection and unsent text survive WebView recreation",
+          "Chosen model is applied through canonical sessions.patch before the first chat.send",
+          "Global Settings uses restorable nested hash routes and native Back returns to the parent",
+          "Readable memory files retain Markdown editing and nested Back preserves unsaved input before explicit discard",
+          "Workspace reads actual scoped files and installed skill eligibility from OpenClaw",
+          "Advertised skill preferences update canonical configuration and restore the original state",
+          "Schedule UI creates explicit canonical recurrence, pauses it and edits without changing unrelated state",
+          "Task deep links open canonical results and native Back clears the modal target",
+          "Mind reads agent-scoped consolidation configuration and canonical diary without mutating memory",
+          "Mind reads the actual latest engine check-in without inventing consolidation state",
+          "Mind assistant cards render the canonical agent roster",
+          "Mind creates and configures a canonical assistant and starts an explicitly guarded conversation for it"
+        ],
+        "ok": false,
+        "capabilities": {
+          "workspace": [
+            "agents.files.list",
+            "agents.files.get",
+            "agents.files.set",
+            "agents.workspace.list",
+            "agents.workspace.get"
+          ],
+          "agents": [
+            "agents.list",
+            "agents.create",
+            "agents.update",
+            "agents.delete"
+          ],
+          "skills": [
+            "skills.status",
+            "skills.update",
+            "skills.install"
+          ],
+          "integrations": [
+            "channels.status",
+            "channels.logout"
+          ],
+          "browser": [
+            "browser.request"
+          ],
+          "checkins": [
+            "last-heartbeat",
+            "set-heartbeats"
+          ],
+          "plugins": [
+            "plugins.uiDescriptors",
+            "plugins.sessionAction",
+            "mcp.app.view",
+            "mcp.app.listTools",
+            "mcp.app.listResources",
+            "mcp.app.listResourceTemplates",
+            "mcp.app.readResource",
+            "mcp.app.callTool",
+            "mcp.app.updateModelContext",
+            "plugins.list",
+            "plugins.search",
+            "plugins.install",
+            "plugins.setEnabled",
+            "plugins.uninstall",
+            "plugins.refresh",
+            "plugins.inspect",
+            "plugins.controlUi.list",
+            "plugins.controlUi.reload",
+            "plugins.controlUi.report",
+            "plugins.controlUi.status",
+            "plugins.catalog.browse",
+            "plugins.catalog.categories",
+            "plugins.catalog.get",
+            "plugins.reload",
+            "plugins.credentials.inspect",
+            "plugins.skills.read",
+            "mcp.app.onboard",
+            "mcp.app.discover",
+            "mcp.app.launch",
+            "mcp.app.settings",
+            "mcp.app.mention",
+            "mcp.app.formResource",
+            "mcp.app.modelContext",
+            "mcp.app.removeModelContext",
+            "mcp.app.writeResource",
+            "mcp.app.subscribeResource",
+            "mcp.app.unsubscribeResource",
+            "mcp.app.openFile"
+          ],
+          "memory": [
+            "doctor.memory.status",
+            "doctor.memory.dreamDiary",
+            "doctor.memory.backfillDreamDiary",
+            "doctor.memory.resetDreamDiary",
+            "doctor.memory.resetGroundedShortTerm",
+            "doctor.memory.repairDreamingArtifacts",
+            "doctor.memory.dedupeDreamDiary",
+            "migrations.memory.plan",
+            "migrations.memory.apply",
+            "memory.search",
+            "memory.get",
+            "memory.status",
+            "memory.sessionBackfill.preview",
+            "memory.sessionBackfill.apply",
+            "memory.sessionBackfill.rollback"
+          ]
+        },
+        "memoryConsolidation": {
+          "reported": true,
+          "enabled": true,
+          "diaryFound": false
+        },
+        "heartbeat": {
+          "recorded": false
+        },
+        "failure": "Error: Session deletion committed, but 1 transcript archive file export(s) remain pending in SQLite; retry the operation to publish them.",
+        "surface": {
+          "switches": [],
+          "refreshing": false,
+          "updating": false,
+          "connected": true
+        }
+      },
+      "ui-lifecycle.json": {
+        "checks": [
+          "Background/foreground preserves the selected conversation and unsent input",
+          "Android process recreation preserves onboarding, selection and bounded draft state; Gateway reconnects",
+          "Same-APK replacement retains canonical sessions, configured fixture model and unsent draft without onboarding reset"
+        ],
+        "uiReadyWallMs": [
+          175,
+          5108,
+          6183
+        ],
+        "recoveryWallMs": [
+          176,
+          38017,
+          25792
+        ],
+        "ok": true,
+        "boundary": "Same-source debug APK reinstall, isolated local model; no release signing or cross-version migration claim",
+        "webViewJsHeap": {
+          "usedBytes": 10000000,
+          "totalBytes": 13400000
+        },
+        "measurementBoundary": "Recovery wall time includes adb/CDP polling and Gateway startup; JS heap is a browser estimate, not total Android/WebView process memory."
+      },
+      "glass-ui-qa.json": {
+        "ok": true,
+        "device": "API 36 x86_64 emulator",
+        "checks": [
+          "Activity: no horizontal overflow",
+          "Android Back closes schedule sheet before navigating",
+          "Mind: no horizontal overflow",
+          "Nested Android Back cancels discard and preserves the unsaved memory draft",
+          "Settings: no horizontal overflow",
+          "Reduced transparency disables actual chrome backdrop filtering",
+          "Reduced motion preference is applied and persisted",
+          "Both themes use the shared design tokens rather than legacy root colors",
+          "Android Back closes Settings detail before leaving Settings",
+          "Assistant: no horizontal overflow",
+          "Draft survives all destination changes and appearance changes",
+          "History sheet closes with Android Back",
+          "Real Android keyboard leaves the composer visible and scroll area bounded",
+          "Settings: no horizontal overflow",
+          "Assistant: no horizontal overflow"
+        ],
+        "keyboard": {
+          "viewport": 827,
+          "composerBottom": 716.9285888671875,
+          "messageHeight": 520,
+          "overflow": false
+        }
+      },
+      "notifications-qa.json": {
+        "at": "2026-12-01T09:25:26.898Z",
+        "device": "API 36 x86_64 emulator, non-root app",
+        "provider": "isolated loopback mock only",
+        "checks": [
+          "actual pending approval posts while backgrounded with the screen off; notification contains no command or prompt",
+          "tapping approval alert opens and highlights the exact request, grants nothing, and Deny cancels its native alert"
+        ],
+        "ok": false,
+        "replySession": "agent:main:dashboard:325a5237-5e98-420d-8b5a-5cd5a824b69e",
+        "error": "Timed out: conversation deep link",
+        "routingAudit": [
+          {
+            "route": {
+              "approvalId": "e2153f40-b9b6-40a4-93cd-0f329bfaf8b3",
+              "destination": "activity",
+              "sessionKey": "agent:main:dashboard:2b06a706-3668-4970-8763-03c1a5045242"
+            },
+            "hash": "#/settings"
+          },
+          {
+            "hash": "#/activity?approval=e2153f40-b9b6-40a4-93cd-0f329bfaf8b3"
+          },
+          {
+            "route": {
+              "destination": "assistant",
+              "sessionKey": "agent:main:dashboard:2b06a706-3668-4970-8763-03c1a5045242"
+            },
+            "hash": "#/activity?approval=e2153f40-b9b6-40a4-93cd-0f329bfaf8b3"
+          },
+          {
+            "hash": "#/assistant?session=agent%3Amain%3Adashboard%3A2b06a706-3668-4970-8763-03c1a5045242"
+          }
+        ]
+      },
+      "ci-provider-disconnect.json": {
+        "at": "2026-12-01T09:27:17.817Z",
+        "checks": [],
+        "ok": false
+      }
+    },
+    "layout": {
+      "accepted": false,
+      "failure": "Actual rotated WebView width was 859 CSS pixels at a 900-CSS-pixel display target. Strict viewport calibration is required for Android insets; portrait captures were produced before failure."
+    }
   }
 }

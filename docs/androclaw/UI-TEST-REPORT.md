@@ -11,22 +11,41 @@ isolation. All **16 browser checks** passed, including agent-name/identity
 separation, canonical-shaped consolidation configuration and diary, declared
 installer failure, scoped overlays, enlarged text and the 120-message transcript.
 Kotlin checks, all **2,094 native tests in 152 suites** (zero failures/errors/skips)
-and debug APK assembly passed. Android integration is still running.
+and debug APK assembly passed. Android integration completed with failures;
+the complete run is not accepted.
+
+The actual device passed all seven ordinary/restored conversation checks, nine
+input checks, three lifecycle checks and fifteen glass checks. The expanded UI
+journey passed twelve assertions, including real agent creation/configuration,
+guarded handoff, heartbeat and consolidation configuration/diary reads. It then
+stopped in isolated-fixture cleanup: the engine reported that session deletion
+was committed but a transcript archive export remained pending in SQLite. This
+backend error is preserved separately; no engine patch is part of this refactor.
+
+The remaining failures were harness assumptions: a 900px physical display
+produced an 859px landscape WebView after Android insets; the reply test tapped
+an older same-title alert for its preceding denied turn; and provider removal
+expected a raw mock key where `config.get` correctly returns a redacted marker.
+Corrections retain strict viewport/session assertions, isolate the reply fixture,
+verify cancellation with live exact-model inference and use canonical credential
+presence/removal without requiring secret disclosure. Cleanup failures are now
+recorded separately so later UI checks can run. These test-only corrections
+require another cloud checkpoint.
 
 The source-matched APK is `0.1.2-DEBUG`, version code `102`, package
 `com.androclaw.android.debug`, 12,145,639 bytes. SHA-256:
 `ab7df1ac90924cd48903217f73fdef36672b4c3581419ec313f28c0b3d27b0bd`.
 This is a debug build; production signing material was not supplied to CI.
 [Structured acceptance evidence](evidence/2026-12-01-ui-acceptance.json) records
-the pending Android gate explicitly. The preceding source checkpoint and its
+the failed Android gate explicitly. The preceding source checkpoint and its
 failures are retained below rather than counted as current-source acceptance.
 
 Two actual `ea538bd` screenshots were reviewed: light Assistant and narrow
 Workspace. Content and navigation were legible, with no clipping. Workspace
 spent too much of its initial viewport on duplicated section descriptions;
 `f97e794` removes that redundancy while retaining the accessible section heading.
-Fresh Android screenshots and landscape/notification/provider acceptance remain
-pending on the current run.
+Fresh Android captures are available. Landscape/notification/provider acceptance
+remains pending on the corrected harness.
 
 ## Previous source checkpoint — `ea538bd`
 
