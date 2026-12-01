@@ -84,3 +84,21 @@ flags and arbitrary commands are never sent. Pending RPC state survives catalog
 remounts in the same WebView; the engine exposes no durable install-job handle.
 After process recreation, canonical readiness must be refreshed before a manual
 retry. This workflow does not execute arbitrary dependency installers as QA.
+
+## Consolidation observation and orientation
+
+Mind’s consolidation disclosure lazily reads the selected assistant through
+`doctor.memory.status` with `probe: false`, then reads the canonical diary only
+when opened. It displays an allowlist of configuration/record fields and uses the
+shared inert Markdown renderer. No memory maintenance or configuration mutation
+is introduced. Resource ownership and cancellation follow PageActivity.
+
+Assistant saves retain the engine acknowledgement separately from bounded roster
+convergence. A failed refresh cannot leave a create form ready to duplicate an
+already acknowledged creation. Configured names take precedence over identity
+decoration consistently across cards and workspace selectors.
+
+The inherited portrait-only manifest setting is removed to admit the required
+landscape UI. Kotlin/runtime implementation and security boundaries are unchanged.
+The cloud harness changes and restores actual emulator rotation; CSS viewport
+substitution is not counted as Android orientation acceptance.

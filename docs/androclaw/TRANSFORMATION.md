@@ -182,3 +182,20 @@ operation ownership. No backend implementation or runtime version changed.
 Additional broad checks cover real assistant creation/configuration, ordinary
 execution before recovery, active-page overlay ownership and landscape rail.
 These changes await the next GitHub Actions checkpoint.
+
+## Final integration checkpoint and remaining acceptance
+
+Estimated overall progress is about 90%. Source `ea538bd` passed fifteen browser
+checks, 2,094 native tests, fresh setup/provider verification, ordinary and
+restored real command execution, all input/lifecycle checks and the complete
+glass journey. The full Android run failed assistant roster refresh after
+canonical creation and the inherited portrait lock in landscape. Bounded roster
+convergence, consistent configured names and a minimal UI manifest correction
+are now implemented and require a new checkpoint. No Kotlin/runtime code changed.
+
+Actual method inventory also disproved the earlier assumption that consolidation
+status/history was unavailable. Official pinned doctor/diary handlers were
+inspected, and Mind now exposes their read-only scoped configuration/records.
+The added existing notification/provider-removal journeys, current UI corrections
+and consolidation view await cloud acceptance, followed by selected actual
+screenshot review and final artifact/report delivery.

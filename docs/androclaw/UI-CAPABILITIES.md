@@ -14,6 +14,7 @@ restricted to the development entry. Verification is tracked separately in
 | Results | Recorded cron entries and existing live event stream | Actual status, recorded/started timestamps, duration and identifiers where present; related conversation links. The bounded live list is explicitly visit-only. No fabricated private reasoning or progress. |
 | Memory & identity | `agents.files.list/get/set`, `memory.search` | Friendly concepts backed by full canonical files, readable Markdown, raw editing, export, explicit whole-file clear and unsaved-change protection. Unknown sections are retained. |
 | Background check-ins | `last-heartbeat`, `set-heartbeats` | Latest real event across assistants and explicit process-scoped enable/pause. Acknowledgements are labeled as the last confirmed request; no invented current-enabled getter or durable history. |
+| Memory consolidation | `doctor.memory.status/dreamDiary` | Agent-scoped reported configuration, phase schedules, recorded promotions and canonical diary; lazy read-only requests with embedding probes disabled. No running animation, synthetic history or memory maintenance mutation. |
 | Assistants | `agents.list/create/update`, guarded `sessions.create` | Canonical roster, create/name/model, read-only workspace/permissions, memory/workspace selection and per-agent conversations. Engine allocates new workspaces. No filesystem relocation or agent deletion UI. |
 | Workspace files / outputs | `agents.workspace.list/get` | Scoped folders, breadcrumbs, page search, canonical directory ordering, pagination, metadata, readable/source text and safe raster previews. Existing `agents.files.*` remains an explicit alternative or unsupported-engine view. |
 | File transfer | Existing native text copy/share | Text only, maximum 100,000 characters; reject rather than silently truncate. Arbitrary binary export/import and arbitrary file mutation require a separately reviewed native/engine contract and are outside this UI workflow. |
@@ -31,13 +32,18 @@ Android browser. Browser status/control errors therefore remain explicit until
 the unchanged runtime has a working browser. Remote-node browsers are not
 silently substituted for the local-device view.
 
-The pinned Gateway has canonical memory search and file APIs, but the inspected
-public method/schema surface provides no dedicated dreaming/consolidation
-status/history contract for this UI. Heartbeat events and process-scoped controls are exposed through the existing
-`last-heartbeat` / `set-heartbeats` APIs. Only the latest event is available; the
-UI does not invent consolidation state or durable heartbeat history. Likewise,
-a generic MCP connection editor is not derived from channel status. Each needs
-an actual supported configuration/authentication contract before UI admission.
+Actual method inventory corrected the earlier assumption that consolidation
+status/history was absent. The pinned [doctor handlers](https://github.com/openclaw/openclaw/blob/v2026.10.2/src/gateway/server-methods/doctor.ts)
+and [diary reader](https://github.com/openclaw/openclaw/blob/v2026.10.2/src/gateway/server-methods/doctor-memory-files.ts)
+define agent-scoped configuration and canonical diary reads. Mind exposes these
+read-only, including unavailable search and missing-record states; current-source
+acceptance is pending. Heartbeat remains separate and reports only its latest
+event, without invented durable history.
+
+The engine also advertises plugin/MCP app methods. A generic connection editor is
+not derived from channel status: each plugin owns its actual configuration,
+authentication and permission contract. This refactor preserves those boundaries
+and does not admit a new generic secret editor or package-management backend.
 
 Generated HTML stays text. Binary previews accept bounded raster data only;
 SVG and arbitrary generated scripts never execute in the privileged WebView.

@@ -11,15 +11,35 @@ fixture isolation. All **15 broad browser checks** passed, including declared
 installer failure, heartbeat controls, overlay visibility across route changes,
 120-message transcripts and enlarged-text layouts. The full native XML evidence
 contains **2,094 tests in 152 suites, zero failures/errors/skips**; Kotlin checks
-and debug APK assembly passed. Android integration is still running, so this is
-not final acceptance.
+and debug APK assembly passed. The Android job completed with two failures, so
+the full run is not accepted.
+
+Ordinary **and restored** guarded tool execution passed all seven conversation
+checks, including actual echo output, streaming/persistence, guarded regeneration,
+Deny and Stop. The earlier `approval-request-failed` did not reproduce; its cause
+is not established by this successful run. Fresh installation/provider setup,
+all nine input checks, all three lifecycle checks and all fifteen glass checks
+passed. Real keyboard metrics showed a visible composer and bounded scroll area.
+
+The expanded UI journey passed ten checks, including actual heartbeat status,
+then timed out waiting for the newly created assistant card. Canonical creation
+had succeeded. The frontend now waits for roster adoption before refreshing,
+keeps an acknowledged save separate from refresh failure, and displays configured
+names consistently instead of allowing identity decoration to mask them.
+The landscape harness saw 477 CSS pixels instead of 900 because the inherited
+manifest locked the Activity to portrait. A minimal UI configuration change
+removes that lock, and the harness now explicitly rotates/restores the emulator.
+Both corrections require fresh cloud acceptance.
 
 [Structured evidence](evidence/2026-11-30-final-ui-checkpoint.json) keeps this
 source separate from older checkpoints below. The downloaded debug APK is
 12,144,227 bytes with SHA-256
 `e23ac30c3fd2761155e9d702f5cc2aeca44a7e3cdd1e7475a89e571acb72bff7`.
 Notification/deep-link and provider-removal acceptance is being added to the
-UI suite in a later test-only commit; those results are not implied here.
+UI suite in a later commit; those results are not implied here. Actual method
+inventory also established supported `doctor.memory.status/dreamDiary` contracts.
+Their official pinned handlers have now been inspected and a read-only Mind
+surface added; it is pending its own browser/Android checkpoint.
 
 ## Historical cloud checkpoint
 
