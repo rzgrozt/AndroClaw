@@ -17,6 +17,7 @@ import { transferText } from '../lib/native'
 import { usePageActive } from '../app/lifecycle/PageActivity'
 import { AgentManager } from '../features/agents/AgentManager'
 import { HeartbeatStatus } from '../features/mind/HeartbeatStatus'
+import { MemoryConsolidation } from '../features/mind/MemoryConsolidation'
 import { errorText } from './hooks'
 import { PageHeader, IconTile, Segmented } from './ui/Primitives'
 import { Sheet } from './ui/Sheet'
@@ -88,7 +89,7 @@ export function Mind() {
           >
             {agents.data?.agents.map((agent) => (
               <option key={agent.id} value={agent.id}>
-                {agent.identity?.name || agent.name || agent.id}
+                {agent.name || agent.identity?.name || agent.id}
               </option>
             )) || <option value="main">Main assistant</option>}
           </select>
@@ -160,6 +161,7 @@ export function Mind() {
       {tab === 'files' ? (
         <section>
           <HeartbeatStatus />
+          <MemoryConsolidation agentId={agentId} />
           <div className="section-heading">
             <div>
               <h2>What makes it yours</h2>

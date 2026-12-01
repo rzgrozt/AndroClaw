@@ -176,6 +176,17 @@ try {
   }
   await page.evaluate("location.hash='#/mind'");
   await wait('Mind assistant navigation', () => page.evaluate("!!document.querySelector('#mind-tabs')"));
+  if (['doctor.memory.status', 'doctor.memory.dreamDiary'].every(method=>methods.has(method))) {
+    const status = await gateway.request('doctor.memory.status', { agentId: 'main', probe: false });
+    const diary = await gateway.request('doctor.memory.dreamDiary', { agentId: 'main' });
+    await click('.memory-consolidation > summary');
+    const label = status.dreaming ? status.dreaming.enabled ? 'Enabled in configuration' : 'Disabled in configuration' : 'No consolidation configuration reported';
+    await wait('actual memory consolidation status', () => page.evaluate(`document.querySelector('.memory-consolidation')?.textContent.includes(${JSON.stringify(label)})`));
+    await click('.memory-consolidation details > summary');
+    await wait('actual consolidation diary', () => page.evaluate(`!document.querySelector('.memory-consolidation')?.textContent.includes('Reading diary') && ${diary.found ? "!!document.querySelector('.memory-consolidation .markdown') || document.querySelector('.memory-consolidation')?.textContent.includes('recorded diary is empty')" : "document.querySelector('.memory-consolidation')?.textContent.includes('No consolidation diary reported')"}`));
+    record.memoryConsolidation = { reported: !!status.dreaming, enabled: status.dreaming?.enabled, diaryFound: diary.found };
+    record.checks.push('Mind reads agent-scoped consolidation configuration and canonical diary without mutating memory');
+  }
   if (methods.has('last-heartbeat')) {
     const event = await gateway.request('last-heartbeat', {});
     await wait('actual check-in status', () => page.evaluate("!!document.querySelector('.heartbeat-status') && !document.querySelector('.heartbeat-status').textContent.includes('Reading status')"));
@@ -199,14 +210,14 @@ try {
       agentCreated = agent.id;
       return true;
     });
-    await wait('created assistant card', () => page.evaluate(`!![...document.querySelectorAll('.agent-card')].find(card=>card.querySelector('h3')?.textContent.trim()===${JSON.stringify(name)}) && !document.querySelector('[role=dialog]')`));
-    await page.evaluate(`[...[...document.querySelectorAll('.agent-card')].find(card=>card.querySelector('h3')?.textContent.trim()===${JSON.stringify(name)}).querySelectorAll('button')].find(button=>button.textContent.trim()==='Configure').click()`, true);
+    await wait('created assistant card', () => page.evaluate(`!![...document.querySelectorAll('.agent-card')].find(card=>card.querySelector('.agent-name')?.textContent.trim()===${JSON.stringify(name)}) && !document.querySelector('[role=dialog]')`));
+    await page.evaluate(`[...[...document.querySelectorAll('.agent-card')].find(card=>card.querySelector('.agent-name')?.textContent.trim()===${JSON.stringify(name)}).querySelectorAll('button')].find(button=>button.textContent.trim()==='Configure').click()`, true);
     await wait('assistant configuration form', () => page.evaluate("!!document.querySelector('[role=dialog] input[maxlength=\"120\"]')"));
     await field('[role=dialog] input[maxlength="120"]', name + ' edited');
     await click('[role=dialog] button[type=submit]');
     await wait('canonical assistant configuration edited', async () => (await gateway.request('agents.list')).agents.some(agent=>agent.id===agentCreated && (agent.name===name+' edited' || agent.identity?.name===name+' edited')));
-    await wait('edited assistant card', () => page.evaluate(`!![...document.querySelectorAll('.agent-card')].find(card=>card.querySelector('h3')?.textContent.trim()===${JSON.stringify(name+' edited')}) && !document.querySelector('[role=dialog]')`));
-    await page.evaluate(`[...[...document.querySelectorAll('.agent-card')].find(card=>card.querySelector('h3')?.textContent.trim()===${JSON.stringify(name+' edited')}).querySelectorAll('button')].find(button=>button.textContent.trim()==='Start conversation').click()`, true);
+    await wait('edited assistant card', () => page.evaluate(`!![...document.querySelectorAll('.agent-card')].find(card=>card.querySelector('.agent-name')?.textContent.trim()===${JSON.stringify(name+' edited')}) && !document.querySelector('[role=dialog]')`));
+    await page.evaluate(`[...[...document.querySelectorAll('.agent-card')].find(card=>card.querySelector('.agent-name')?.textContent.trim()===${JSON.stringify(name+' edited')}).querySelectorAll('button')].find(button=>button.textContent.trim()==='Start conversation').click()`, true);
     await wait('specialized assistant conversation selected', () => page.evaluate(`localStorage.getItem('androclaw.selectedSession')?.startsWith(${JSON.stringify('agent:' + agentCreated + ':')}) && location.hash.startsWith('#/assistant?session=')`));
     const selected = await page.evaluate("localStorage.getItem('androclaw.selectedSession')");
     const sessions = (await gateway.request('sessions.list', { agentId: agentCreated, limit: 100 })).sessions;

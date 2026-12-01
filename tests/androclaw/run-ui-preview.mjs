@@ -98,6 +98,12 @@ try {
   await frame.getByRole('dialog', { name: 'Pause background check-ins?', exact: true }).getByRole('button', { name: 'Pause check-ins', exact: true }).click();
   await frame.getByText(/Last confirmed request: pause check-ins/).waitFor();
   record.checks.push('Mind reports actual-shaped heartbeat events and confirms only acknowledged process-scoped controls');
+  await frame.locator('.memory-consolidation > summary').click();
+  await frame.getByText('Disabled in configuration', { exact: true }).first().waitFor();
+  await frame.getByText('Recorded promotions: 2', { exact: true }).waitFor();
+  await frame.locator('.memory-consolidation details > summary').click();
+  await frame.getByRole('heading', { name: 'Recorded development consolidation', exact: true }).waitFor();
+  record.checks.push('Mind reads scoped consolidation settings and canonical diary content without implying active work');
   await page.getByLabel('Scenario', { exact: true }).selectOption('Connected channels');
   await frame.getByRole('heading', { name: 'Development channel', exact: true }).waitFor();
   await frame.locator('.integrations-panel').getByText('Connected', { exact: true }).waitFor();

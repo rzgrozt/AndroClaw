@@ -45,7 +45,7 @@ export class MockGateway implements AssistantClient {
     if (gateway.status === 'ready') void approvals.refresh()
   }
   disconnect = () => { gateway.status = 'offline'; window.dispatchEvent(new Event('androclaw:gateway')) }
-  supported = (method: string) => ['sessions.list', 'models.list', 'agents.list', 'agents.create', 'agents.update', 'sessions.create', 'cron.list', 'cron.runs', 'cron.add', 'cron.update', 'cron.remove', 'cron.run', 'models.authStatus', 'sessions.fork', 'sessions.messages.subscribe', 'sessions.messages.unsubscribe', 'agents.files.get', 'agents.files.list', 'agents.workspace.list', 'agents.workspace.get', 'skills.status', 'skills.install', 'last-heartbeat', 'set-heartbeats', 'channels.status', 'browser.request', 'exec.approval.list', 'exec.approval.resolve'].includes(method)
+  supported = (method: string) => ['sessions.list', 'models.list', 'agents.list', 'agents.create', 'agents.update', 'sessions.create', 'cron.list', 'cron.runs', 'cron.add', 'cron.update', 'cron.remove', 'cron.run', 'models.authStatus', 'sessions.fork', 'sessions.messages.subscribe', 'sessions.messages.unsubscribe', 'agents.files.get', 'agents.files.list', 'agents.workspace.list', 'agents.workspace.get', 'skills.status', 'skills.install', 'last-heartbeat', 'set-heartbeats', 'doctor.memory.status', 'doctor.memory.dreamDiary', 'channels.status', 'browser.request', 'exec.approval.list', 'exec.approval.resolve'].includes(method)
   async request<T = unknown>(method: string, params: unknown = {}): Promise<T> {
     const input = params as Record<string, unknown>
     if (gateway.status !== 'ready') throw new Error('Development fixture: assistant is offline.')
@@ -55,6 +55,8 @@ export class MockGateway implements AssistantClient {
       'sessions.list': { sessions: this.sessions.map(session => ({ ...session, ...(this.model ? { modelProvider: 'fixture', model: this.model.replace('fixture/', '') } : {}) })) },
       'chat.history': this.history,
       'models.list': { models: [{ provider: 'fixture', id: 'calm', name: 'Calm assistant', available: true }, { provider: 'fixture', id: 'focus', name: 'Focused assistant', available: true }, { provider: 'fixture', id: 'unavailable', name: 'Unavailable model', available: false, unavailableReason: 'Sign-in required' }] },
+      'doctor.memory.status': { agentId: input.agentId, embedding: { ok: false, checked: false }, dreaming: { enabled: false, timezone: 'UTC', promotedTotal: 2, phases: { light: { enabled: false, cron: '0 3 * * *', managedCronPresent: false } } } },
+      'doctor.memory.dreamDiary': { agentId: input.agentId, found: true, path: 'DREAMS.md', content: '# Recorded development consolidation\n\nA canonical-shaped fixture record; no work is running.' },
       'agents.list': { defaultId: 'main', agents: this.agents },
       'agents.files.list': { files: this.scenario === 'Empty memory' ? [] : Array.from({ length: this.scenario === 'Large file list' ? 150 : 5 }, (_, index) => ({ name: ['USER.md', 'SOUL.md', 'IDENTITY.md', 'MEMORY.md', 'AGENTS.md'][index] || `Reference ${index}.md`, size: 1024 })) },
       'agents.files.get': { file: { name: input.name, content: this.scenario === 'Empty memory' ? '' : '# Personal assistant\n\nThoughtful, practical, and curious.\n\nThese are development fixtures.' } },
@@ -85,7 +87,7 @@ export class MockGateway implements AssistantClient {
     }
     if (method === 'models.authStatus' && this.scenario === 'Provider failure') throw new Error('Development fixture: provider authorization has expired.')
     if (Object.hasOwn(resources, method)) return resources[method] as T
-    if (method === 'agents.create') { const agent = { id: `fixture-${crypto.randomUUID()}`, name: String(input.name), workspace: 'Development fixture workspace', ...(typeof input.model === 'string' ? { model: { primary: input.model } } : {}) }; this.agents.push(agent); return { agentId: agent.id } as T }
+    if (method === 'agents.create') { const agent = { id: `fixture-${crypto.randomUUID()}`, name: String(input.name), identity: { name: 'A separate identity', emoji: '🔎' }, workspace: 'Development fixture workspace', ...(typeof input.model === 'string' ? { model: { primary: input.model } } : {}) }; this.agents.push(agent); return { agentId: agent.id } as T }
     if (method === 'agents.update') { const agent = this.agents.find(agent => agent.id === input.agentId); if (!agent) throw new Error('Development assistant not found'); if (typeof input.name === 'string') agent.name = input.name; if ('model' in input) agent.model = typeof input.model === 'string' ? { primary: input.model } : undefined; return {} as T }
     if (method === 'cron.add') { const job = { ...input, id: crypto.randomUUID() } as unknown as Job; this.jobs.push(job); return job as T }
     if (method === 'cron.update') { const job = this.jobs.find(job => job.id === input.id); if (!job) throw new Error('Development schedule not found'); Object.assign(job, input.patch); return job as T }
