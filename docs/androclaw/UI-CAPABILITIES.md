@@ -55,3 +55,9 @@ Physical-device/OEM behavior, personal OAuth/cloud inference, full TalkBack
 acceptance and production signing continuity require the corresponding hardware,
 accounts or existing authorized signing material. Cloud fixture success must not
 be presented as evidence for those gates.
+
+The actual engine also reported a committed session deletion with a pending
+SQLite transcript-archive export during isolated test cleanup. The refactor does
+not repair or bypass that backend operation. The verification report retains the
+failure and records cleanup separately from UI assertions; a passing UI journey
+must not be presented as proof that this engine limitation was fixed.
