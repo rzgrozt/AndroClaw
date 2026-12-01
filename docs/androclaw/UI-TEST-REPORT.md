@@ -8,9 +8,9 @@ the published 0.1.2 release are outside this refactor.
 The user requested ending cloud Android operations and publishing 0.2 without
 waiting. Run `46617394616` (`2f8a3a2`) was canceled at that request after its
 frontend/browser/native/APK gates passed. The remaining corrected device gate
-is waived for this release, **not recorded as passed**. The new 0.2 release
-artifact is built separately on GitHub Actions without an emulator and signed
-locally with the existing release identity. See [RELEASE-0.2.md](RELEASE-0.2.md).
+is waived for this release, **not recorded as passed**. The user subsequently requested building and publishing locally. The 0.2
+release APK is built and signed locally with the existing release identity; no
+new emulator is started. See [RELEASE-0.2.md](RELEASE-0.2.md).
 
 ## Application acceptance — `f97e794`
 

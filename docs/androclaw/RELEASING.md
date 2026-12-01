@@ -20,12 +20,6 @@ RELEASE_KEY_PASSWORD=YOUR_PRIVATE_PASSWORD
 
 Do not commit, upload, print in diagnostics, or attach this file or the private keystore. Normal release builds fail when the signing configuration is missing. CI has no production signing credentials.
 
-The manually dispatched `Android release artifact` workflow builds an unsigned
-release APK with `-PunsignedCiRelease=true`; the exception is admitted only when
-`GITHUB_ACTIONS=true`. It starts no emulator. Download the artifact and sign it
-locally with the existing release identity, then compare the public certificate
-against the preceding release before publication. Compilation stays on GitHub
-Actions and signing credentials remain local.
 
 ## Prepare and verify
 

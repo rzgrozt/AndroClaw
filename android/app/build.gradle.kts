@@ -6,11 +6,6 @@ plugins {
     alias(libs.plugins.ktlint)
 }
 
-// CI may produce an unsigned artifact for local signing with the existing key.
-val unsignedCiRelease =
-    providers.gradleProperty("unsignedCiRelease").orNull == "true" &&
-        providers.environmentVariable("GITHUB_ACTIONS").orNull == "true"
-
 android {
     namespace = "com.openclaw.android"
     compileSdk = 36
@@ -81,7 +76,7 @@ android {
 
     buildTypes {
         release {
-            if (!unsignedCiRelease) signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = false
             isShrinkResources = false
             proguardFiles(

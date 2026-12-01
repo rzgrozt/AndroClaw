@@ -38,11 +38,10 @@ are not established by deterministic cloud fixtures.
 
 ## Build and installation
 
-The release APK is built on GitHub Actions without an emulator. The unsigned
-artifact is signed locally with the existing release key; the private key and
-passwords are not uploaded to CI. The public signing certificate must match
-0.1.2 before publication. Release assets include the APK, SHA-256 checksums,
-public certificate information and build provenance.
+The release APK is built and signed locally at the user’s explicit request,
+using the existing release key. Its public certificate matches the published
+0.1.2 identity. No new emulator run is performed. Release assets include the APK,
+SHA-256 checksums, public certificate information and build provenance.
 
 Install `AndroClaw-0.2.apk` over the existing official application to retain its
 private data. Debug `.debug` builds are a separate application identity.
