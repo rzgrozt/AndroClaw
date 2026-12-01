@@ -62,16 +62,16 @@ export function WorkspaceFiles({
       className="workspace-files"
       data-workspace-browser={scoped ? 'scoped' : 'assistant'}
     >
-      <div className="section-heading">
-        <div>
-          <h2>{scoped ? 'Files & outputs' : 'Assistant files'}</h2>
-          <p>
-            {scoped
-              ? 'Read from this assistant’s scoped workspace.'
-              : 'Canonical memory and identity files. Edit these in Mind.'}
-          </p>
+      {scoped ? (
+        <h2 className="sr-only">Files &amp; outputs</h2>
+      ) : (
+        <div className="section-heading">
+          <div>
+            <h2>Assistant files</h2>
+            <p>Canonical memory and identity files. Edit these in Mind.</p>
+          </div>
         </div>
-      </div>
+      )}
       {scoped && (
         <nav className="workspace-breadcrumbs" aria-label="Workspace folders">
           <button onClick={() => go('')}>Workspace</button>

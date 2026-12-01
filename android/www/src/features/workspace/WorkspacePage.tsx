@@ -23,7 +23,7 @@ export function WorkspacePage() {
     <div className="page-content">
       <PageHeader
         title="Workspace"
-        description="Explore the files, outputs, and skills available to your assistant."
+        description="Files and capabilities for your assistant."
       />
       {(section === 'files' || section === 'skills') && (
         <label>
