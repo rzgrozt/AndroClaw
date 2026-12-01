@@ -18,3 +18,15 @@ test('assistant configuration leaves workspace allocation and unrelated settings
   await new AssistantService(client, () => 'creation-id').create('research');
   assert.deepEqual(calls.at(-1), ['sessions.create', { displayName: 'New conversation', agentId: 'research', permissionMode: 'guarded', idempotencyKey: 'creation-id' }]);
 });
+
+test('assistant refresh waits for canonical configuration adoption after an acknowledged save', async () => {
+  let reads = 0;
+  const agents = new AgentsService({ request: async (method, params) => {
+    assert.equal(method, 'agents.list');
+    assert.deepEqual(params, {});
+    reads++;
+    return { agents: reads === 1 ? [] : [{ id: 'research', name: 'Research', model: { primary: 'provider/model' } }] };
+  } });
+  await agents.waitForAgent('research', 'Research', 'provider/model');
+  assert.equal(reads, 2);
+});

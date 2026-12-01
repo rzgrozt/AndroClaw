@@ -58,20 +58,26 @@ export function useAgentsController(onChanged: () => void) {
     pending.current = true
     setBusy(true)
     setError('')
+    let saved = false
     try {
-      if (editor.agent)
-        await service.update(
-          editor.agent.id,
-          name,
-          modelChanged ? model : undefined,
-        )
-      else await service.create(name, model)
-      onChanged()
+      let agentId = editor.agent?.id
+      const expectedModel = editor.agent
+        ? modelChanged
+          ? model
+          : undefined
+        : model || undefined
+      if (agentId)
+        await service.update(agentId, name, modelChanged ? model : undefined)
+      else agentId = (await service.create(name, model)).agentId
+      saved = true
       setEditor(null)
       setNotice('Saved to OpenClaw. Refreshing your assistants…')
+      await service.waitForAgent(agentId, name, expectedModel)
+      setNotice('Saved to OpenClaw.')
     } catch (cause) {
       setError(errorText(cause))
     } finally {
+      if (saved) onChanged()
       pending.current = false
       setBusy(false)
     }

@@ -83,11 +83,17 @@ export function AgentManager({
         </EmptyState>
       )}
       {agents.map((agent) => (
-        <article className="surface-panel agent-card" key={agent.id}>
+        <article
+          className="surface-panel agent-card"
+          key={agent.id}
+          data-agent-id={agent.id}
+        >
           <div className="section-heading">
             <h3>
-              {agent.identity?.emoji}{' '}
-              {agent.identity?.name || agent.name || agent.id}
+              <span aria-hidden="true">{agent.identity?.emoji}</span>{' '}
+              <span className="agent-name">
+                {agent.name || agent.identity?.name || agent.id}
+              </span>
             </h3>
             {agent.status && (
               <span className="tag warning">Needs attention</span>

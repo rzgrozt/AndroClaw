@@ -44,7 +44,7 @@ export function WorkspacePage() {
           >
             {agents.data?.agents.map((agent) => (
               <option key={agent.id} value={agent.id}>
-                {agent.identity?.name || agent.name || agent.id}
+                {agent.name || agent.identity?.name || agent.id}
               </option>
             )) || <option value="main">Main assistant</option>}
           </select>

@@ -33,4 +33,32 @@ export class AgentsService {
       ...(model === undefined ? {} : { model: model || null }),
     })
   }
+  async waitForAgent(
+    agentId: string,
+    name: string,
+    model?: string,
+    timeoutMs = 15_000,
+  ) {
+    const deadline = Date.now() + timeoutMs
+    do {
+      const roster = await this.client.request<AgentRoster>(
+        'agents.list',
+        {},
+        {
+          timeoutMs: Math.max(1, Math.min(3_000, deadline - Date.now())),
+        },
+      )
+      const agent = roster.agents.find((item) => item.id === agentId)
+      if (
+        agent?.name === name.trim() &&
+        (model === undefined || (agent.model?.primary || '') === model)
+      )
+        return
+      if (Date.now() >= deadline) break
+      await new Promise((resolve) => setTimeout(resolve, 250))
+    } while (Date.now() < deadline)
+    throw new Error(
+      'Your assistant was saved, but its refreshed configuration is not available yet. Reopen Assistants to check it before making another change.',
+    )
+  }
 }
