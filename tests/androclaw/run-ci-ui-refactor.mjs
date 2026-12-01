@@ -12,6 +12,7 @@ let created;
 let skillRestore;
 let scheduleCreated;
 let agentCreated;
+let agentSessionCreated;
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function wait(description, predicate, timeout = 60000) {
   const end = Date.now() + timeout;
@@ -220,14 +221,12 @@ try {
     await page.evaluate(`[...[...document.querySelectorAll('.agent-card')].find(card=>card.querySelector('.agent-name')?.textContent.trim()===${JSON.stringify(name+' edited')}).querySelectorAll('button')].find(button=>button.textContent.trim()==='Start conversation').click()`, true);
     await wait('specialized assistant conversation selected', () => page.evaluate(`localStorage.getItem('androclaw.selectedSession')?.startsWith(${JSON.stringify('agent:' + agentCreated + ':')}) && location.hash.startsWith('#/assistant?session=')`));
     const selected = await page.evaluate("localStorage.getItem('androclaw.selectedSession')");
+    agentSessionCreated = selected;
     const sessions = (await gateway.request('sessions.list', { agentId: agentCreated, limit: 100 })).sessions;
     assert.equal(sessions.find(session=>session.key===selected)?.permissionMode, 'guarded');
     record.checks.push('Mind creates and configures a canonical assistant and starts an explicitly guarded conversation for it');
     await page.evaluate(`location.hash='#/assistant?session='+encodeURIComponent(${JSON.stringify(created)})`);
     await wait('main conversation restored before cleanup', () => page.evaluate(`localStorage.getItem('androclaw.selectedSession')===${JSON.stringify(created)}`));
-    await gateway.request('sessions.delete', { key: selected, deleteTranscript: true });
-    await gateway.request('agents.delete', { agentId: agentCreated, deleteFiles: true });
-    agentCreated = null;
   }
 
   if (methods.has('channels.status')) {
@@ -263,7 +262,15 @@ try {
   throw error;
 }
 finally {
-  if (agentCreated) await gateway.request('agents.delete', { agentId: agentCreated, deleteFiles: true }).catch(() => {});
+  // These are isolated-fixture cleanup operations, not UI assertions. Retain
+  // engine cleanup failures separately so they cannot prevent later UI checks.
+  for (const [method, params] of [
+    ...(agentSessionCreated ? [['sessions.delete', { key: agentSessionCreated, deleteTranscript: true }]] : []),
+    ...(agentCreated ? [['agents.delete', { agentId: agentCreated, deleteFiles: true }]] : []),
+  ]) {
+    try { await gateway.request(method, params); }
+    catch (error) { (record.cleanupWarnings ||= []).push({ method, code: error.code || 'request-failed', archiveExportPending: /transcript archive.*pending in SQLite/.test(String(error.message)) }); }
+  }
   if (scheduleCreated) await gateway.request('cron.remove', { id: scheduleCreated }).catch(() => {});
   if (skillRestore) await gateway.request('skills.update', skillRestore).catch(() => {});
   if (created) await gateway.request('chat.abort', { sessionKey: created }).catch(() => {});

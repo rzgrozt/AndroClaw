@@ -13,11 +13,14 @@ const wait = async predicate => {
   throw new Error('Provider credential removal did not settle');
 };
 const click = text => page.evaluate(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>!b.disabled&&b.textContent.trim()===${JSON.stringify(text)});if(!b)throw Error('Missing provider control');b.click()})()`,true);
+const credentials = async () => (await gateway.request('models.authStatus', { agentId: 'main' })).providers.find(provider=>provider.provider==='androclaw-custom');
+const hasCredentials = provider => !!provider && ((provider.profiles?.length || 0)>0 || ['ok','static','expiring'].includes(provider.status || ''));
 try {
   const before = (await gateway.request('config.get')).config;
   assert.equal(before.models.providers['androclaw-custom'].baseUrl,'http://127.0.0.1:18080/v1');
   assert.equal(before.agents.defaults.model.primary,'androclaw-custom/mock-exec');
-  assert.equal(before.models.providers['androclaw-custom'].apiKey,'mock-not-a-key');
+  assert.ok(before.models.providers['androclaw-custom'].apiKey, 'Canonical configuration reports a stored key without requiring secret disclosure');
+  assert.ok(hasCredentials(await credentials()));
   await page.evaluate("location.hash='#/settings'");
   await wait(()=>page.evaluate("!![...document.querySelectorAll('.setting-row')].find(b=>b.textContent.includes('Models & providers'))"));
   await page.evaluate("[...document.querySelectorAll('.setting-row')].find(b=>b.textContent.includes('Models & providers')).click()",true);
@@ -26,9 +29,14 @@ try {
   await click('Remove Custom server credentials'); await click('Cancel');
   await wait(()=>page.evaluate("!document.querySelector('[role=alertdialog]') && !document.querySelector('[role=dialog]')"));
   assert.equal((await gateway.request('config.get')).config.models.providers['androclaw-custom'].apiKey,before.models.providers['androclaw-custom'].apiKey);
+  assert.ok(hasCredentials(await credentials()));
+  const verified = await gateway.request('openclaw.setup.verify', { agentId: 'main' }, { timeoutMs: 90000 });
+  assert.equal(verified.ok, true);
+  assert.equal(verified.modelRef, 'androclaw-custom/mock-exec');
   record.checks.push('Cancelling removal preserves the saved key');
   await click('Remove Custom server credentials'); await click('Remove credentials');
   await wait(async()=>!(await gateway.request('config.get')).config.models.providers['androclaw-custom'].apiKey);
+  await wait(async()=>!hasCredentials(await credentials()));
   const after = (await gateway.request('config.get')).config;
   assert.equal(after.models.providers['androclaw-custom'].baseUrl,before.models.providers['androclaw-custom'].baseUrl);
   assert.deepEqual(after.agents.defaults.model,before.agents.defaults.model);

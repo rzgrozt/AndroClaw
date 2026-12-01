@@ -101,7 +101,9 @@ try {
   saved = (await status()).preferences;
   await app.evaluate(`window.__notificationQa = []; window.addEventListener('native:assistant_result', event => { if (event.detail?.value?.route) window.__notificationQa.push({ route:event.detail.value.route, hash:location.hash }); }); window.addEventListener('hashchange', () => window.__notificationQa.push({ hash:location.hash }));`);
   assert.equal((await status()).systemAllowed, true, 'Enable this debug app in Android notification settings first');
-  await app.native('notificationPreferences', { enabled: true, replies: true, approvals: true, tasks: true, quietEnabled: false });
+  // The first turn tests approvals, not replies. Its denied completion must not
+  // leave an identically titled reply alert ahead of the later target fixture.
+  await app.native('notificationPreferences', { enabled: true, replies: false, approvals: true, tasks: true, quietEnabled: false });
   await wait('native event observer', async () => (await status()).observer.connected);
   away();
   const first = await startTurn('Native notification approval fixture; fixture-secret-must-not-appear.');
@@ -118,6 +120,8 @@ try {
   await app.evaluate(`[...document.querySelectorAll('.tab-surface:not([hidden]) button')].find(item => item.textContent === 'Deny').click()`, true);
   await wait('resolved alert removed', () => !hasNotice('approvals', approvalTag));
   checked('tapping approval alert opens and highlights the exact request, grants nothing, and Deny cancels its native alert');
+  await wait('denied fixture finishes before enabling reply alerts', async () => !(await gateway.request('chat.history', { sessionKey: first.session, limit: 10 })).inFlightRun);
+  await app.native('notificationPreferences', { replies: true });
   away();
   const second = await startTurn('Native notification reply fixture.');
   record.replySession = second.session;

@@ -21,6 +21,19 @@ try {
   adb('shell','wm','size',size);
   adb('shell','settings','put','system','user_rotation',name==='landscape'?'1':'0');
   await delay(1500);page=await waitDebugApp();
+  // Android's landscape system bars can reduce the app viewport. Calibrate the
+  // actual display size; keep the strict requested WebView width assertion.
+  let displayWidth=width;
+  for(let attempt=0;attempt<3;attempt++) {
+   const actualWidth=await page.evaluate('innerWidth');
+   if(actualWidth===width)break;
+   assert.equal(name,'landscape','Portrait viewport must match the density-derived size');
+   assert.ok(Math.abs(actualWidth-width)<=128,'Unexpected viewport/inset mismatch');
+   displayWidth+=width-actualWidth;
+   page.close();page=null;
+   adb('shell','wm','size',`${Math.round(height*ratio)}x${Math.round(displayWidth*ratio)}`);
+   await delay(1500);page=await waitDebugApp();
+  }
   assert.equal(await page.evaluate('innerWidth'),width);
   for(const tab of ['Assistant','Activity','Mind','Workspace','Settings']) {
    if(tab==='Settings') await page.evaluate(`document.querySelector('[aria-label="Settings"]').click()`,true);
