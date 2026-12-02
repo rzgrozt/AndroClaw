@@ -136,7 +136,7 @@ test('environment variables and secret references cannot be overwritten or remov
 });
 
 test('stale revisions and changed credential declarations fail before configuration writes', async () => {
-  for (const rpc of [credentialClient({ baseHash: 'changed' }), credentialClient({ review: review({ credentials: [] }) })]) {
+  for (const rpc of [credentialClient({ baseHash: 'changed' }), credentialClient({ review: review({ credentials: [] }) }), credentialClient({ review: review({ trust: { disposition: 'blocked' } }) })]) {
     await assert.rejects(new PluginsService(rpc).saveCredential(review(), review().credentials[0], 'fixture'), PluginActionError);
     assert.equal(rpc.calls.some(call => call.method === 'config.patch'), false);
   }

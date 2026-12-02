@@ -146,7 +146,7 @@ export class PluginsService {
     if (!credentialOwned(review, field.path)) throw new PluginActionError('This credential must be configured through its owning integration.')
     if (value !== null && (!value.trim() || value.length > 16_384)) throw new PluginActionError('Enter a valid credential.')
     const current = await this.inspect({ pluginId: review.plugin.id })
-    if (!current.plugin.installed || !credentialOwned(current, field.path) ||
+    if (!current.plugin.installed || !completeReview(current) || !credentialOwned(current, field.path) ||
       !current.credentials?.some(item => JSON.stringify(item.path) === JSON.stringify(field.path))) {
       throw new PluginActionError('The plugin credential declarations changed. Refresh before saving.')
     }

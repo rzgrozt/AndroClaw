@@ -113,9 +113,9 @@ function PluginReviewBody({ review, target, removable }: { review: PluginReview;
     })}</div>
     {review.trust?.disposition && <p className="notice">Package review: {review.trust.disposition}{review.trust.pending ? ' · Pending' : ''}{review.trust.stale ? ' · Refresh required' : ''}</p>}
     {strings(review.trust?.reasons).map((reason, index) => <p className="fine-print" key={index}>{reason}</p>)}
-    {!complete && <p className="notice">A full declared-capability review is unavailable here. Registry summaries are partial; inspect the installed plugin before enabling it. Activating a plugin requires its complete current review.</p>}
+    {!complete && <p className="notice">Activation requires a complete current package review and accepted policy. Registry summaries are partial; inspect the installed plugin and refresh after any pending checks.</p>}
     {(complete || installable && installReady) && <label className="plugin-consent"><input type="checkbox" checked={acknowledged} onChange={event => acknowledge(event.target.checked)} disabled={!ready} /> {complete ? 'I reviewed this plugin’s source and all declared capabilities.' : 'I trust this package source and authorize this selected release; its registry capability summary is partial.'}</label>}
-    {(complete || installable && installReady) && review.trust?.disposition !== undefined && review.trust.disposition !== 'clean' && <label className="plugin-consent"><input type="checkbox" checked={policyAcknowledged} onChange={event => acknowledgePolicy(event.target.checked)} disabled={!ready} /> I reviewed the package policy findings shown above.</label>}
+    {installable && installReady && review.trust?.disposition !== undefined && review.trust.disposition !== 'clean' && <label className="plugin-consent"><input type="checkbox" checked={policyAcknowledged} onChange={event => acknowledgePolicy(event.target.checked)} disabled={!ready} /> I reviewed the package policy findings shown above.</label>}
     <div className="button-row">
       {installable && <button className="primary-button" disabled={!ready || !connection.supported('plugins.install') || !acknowledged || !installReady || (!!review.trust?.disposition && review.trust.disposition !== 'clean' && !policyAcknowledged)} onClick={() => void install()}><Download size={15} />{review.plugin.installed ? 'Update to reviewed release' : 'Install reviewed release'}</button>}
       {!remote && review.plugin.installed && <button className="primary-button" disabled={!ready || !connection.supported('plugins.setEnabled') || (!review.plugin.enabled && (!acknowledged || !complete))} onClick={() => void enable()}>{review.plugin.enabled ? 'Disable plugin' : 'Enable plugin'}</button>}
@@ -134,7 +134,7 @@ function CredentialForm({ review, field }: { review: PluginReview; field: Plugin
   const operation = useSyncExternalStore(pluginOperations.subscribe, pluginOperations.snapshot)
   const [value, setValue] = useState('')
   const owned = credentialOwned(review, field.path)
-  const ready = !operation.busy && connection.status === 'ready' && connection.supported('plugins.credentials.inspect') && connection.supported('config.get') && connection.supported('config.patch') && owned
+  const ready = !operation.busy && completeReview(review) && connection.status === 'ready' && connection.supported('plugins.credentials.inspect') && connection.supported('config.get') && connection.supported('config.patch') && owned
   async function save(remove: boolean) {
     if (remove && !await confirmAction({ title: 'Remove the saved credential?', description: 'Only an inline credential in OpenClaw configuration can be removed here. Environment variables and secret references stay managed by their source.', confirmLabel: 'Remove credential', destructive: true })) return
     const ok = await pluginOperations.perform(remove ? 'Removing saved credential…' : 'Saving plugin credential…', async () => {
@@ -146,6 +146,7 @@ function CredentialForm({ review, field }: { review: PluginReview; field: Plugin
   return <form className="surface-panel plugin-credential" onSubmit={event => { event.preventDefault(); void save(false) }}>
     <label>{field.label}<input type="password" autoComplete="off" aria-label={`Credential for ${field.label}`} value={value} maxLength={16_384} onChange={event => setValue(event.target.value)} disabled={!ready} placeholder="Enter a new credential" /></label>
     <p className="fine-print">Reported state: {field.status}. Saved values are never loaded into this field.</p>
+    {!completeReview(review) && <p className="fine-print">Credentials can be changed after this installed package’s review is current.</p>}
     {!owned && <p className="fine-print">Configure this field through its owning integration. This path cannot be safely changed here.</p>}
     <div className="button-row"><button type="submit" disabled={!ready || !value.trim()}>Save credential</button><button type="button" className="text-button" disabled={!ready} onClick={() => void save(true)}>Remove saved credential</button></div>
   </form>
