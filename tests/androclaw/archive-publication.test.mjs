@@ -182,5 +182,8 @@ test('signed setup embeds every exact adapter and boundary helper', () => {
     const end = setup.indexOf(`\n${tag}`, start);
     assert.ok(start >= tag.length && end > start);
     assert.equal(setup.slice(start, end) + '\n', fs.readFileSync(new URL(`../../platforms/openclaw/patches/${name}`, import.meta.url), 'utf8'));
+    if (name.endsWith('.mjs')) {
+      assert.equal(fs.readFileSync(new URL(`../../android/app/src/main/assets/runtime-compat/${name}`, import.meta.url), 'utf8'), fs.readFileSync(new URL(`../../platforms/openclaw/patches/${name}`, import.meta.url), 'utf8'));
+    }
   }
 });

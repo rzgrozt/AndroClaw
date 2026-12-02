@@ -2492,7 +2492,7 @@ export function applyArchivePatch(root, check = false) {
       }
     }
   }
-  return { supported: plans.length > 0, targets: plans.length, changed: changed.length, clean: changed.length === 0 };
+  return { supported: plans.length > 0, targets: plans.length, changed: changed.length, clean: !check || changed.length === 0 };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {

@@ -42,10 +42,18 @@ existing Android hard-link patch entry point applies it during installation or
 repair; a missing or refused archive adaptation stops the Android setup flow.
 Shell installations without the Android app marker retain their earlier path.
 
-For an existing installation, stop the Gateway and run installation repair from
-the app after installing an APK that contains this adaptation. Merely updating
-repository source does not patch an installed phone. A final APK containing the
-adapter has not yet been built or released. Do not manually clear pending rows
+On Gateway startup, including boot or APK replacement before an Activity opens,
+the native service refreshes these adapters from signed APK assets and applies
+the complete pinned adaptation before launching the child process. It holds the
+runtime maintenance lease, uses an argument-only bounded command and requires
+an explicit supported/clean/three-target result. A successful process exit alone
+does not authorize launch. Refused or interrupted adaptation leaves the Gateway
+stopped; retry or use installation repair after restoring the supported runtime.
+The startup hook and its JVM tests are implemented but Android compilation and
+execution remain deferred under the current validation policy.
+
+Merely updating repository source does not patch an installed phone. A final APK
+containing the adapter has not yet been built or released. Do not manually clear pending rows
 or edit transcript SQLite databases to hide an archive error.
 
 The advanced maintenance check is:

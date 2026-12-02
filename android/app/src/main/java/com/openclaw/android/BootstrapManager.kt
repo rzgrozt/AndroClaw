@@ -455,6 +455,12 @@ exit ${d}_rc
                 context.assets.open("glibc-compat.js").use { it.copyTo(out) }
             }
         }
+        val archiveParent = File(homeDir, ".openclaw-android/patches").apply { mkdirs() }
+        for (name in ArchiveCompatibility.assets) {
+            replaceAtomically(File(archiveParent, name)) { out ->
+                context.assets.open("runtime-compat/$name").use { it.copyTo(out) }
+            }
+        }
     }
 
     private fun copyNativeCompatAsset() {

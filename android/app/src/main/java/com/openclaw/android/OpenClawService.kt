@@ -114,7 +114,15 @@ class OpenClawService : Service() {
     }
 
     private fun launchGateway() {
-        check(RunLease.owner() != RunLease.BACKUP) { "A data operation is in progress" }
+        check(RunLease.tryAcquire(RunLease.RECOVERY)) { "A runtime operation is in progress" }
+        try {
+            launchPreparedGateway()
+        } finally {
+            RunLease.release(RunLease.RECOVERY)
+        }
+    }
+
+    private fun launchPreparedGateway() {
         // Boot and APK replacement may start this service before an Activity refreshes assets.
         // This runs on the supervisor's IO dispatcher; never launch with a stale child adapter.
         BootstrapManager(this).refreshPostSetupScript()
@@ -124,6 +132,7 @@ class OpenClawService : Service() {
                 .toString()
         val env = EnvironmentBuilder.build(this) + ("ANDROCLAW_RUNTIME_TOKEN" to ownershipToken)
         val work = File(env.getValue("HOME"))
+        prepareArchiveCompatibility(env, work)
         val shell = File(env.getValue("PREFIX"), "bin/sh").absolutePath
         val command =
             CommandRunner.findExecutable("openclaw", env)
@@ -144,6 +153,22 @@ class OpenClawService : Service() {
         log.setReadable(true, true)
         log.setWritable(false, false)
         log.setWritable(true, true)
+    }
+
+    private fun prepareArchiveCompatibility(env: Map<String, String>, home: File) {
+        val node = CommandRunner.findExecutable("node", env) ?: error("The supported Node runtime is missing")
+        val script = File(home, ".openclaw-android/patches/androclaw-archive-patch.mjs")
+        val engine = File(filesDir, "usr/lib/node_modules/openclaw")
+        val result = CommandRunner.runExecutable(
+            node.absolutePath,
+            listOf(script.absolutePath, engine.absolutePath),
+            env,
+            home,
+            timeoutMs = ARCHIVE_COMPAT_TIMEOUT_MS,
+        )
+        check(ArchiveCompatibility.accepted(result.exitCode, result.stdout)) {
+            "Runtime compatibility could not be verified. Repair the supported installation before starting."
+        }
     }
 
     private fun stopGateway() {
@@ -279,6 +304,8 @@ class OpenClawService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     companion object {
+        private const val ARCHIVE_COMPAT_TIMEOUT_MS = 15_000L
+
         const val PREFS = "androclaw_runtime"
         const val ENABLED = "enabled"
         const val BOOT = "start_on_boot"
