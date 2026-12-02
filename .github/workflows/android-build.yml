@@ -44,12 +44,12 @@ jobs:
           node-version: '24.21.0'
           cache: npm
           cache-dependency-path: android/www/package-lock.json
+      - run: npm ci
+        working-directory: android/www
       - name: Verify frozen native design reference
         run: |
           node scripts/compose-reference.mjs
           node scripts/generate-compose-design.mjs --check
-      - run: npm ci
-        working-directory: android/www
       - run: npm run lint
         working-directory: android/www
       - name: Validate device-test entry points
