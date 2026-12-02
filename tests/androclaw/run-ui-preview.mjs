@@ -73,6 +73,9 @@ try {
   await pluginDetails.getByRole('button', { name: 'Enable plugin', exact: true }).click();
   await frame.getByRole('dialog', { name: 'Enable this plugin?', exact: true }).getByRole('button', { name: 'Enable plugin', exact: true }).click();
   await pluginDetails.getByRole('button', { name: 'Disable plugin', exact: true }).waitFor();
+  await pluginDetails.getByRole('button', { name: 'Remove saved credential', exact: true }).click();
+  await frame.getByRole('dialog', { name: 'Remove the saved credential?', exact: true }).getByRole('button', { name: 'Remove credential', exact: true }).click();
+  await pluginDetails.getByText('There is no saved inline credential to remove.', { exact: true }).waitFor();
   await pluginDetails.getByLabel('Credential for Fixture connection key', { exact: true }).fill('fixture-only-credential');
   await pluginDetails.getByRole('button', { name: 'Save credential', exact: true }).click();
   await pluginDetails.getByText('Reported state: configured.', { exact: false }).waitFor();

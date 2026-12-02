@@ -24,7 +24,7 @@ export class MockGateway implements AssistantClient {
     const plugin = this.plugins.find(item => item.id === id) || { id, name: 'Research fixture', version: '1.0.0', installed: false, enabled: false, state: 'not-installed' }
     return {
       ok: true, plugin: { ...plugin }, ...(remote ? { declaredSurfaceStatus: 'partial' as const, catalog: { detail: { selectedRelease: { version: '1.0.0' }, downloadability: { status: 'unknown' } } } } : { reviewToken: 'fixture-capability-review' }),
-      source: remote ? { kind: 'clawhub', packageName: 'fixture/research' } : { kind: 'clawhub', packageName: 'fixture/calendar' },
+      source: remote ? { kind: 'clawhub', packageName: 'fixture/research' } : { kind: 'clawhub', packageName: id === 'fixture-research' ? 'fixture/research' : 'fixture/calendar' },
       trust: { disposition: 'clean' },
       declared: { tools: ['fixture_lookup'], skills: ['fixture-summary'], channels: [], providers: [], mcpServers: [], hooks: [], cliCommands: [], cliBackends: [], contracts: [], dangerousConfigFlags: [] },
       credentials: remote ? [] : [{ path: ['plugins', 'entries', id, 'config', 'apiKey'], label: 'Fixture connection key', status: this.pluginCredential ? 'configured' : 'missing' }],

@@ -29,9 +29,9 @@ export function PluginsPanel() {
       <button className="icon-button" aria-label="Refresh plugins" disabled={!online || operation.busy} onClick={() => refresh(value => value + 1)}><RefreshCw size={18} /></button>
     </div>
     <Segmented id="plugin-catalog-tabs" label="Plugin catalog" value={mode} onChange={value => { setMode(value); setSearch(''); setSubmitted('') }} options={[{ value: 'installed', label: 'On this phone', icon: Puzzle }, { value: 'discover', label: 'Discover', icon: Search }]} />
-    {operation.busy && <p className="inline-status" role="status"><span className="spinner" />{operation.label} You can leave this page; the operation continues.</p>}
-    {operation.error && <p className="error" role="alert">{operation.error}</p>}
-    {operation.notice && <p className="notice" role="status">{operation.notice}</p>}
+    {!target && operation.busy && <p className="inline-status" role="status"><span className="spinner" />{operation.label} You can leave this page; the operation continues.</p>}
+    {!target && operation.error && <p className="error" role="alert">{operation.error}</p>}
+    {!target && operation.notice && <p className="notice" role="status">{operation.notice}</p>}
     <form className="plugin-search" onSubmit={event => { event.preventDefault(); if (mode === 'discover' && search.trim()) setSubmitted(search.trim()) }}>
       <label className="search-field"><Search size={16} aria-hidden="true" /><input type="search" aria-label={mode === 'installed' ? 'Search local plugins' : 'Search plugin registry'} placeholder={mode === 'installed' ? 'Find a plugin' : 'Search the plugin registry'} value={search} maxLength={200} onChange={event => setSearch(event.target.value)} /></label>
       {mode === 'discover' && <button className="primary-button" type="submit" disabled={!online || !connection.supported('plugins.search') || !search.trim() || results.pending}>Search registry</button>}
@@ -68,7 +68,10 @@ function PluginDetails({ target, removable }: { target: PluginTarget; removable:
   const [revision, refresh] = useState(0)
   const resource = useResource<PluginReview>('plugins.inspect', target, revision + operation.revision, { timeoutMs: 60_000, resetOnRefresh: true })
   return <>
-    <button className="text-button" disabled={operation.busy || resource.pending} onClick={() => refresh(value => value + 1)}><RefreshCw size={15} /> Refresh review</button>
+    {operation.busy && <p className="inline-status" role="status"><span className="spinner" />{operation.label}</p>}
+    {operation.error && <p className="error" role="alert">{operation.error}</p>}
+    {operation.notice && <p className="notice" role="status">{operation.notice}</p>}
+    <button className="text-button" disabled={operation.busy || resource.pending || resource.status === 'offline' || resource.status === 'unavailable'} onClick={() => refresh(value => value + 1)}><RefreshCw size={15} /> Refresh review</button>
     {resource.pending && <p className="inline-status" role="status">Inspecting this plugin…</p>}
     {resource.error && <p className="error" role="alert">The plugin review could not be refreshed. Reconnect and try again.</p>}
     {resource.status === 'ready' && resource.data?.ok === true && <PluginReviewBody removable={removable} key={`${revision}:${operation.revision}`} review={resource.data} target={target} />}
