@@ -4,6 +4,7 @@ import { useRoute } from '../../lib/router'
 import { parseProductRoute, routePath } from '../../app/navigation/routes'
 import { useResource } from '../../product/hooks'
 import { PageHeader, Segmented } from '../../product/ui/Primitives'
+import { PluginsPanel } from '../plugins/PluginsPanel'
 import { SkillCatalog } from '../skills/SkillCatalog'
 import { WorkspaceFiles } from './WorkspaceFiles'
 import { IntegrationsPanel } from '../integrations/IntegrationsPanel'
@@ -74,6 +75,7 @@ export function WorkspacePage() {
         options={[
           { value: 'files', label: 'Files', icon: Files },
           { value: 'skills', label: 'Skills', icon: Puzzle },
+          { value: 'plugins', label: 'Plugins', icon: Puzzle },
           { value: 'integrations', label: 'Connections', icon: Plug },
           { value: 'browser', label: 'Browser', icon: Globe },
         ]}
@@ -102,6 +104,8 @@ export function WorkspacePage() {
         />
       ) : section === 'skills' ? (
         <SkillCatalog agentId={agentId} query={query} />
+      ) : section === 'plugins' ? (
+        <PluginsPanel />
       ) : section === 'integrations' ? (
         <IntegrationsPanel />
       ) : (

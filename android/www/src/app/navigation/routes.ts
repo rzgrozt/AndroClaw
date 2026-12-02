@@ -23,6 +23,7 @@ export type SettingsPanel = (typeof settingsPanels)[number]
 export const workspaceSections = [
   'files',
   'skills',
+  'plugins',
   'integrations',
   'browser',
 ] as const

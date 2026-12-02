@@ -1,5 +1,7 @@
+import { useRoute } from '../lib/router'
 import { AnimatePresence, motion } from 'motion/react'
 import {
+  Puzzle,
   BrainCircuit,
   Bell,
   Palette,
@@ -84,6 +86,7 @@ const panels: Record<string, { title: string; description: string }> = {
   },
 }
 export function Settings() {
+  const { navigate } = useRoute()
   const { runtime, error, busy, panel, setPanel, update, open, phase } =
     useSettingsController()
   const appearance = useAppearance()
@@ -446,6 +449,12 @@ export function Settings() {
                     title="Diagnostics"
                     detail="Versions, process checks, and troubleshooting"
                     onClick={() => open('diagnostics')}
+                  />
+                  <SettingRow
+                    icon={Puzzle}
+                    title="Plugins & skills"
+                    detail="Review capabilities, setup, and installed extensions"
+                    onClick={() => navigate('/workspace/plugins')}
                   />
                   <SettingRow
                     icon={Wrench}

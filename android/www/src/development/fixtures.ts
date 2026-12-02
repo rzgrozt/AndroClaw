@@ -1,3 +1,4 @@
+import type { Plugin, PluginReview } from '../features/plugins/plugins.service'
 import type { EventFrame } from '@openclaw/gateway-client/browser'
 import type { AssistantClient } from '../features/assistant/assistant.service'
 import type { ChatHistory } from '../lib/conversation'
@@ -16,6 +17,19 @@ export class MockGateway implements AssistantClient {
   private listeners = new Set<(event: EventFrame) => void>()
   private scenario: Scenario
   private model = ''
+  private pluginRevision = 0
+  private pluginCredential = false
+  private plugins: Plugin[] = [{ id: 'fixture-calendar', name: 'Calendar plugin', description: 'Isolated plugin management fixture', version: '1.0.0', installed: true, enabled: true, state: 'enabled', removable: true, origin: 'fixture' }]
+  private inspectPlugin(id: string, remote = false): PluginReview {
+    const plugin = this.plugins.find(item => item.id === id) || { id, name: 'Research fixture', version: '1.0.0', installed: false, enabled: false, state: 'not-installed' }
+    return {
+      ok: true, plugin: { ...plugin }, reviewToken: 'fixture-capability-review',
+      source: remote ? { kind: 'clawhub', packageName: 'fixture/research', integrity: 'sha512-fixture-integrity' } : { kind: 'bundled' },
+      trust: { disposition: 'clean' },
+      declared: { tools: ['fixture_lookup'], skills: ['fixture-summary'], channels: [], providers: [], mcpServers: [], hooks: [], cliCommands: [], cliBackends: [], contracts: [], dangerousConfigFlags: [] },
+      credentials: remote ? [] : [{ path: ['plugins', 'entries', id, 'config', 'apiKey'], label: 'Fixture connection key', status: this.pluginCredential ? 'configured' : 'missing' }],
+    }
+  }
   private sessions = [{ key: sessionKey, displayName: 'A little room to think', updatedAt: Date.now() }]
   private jobs: Job[] = []
   private agents: AgentSummary[] = [{ id: 'main', name: 'Personal assistant', workspace: 'Development fixture workspace' }]
@@ -45,12 +59,38 @@ export class MockGateway implements AssistantClient {
     if (gateway.status === 'ready') void approvals.refresh()
   }
   disconnect = () => { gateway.status = 'offline'; window.dispatchEvent(new Event('androclaw:gateway')) }
-  supported = (method: string) => ['commands.list', 'tools.effective', 'tools.catalog', 'plugins.list', 'sessions.list', 'models.list', 'agents.list', 'agents.create', 'agents.update', 'sessions.create', 'cron.list', 'cron.runs', 'cron.add', 'cron.update', 'cron.remove', 'cron.run', 'models.authStatus', 'sessions.fork', 'sessions.messages.subscribe', 'sessions.messages.unsubscribe', 'agents.files.get', 'agents.files.list', 'agents.workspace.list', 'agents.workspace.get', 'skills.status', 'skills.install', 'last-heartbeat', 'set-heartbeats', 'doctor.memory.status', 'doctor.memory.dreamDiary', 'channels.status', 'browser.request', 'exec.approval.list', 'exec.approval.resolve'].includes(method)
+  supported = (method: string) => ['plugins.inspect', 'plugins.setEnabled', 'plugins.uninstall', 'plugins.install', 'plugins.search', 'plugins.credentials.inspect', 'config.get', 'config.patch', 'commands.list', 'tools.effective', 'tools.catalog', 'plugins.list', 'sessions.list', 'models.list', 'agents.list', 'agents.create', 'agents.update', 'sessions.create', 'cron.list', 'cron.runs', 'cron.add', 'cron.update', 'cron.remove', 'cron.run', 'models.authStatus', 'sessions.fork', 'sessions.messages.subscribe', 'sessions.messages.unsubscribe', 'agents.files.get', 'agents.files.list', 'agents.workspace.list', 'agents.workspace.get', 'skills.status', 'skills.install', 'last-heartbeat', 'set-heartbeats', 'doctor.memory.status', 'doctor.memory.dreamDiary', 'channels.status', 'browser.request', 'exec.approval.list', 'exec.approval.resolve'].includes(method)
   async request<T = unknown>(method: string, params: unknown = {}): Promise<T> {
     const input = params as Record<string, unknown>
     if (gateway.status !== 'ready') throw new Error('Development fixture: assistant is offline.')
     if (method === 'skills.install') throw new Error('Development fixture: dependency installation is not executed.')
     if (method === 'browser.request' && input.method !== 'GET') throw new Error('Development fixture: browser lifecycle operations are not executed.')
+    if (method === 'plugins.inspect') return this.inspectPlugin(input.source === 'clawhub' ? 'fixture-research' : String(input.pluginId), input.source === 'clawhub') as T
+    if (method === 'plugins.credentials.inspect') {
+      if (input.baseHash !== `fixture-config-${this.pluginRevision}`) throw new Error('Development fixture revision changed')
+      return { baseHash: input.baseHash, credential: { kind: this.pluginCredential ? 'literal' : 'missing' } } as T
+    }
+    if (method === 'config.get') return { hash: `fixture-config-${this.pluginRevision}` } as T
+    if (method === 'config.patch') {
+      if (input.baseHash !== `fixture-config-${this.pluginRevision}`) throw new Error('Development fixture revision changed')
+      const patch = JSON.parse(String(input.raw))
+      this.pluginCredential = typeof patch.plugins?.entries?.['fixture-calendar']?.config?.apiKey === 'string'
+      this.pluginRevision++
+      return { ok: true } as T
+    }
+    if (method === 'plugins.setEnabled' || method === 'plugins.install' || method === 'plugins.uninstall') {
+      const id = method === 'plugins.install' ? 'fixture-research' : String(input.pluginId)
+      let plugin = this.plugins.find(item => item.id === id)
+      if (method === 'plugins.install') {
+        if (input.packageName !== 'fixture/research' || input.version !== '1.0.0' || input.acknowledgeCapabilities == null) throw new Error('Development fixture requires a reviewed release')
+        plugin = { id, name: 'Research fixture', description: 'Isolated registry installation fixture', version: '1.0.0', installed: true, enabled: false, removable: true, state: 'disabled' }
+        this.plugins = this.plugins.filter(item => item.id !== id).concat(plugin)
+      } else if (!plugin) throw new Error('Development fixture plugin missing')
+      else if (method === 'plugins.setEnabled') { plugin.enabled = input.enabled === true; plugin.state = plugin.enabled ? 'enabled' : 'disabled' }
+      else this.plugins = this.plugins.filter(item => item.id !== id)
+      this.pluginRevision++
+      return { ok: true, ...(method === 'plugins.uninstall' ? { pluginId: id, removed: ['fixture-registration'] } : { plugin: { ...plugin } }), restartRequired: false, runtime: { operationId: 'fixture-plugin-operation', generation: this.pluginRevision, pluginIds: [id] } } as T
+    }
     const resources: Record<string, unknown> = {
       'sessions.list': { sessions: this.sessions.map(session => ({ ...session, ...(this.model ? { modelProvider: 'fixture', model: this.model.replace('fixture/', '') } : {}) })) },
       'chat.history': this.history,
@@ -93,7 +133,8 @@ export class MockGateway implements AssistantClient {
         { id: 'exec', label: 'Run a command', deniedBySession: true, description: 'Blocked in this fixture conversation' },
       ] }] },
       'tools.catalog': { groups: [{ label: 'Fixture tools', tools: [{ id: 'calendar.lookup', label: 'Find a calendar event', pluginId: 'fixture-calendar' }] }] },
-      'plugins.list': { plugins: [{ id: 'fixture-calendar', name: 'Calendar plugin', enabled: true, state: 'enabled', description: 'Isolated discovery fixture' }] },
+      'plugins.list': { plugins: this.plugins.map(plugin => ({ ...plugin })) },
+      'plugins.search': { results: [{ package: { name: 'fixture/research', displayName: 'Research fixture', latestVersion: '1.0.0', summary: 'Development-only registry result', isOfficial: false } }] },
       'health': { ok: true },
     }
     if (method === 'models.authStatus' && this.scenario === 'Provider failure') throw new Error('Development fixture: provider authorization has expired.')

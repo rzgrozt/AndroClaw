@@ -70,3 +70,19 @@
 .heartbeat-status p, .memory-consolidation p { overflow-wrap: anywhere; font-size: var(--font-size-body); }
 .skill-card > .text-button { max-width: 100%; text-align: left; }
 .skill-card > .text-button > span { min-width: 0; overflow-wrap: anywhere; }
+
+.plugin-search { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-block: 18px; }
+.plugin-search .search-field { flex: 1; min-width: min(100%, 220px); margin: 0; }
+.plugin-card { margin-top: 12px; padding: 18px; }
+.plugin-card h3, .plugin-review h3 { font-size: .875rem; }
+.plugin-card p, .plugin-review p { font-size: .75rem; line-height: 1.7; color: var(--muted); }
+.plugin-review { display: grid; gap: 15px; }
+.plugin-review > div, .plugin-review details, .plugin-integrity { min-width: 0; overflow-wrap: anywhere; }
+.plugin-review summary { min-height: 44px; padding-block: 10px; cursor: pointer; font-size: .75rem; color: var(--ink); }
+.plugin-capabilities { padding: 8px 14px; border: 1px solid var(--line); border-radius: 17px; background: var(--field-fill); }
+.plugin-capabilities li { font-size: .75rem; line-height: 1.8; overflow-wrap: anywhere; }
+.plugin-integrity { display: block; font-size: .6875rem; line-height: 1.7; }
+.plugin-consent { display: flex; align-items: flex-start; gap: 10px; font-size: .75rem; line-height: 1.7; }
+.androclaw .plugin-consent input[type="checkbox"] { flex: 0 0 20px; width: 20px; min-height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.plugin-credential { padding: 14px; margin-top: 12px; }
+.plugin-review .button-row { flex-wrap: wrap; }

@@ -6,6 +6,7 @@ test('nested settings and encoded canonical notification targets round-trip thro
   for (const route of [
     { destination: 'settings', panel: 'appearance' },
     { destination: 'workspace', section: 'skills' },
+    { destination: 'workspace', section: 'plugins' },
     { destination: 'workspace', section: 'files', workspacePath: 'reports/My plan.md', workspaceAgentId: 'research' },
     { destination: 'assistant', sessionKey: 'agent:main:a/b?c#d' },
     { destination: 'activity', jobId: 'task/one', approvalId: 'request?two' },
