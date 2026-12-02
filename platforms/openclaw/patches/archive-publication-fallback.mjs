@@ -16,6 +16,7 @@ async function __androclawPublishArchive(error, temporary, destination, director
   // The canonical SQLite blob and the original durable temporary remain intact.
   // NativeStagedFile.publish(overwrite:false) uses renameNoReplace, never a partial copy or overwriting rename.
   const stage = await __androclawStageArchiveFile({ directory, content: fs.readFileSync(temporary), mode: 0o600 });
+  let collision = false;
   try {
     await stage.assertCurrent();
     const receipt = stage.receipt;
@@ -31,9 +32,12 @@ async function __androclawPublishArchive(error, temporary, destination, director
   } catch (failure) {
     // Another publisher can win. The caller must still verify the complete SHA-256 before success.
     if (failure?.code !== 'EEXIST' && failure?.code !== 'already-exists') throw failure;
+    collision = true;
   } finally {
+    // fs-safe deliberately preserves stages for indeterminate rename errors. Never force-delete them.
+    // On a collision, success still depends on the caller verifying the complete canonical archive.
     const receipt = await stage.cleanup();
-    if (receipt.resources !== 'closed' || receipt.status === 'failed' || receipt.status === 'preserved') {
+    if (receipt.resources !== 'closed' || receipt.status === 'failed' || (receipt.status === 'preserved' && !collision)) {
       throw Object.assign(new Error('Archive publication cleanup could not be verified'), { code: 'EIO' });
     }
   }

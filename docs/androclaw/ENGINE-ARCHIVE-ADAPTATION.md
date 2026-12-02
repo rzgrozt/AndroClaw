@@ -28,7 +28,11 @@ canonical SQLite data available for recovery.
 
 The original publisher's final SHA-256 verification and directory sync remain
 in place. A competing publisher is accepted only if that verification succeeds.
-Cleanup failure is surfaced. Both the archive worker and cold-storage callers
+Close/cleanup failures are surfaced. fs-safe can intentionally retain a private
+staging file after an indeterminate rename collision. The adapter never
+force-deletes it; a collision succeeds only after the original full-archive
+hash verification. Such retained stages may require later maintenance; they
+are not evidence that the destination can be overwritten. Both the archive worker and cold-storage callers
 await the new publication result before reporting completion.
 
 ## Installation and recovery

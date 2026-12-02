@@ -18,6 +18,17 @@ const modules = fileURLToPath(new URL('../../android/www/node_modules', import.m
 const reference = fileURLToPath(new URL('./fixtures/engine-archive-2026.10.2', import.meta.url));
 const publisher = 'dist/session-accessor.sqlite-archive-artifact-kIblIqSS.mjs';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+function assertPrivateRetainedStages(fixture, validBytes) {
+  const names = fs.readdirSync(fixture.directory).filter(name => name !== fixture.params.archiveName);
+  for (const name of names) {
+    assert.match(name, /^\.fs-safe-.*\.tmp$/);
+    const file = path.join(fixture.directory, name);
+    assert.equal(fs.lstatSync(file).isFile(), true);
+    assert.equal(fs.statSync(file).mode & 0o777, 0o600);
+    assert.ok(validBytes.some(bytes => fs.readFileSync(file).equals(bytes)));
+  }
+}
+
 function installation(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'androclaw-archive-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -124,7 +135,7 @@ test('concurrent publishers with identical canonical bytes succeed without repla
   const destinations = await Promise.all([fixture.publish(fixture.params), fixture.publish(fixture.params)]);
   assert.equal(destinations[0], destinations[1]);
   assert.equal(hash(fs.readFileSync(destinations[0])), fixture.params.sha256);
-  assert.deepEqual(fs.readdirSync(fixture.directory), ['fixture.jsonl.deleted']);
+  assertPrivateRetainedStages(fixture, [fixture.params.bytes]);
 });
 
 test('a conflicting archive is never overwritten, even when two publishers race', async t => {
@@ -137,7 +148,7 @@ test('a conflicting archive is never overwritten, even when two publishers race'
   assert.equal(outcomes.filter(result => result.status === 'fulfilled').length, 1);
   const actual = fs.readFileSync(path.join(fixture.directory, fixture.params.archiveName));
   assert.ok(actual.equals(fixture.params.bytes) || actual.equals(other));
-  assert.deepEqual(fs.readdirSync(fixture.directory), ['fixture.jsonl.deleted']);
+  assertPrivateRetainedStages(fixture, [fixture.params.bytes, other]);
 });
 
 test('unsupported native no-replace fails closed and retains canonical input', async t => {
@@ -150,4 +161,26 @@ test('unsupported native no-replace fails closed and retains canonical input', a
   await assert.rejects(fixture.publish(fixture.params), { code: 'ENOSYS' });
   assert.deepEqual(fs.readdirSync(fixture.directory), []);
   assert.equal(fixture.params.bytes.toString(), 'canonical archive fixture\n');
+});
+
+test('uncertain non-collision cleanup remains an error rather than a false archive success', async t => {
+  const fixture = runtime(t, { stage: stage => ({
+    receipt: stage.receipt,
+    assertCurrent: stage.assertCurrent.bind(stage),
+    cleanup: async () => { await stage.cleanup(); return { resources: 'closed', status: 'preserved' }; },
+    publish: async () => { throw Object.assign(Error('uncertain fixture'), { code: 'EIO' }); },
+  }) });
+  await assert.rejects(fixture.publish(fixture.params), { code: 'EIO' });
+  assert.equal(fs.existsSync(path.join(fixture.directory, fixture.params.archiveName)), false);
+});
+
+test('signed setup embeds every exact adapter and boundary helper', () => {
+  const setup = fs.readFileSync(new URL('../../post-setup.sh', import.meta.url), 'utf8');
+  assert.equal(setup, fs.readFileSync(new URL('../../android/app/src/main/assets/post-setup.sh', import.meta.url), 'utf8'));
+  for (const [name, tag] of [['android-private-boundary.mjs', 'OA_ARCHIVE_BOUNDARY_MJS'], ['archive-publication-fallback.mjs', 'OA_ARCHIVE_FALLBACK_MJS'], ['androclaw-archive-patch.mjs', 'OA_ARCHIVE_PATCH_MJS'], ['openclaw-patch-hardlink.sh', 'OPENCLAW_HARDLINK_SH']]) {
+    const start = setup.indexOf(`<< '${tag}'\n`) + `<< '${tag}'\n`.length;
+    const end = setup.indexOf(`\n${tag}`, start);
+    assert.ok(start >= tag.length && end > start);
+    assert.equal(setup.slice(start, end) + '\n', fs.readFileSync(new URL(`../../platforms/openclaw/patches/${name}`, import.meta.url), 'utf8'));
+  }
 });
