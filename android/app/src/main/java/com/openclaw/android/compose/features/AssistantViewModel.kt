@@ -17,6 +17,7 @@ import com.openclaw.android.compose.data.LegacyUiImporter
 import com.openclaw.android.compose.data.NativeUiStore
 import com.openclaw.android.compose.data.adoptHistory
 import com.openclaw.android.compose.data.array
+import com.openclaw.android.compose.data.insertCapability
 import com.openclaw.android.compose.data.json
 import com.openclaw.android.compose.data.obj
 import com.openclaw.android.compose.data.objectOrEmpty
@@ -216,6 +217,20 @@ internal class AssistantViewModel(
     }
 
     fun refreshApprovals() = approvals.refresh()
+
+    fun addCapability(expectedSession: String, insertion: String): Boolean {
+        if (state.value.selected != expectedSession || gateway.state.value.status != "ready" ||
+            capabilityOwner != "${gateway.state.value.epoch}:$expectedSession" ||
+            state.value.capabilities?.entries?.none { it.insertion == insertion } != false
+        ) return false
+        return try {
+            updateText(insertCapability(state.value.draft.text, insertion))
+            true
+        } catch (_: IllegalArgumentException) {
+            mutableState.update { it.copy(error = "Shorten your draft before adding a command or tool request.") }
+            false
+        }
+    }
 
     fun loadCapabilities() {
         if (gateway.state.value.status != "ready") return

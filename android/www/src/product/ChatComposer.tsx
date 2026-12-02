@@ -73,9 +73,13 @@ export function ChatComposer(props: Props) {
   const showCapabilities = !locked && (browseCapabilities || (query !== null && dismissedQuery !== props.draft.text))
   function closeCapabilities() { setBrowseCapabilities(false); setDismissedQuery(props.draft.text); input.current?.focus() }
   function chooseCapability(insertion: string) {
-    props.change(draft => ({ ...draft, text: insertCapability(draft.text, insertion) }))
-    closeCapabilities()
-    input.current?.focus()
+    try {
+      props.change(draft => ({ ...draft, text: insertCapability(draft.text, insertion) }))
+      closeCapabilities()
+      input.current?.focus()
+    } catch {
+      setError('Shorten your draft before adding a command or tool request.')
+    }
   }
   return <>
     {showCapabilities && <SlashCommandPicker ref={slashPicker} sessionKey={props.sessionKey} query={query ?? ''}

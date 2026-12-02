@@ -56,7 +56,6 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.openclaw.android.compose.data.insertCapability
 import com.openclaw.android.compose.data.slashQuery
 import com.openclaw.android.compose.data.messageText
 import com.openclaw.android.compose.data.obj
@@ -81,8 +80,7 @@ internal fun AssistantScreen(
         dismissedQuery = state.draft.text
     }
     fun chooseCapability(insertion: String) {
-        model.updateText(insertCapability(state.draft.text, insertion))
-        closeCapabilities()
+        if (model.addCapability(state.selected, insertion)) closeCapabilities()
     }
     val list = rememberLazyListState()
     if (!state.initialized) {

@@ -29,7 +29,9 @@ internal fun slashQuery(draft: String): String? = Regex("^/([^\\s/]*)$").matchEn
 
 internal fun insertCapability(draft: String, insertion: String): String {
     val remainder = if (draft.startsWith('/')) draft.replaceFirst(Regex("^/\\S*\\s?"), "") else draft
-    return "${insertion.trimEnd()} $remainder"
+    val result = "${insertion.trimEnd()} $remainder"
+    require(result.length <= DraftCodec.MAX_TEXT)
+    return result
 }
 
 /** Read-only catalogs from the installed engine. No local alias generation or tool invocation. */
@@ -111,7 +113,7 @@ internal fun normalizeChatCapabilities(
     tools.records("groups").asSequence()
         .flatMap { group -> group.records("tools").asSequence().map { group to it } }
         .take(RECORD_LIMIT).forEach toolLoop@{ (group, tool) ->
-            val id = tool.text("id").take(NAME_LIMIT)
+            val id = tool.text("id")
             if (!Regex("^[a-zA-Z0-9_.:-]{1,200}$").matches(id)) return@toolLoop
             val denied = tool.bool("deniedBySession")
             val origin = tool.text("pluginId").ifEmpty { tool.text("mcpServer") }.ifEmpty { group.text("label") }.take(NAME_LIMIT)

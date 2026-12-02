@@ -26,7 +26,9 @@ export function capabilityAgent(sessionKey: string): string | undefined {
 /** Selecting a suggestion edits the draft only. It never invokes a tool or sends a message. */
 export function insertCapability(draft: string, insertion: string): string {
   const remainder = draft.startsWith('/') ? draft.replace(/^\/\S*\s?/, '') : draft
-  return `${insertion.trimEnd()} ${remainder}`
+  const result = `${insertion.trimEnd()} ${remainder}`
+  if (result.length > 100_000) throw new Error('Shorten your draft before adding a command or tool request.')
+  return result
 }
 
 export function slashQuery(draft: string): string | null {
@@ -66,7 +68,7 @@ export function normalizeChatCapabilities(
     if (toolCount >= 500) break
     for (const tool of array(group.tools)) {
       if (toolCount++ >= 500) break
-      const id = text(tool.id, 200)
+      const id = text(tool.id, 201)
       if (/\s/.test(id) || !/^[a-zA-Z0-9_.:-]{1,200}$/.test(id)) continue
       const denied = tool.deniedBySession === true
       const origin = text(tool.pluginId, 200) || text(tool.mcpServer, 200) || text(group.label, 200)

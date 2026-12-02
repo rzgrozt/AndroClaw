@@ -12,7 +12,7 @@ test('slash discovery follows canonical aliases, scope and source without invent
 });
 
 test('tools retain session policy and plugin provenance; choosing never invokes a tool', () => {
-  const entries = normalizeChatCapabilities({}, { groups: [{ label: 'Plugin tools', tools: [{ id: 'calendar.lookup', label: 'Calendar', pluginId: 'calendar', description: 'Find an event' }, { id: 'exec', deniedBySession: true }, { id: 'bad"\nname' }, { id: 'exec\n' }] }] }, {}, { plugins: [{ id: 'calendar', name: 'Calendar plugin', state: 'needs-setup' }] }, true);
+  const entries = normalizeChatCapabilities({}, { groups: [{ label: 'Plugin tools', tools: [{ id: 'calendar.lookup', label: 'Calendar', pluginId: 'calendar', description: 'Find an event' }, { id: 'exec', deniedBySession: true }, { id: 'bad"\nname' }, { id: 'exec\n' }, { id: 'a'.repeat(201) }] }] }, {}, { plugins: [{ id: 'calendar', name: 'Calendar plugin', state: 'needs-setup' }] }, true);
   assert.match(entries[0].detail, /calendar.*Available to this conversation/);
   assert.equal(entries[0].insertion, 'Use the "calendar.lookup" tool to');
   assert.equal(entries.find(entry => entry.label === 'exec').insertion, undefined);
@@ -24,6 +24,7 @@ test('inserting a capability preserves existing text and arguments, with no auto
   assert.equal(insertCapability('/rese', '/research_2'), '/research_2 ');
   assert.equal(insertCapability('/rese compare sources', '/research_2'), '/research_2 compare sources');
   assert.equal(insertCapability('find tomorrow’s meeting', 'Use the "calendar.lookup" tool to'), 'Use the "calendar.lookup" tool to find tomorrow’s meeting');
+  assert.throws(() => insertCapability('x'.repeat(100_000), '/help'), /Shorten/);
   assert.equal(slashQuery('/'), ''); assert.equal(slashQuery('/re'), 're');
   for (const draft of ['hello /', '/research topic', '//', ' /', '/re\n']) assert.equal(slashQuery(draft), null);
 });
