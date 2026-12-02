@@ -37,6 +37,26 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Select relevant frontend checks
+        id: changes
+        env:
+          BASE_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
+        run: |
+          node --input-type=module <<'JS'
+          import { execFileSync } from 'node:child_process';
+          import { appendFileSync } from 'node:fs';
+          const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
+          let base = process.env.BASE_SHA;
+          if (!base || /^0+$/.test(base)) base = git('rev-parse', 'HEAD^');
+          try { git('cat-file', '-e', `${base}^{commit}`); }
+          catch { git('fetch', '--no-tags', '--depth=1', 'origin', base); }
+          const files = git('diff', '--name-only', base, 'HEAD').split('\n');
+          const frontend = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch' || files.some(file =>
+            file.startsWith('android/www/') || file === 'tests/androclaw/run-ui-preview.mjs' || file === '.github/workflows/android-build.yml');
+          appendFileSync(process.env.GITHUB_OUTPUT, `frontend=${frontend}\n`);
+          JS
       - uses: actions/setup-node@v4
         with:
           node-version: '24.21.0'
@@ -45,6 +65,7 @@ jobs:
       - run: npm ci
         working-directory: android/www
       - run: npm run lint
+        if: steps.changes.outputs.frontend == 'true'
         working-directory: android/www
       - name: Validate device-test entry points
         run: |
@@ -53,16 +74,20 @@ jobs:
       - name: Run all product protocol, boundary, installation, and backup tests
         run: node --test tests/androclaw/*.test.mjs tests/androclaw/*.test.cjs
       - run: npm run build
+        if: steps.changes.outputs.frontend == 'true'
         working-directory: android/www
       - name: Verify development fixtures are absent from production assets
+        if: steps.changes.outputs.frontend == 'true'
         run: |
           if rg -l 'Development fixture does not implement|AndroClaw UI lab|Never replace a native Android bridge' android/www/dist; then
             echo 'Development fixtures must not be bundled into the production UI.' >&2
             exit 1
           fi
       - run: npx playwright install --with-deps chromium
+        if: steps.changes.outputs.frontend == 'true'
         working-directory: android/www
       - name: Exercise isolated Vite previews
+        if: steps.changes.outputs.frontend == 'true'
         run: |
           npm --prefix android/www run dev -- --host 127.0.0.1 > /tmp/androclaw-vite.log 2>&1 &
           preview_pid=$!
@@ -76,6 +101,7 @@ jobs:
         if: always()
         with:
           name: ui-preview-evidence
+          if-no-files-found: ignore
           path: |
             artifacts/qa/ui-preview.json
             artifacts/qa/showcase-*.png
