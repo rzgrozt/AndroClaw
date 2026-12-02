@@ -16,7 +16,7 @@ on:
       device_suite:
         description: UI refactor acceptance or existing runtime/backup acceptance
         type: choice
-        options: [ui, runtime]
+        options: [ui, runtime, native]
         default: ui
 
 permissions:
@@ -33,11 +33,17 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '24.21.0'
           cache: npm
           cache-dependency-path: android/www/package-lock.json
+      - name: Verify frozen native design reference
+        run: |
+          node scripts/compose-reference.mjs
+          node scripts/generate-compose-design.mjs --check
       - run: npm ci
         working-directory: android/www
       - run: npm run lint
@@ -105,9 +111,28 @@ jobs:
           restore-keys: gradle-${{ runner.os }}-
       - run: npm ci
         working-directory: android/www
-      - name: Check Kotlin, run full native suite, build APK
-        run: ./gradlew --no-daemon detekt ktlintCheck testDebugUnitTest assembleDebug
+      - name: Check Kotlin formatting
+        id: formatting
+        run: ./gradlew --no-daemon ktlintCheck
         working-directory: android
+      - name: Check Kotlin rules
+        if: ${{ !cancelled() }}
+        run: ./gradlew --no-daemon detekt
+        working-directory: android
+      - name: Run full native suite and build APKs
+        if: ${{ !cancelled() }}
+        run: ./gradlew --no-daemon testDebugUnitTest assembleDebug assembleDebugAndroidTest
+        working-directory: android
+      - name: Save a formatting patch when needed
+        if: failure() && steps.formatting.outcome == 'failure'
+        run: |
+          android/gradlew -p android --no-daemon ktlintFormat
+          git diff > /tmp/androclaw-formatting.patch
+      - uses: actions/upload-artifact@v4
+        if: failure() && steps.formatting.outcome == 'failure'
+        with:
+          name: kotlin-formatting-patch
+          path: /tmp/androclaw-formatting.patch
       - name: Summarize native results
         if: always()
         run: |
@@ -139,9 +164,59 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AndroClaw-native-tests
+          retention-days: 14
+          path: android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          if-no-files-found: error
+
+  native-components:
+    name: Native controls on API ${{ matrix.api }}
+    if: github.event_name == 'workflow_dispatch' && inputs.device_tests && inputs.device_suite == 'native'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [24, 30, 31, 36]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: AndroClaw-debug
+          path: artifacts/apk
+      - uses: actions/download-artifact@v4
+        with:
+          name: AndroClaw-native-tests
+          path: artifacts/tests
+      - name: Enable hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Exercise native controls without a WebView or engine
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7_pro
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: false
+          script: bash tests/androclaw/ci-native-components.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-components-api-${{ matrix.api }}
+          path: artifacts/qa/native/
+          retention-days: 14
+
   device:
     name: Android clean install and integration
-    if: github.event_name == 'workflow_dispatch' && inputs.device_tests
+    if: github.event_name == 'workflow_dispatch' && inputs.device_tests && inputs.device_suite != 'native'
     needs: verify
     runs-on: ubuntu-24.04
     timeout-minutes: 60

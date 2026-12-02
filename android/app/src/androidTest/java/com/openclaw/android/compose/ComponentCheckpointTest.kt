@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertFalse
@@ -37,10 +38,22 @@ class ComponentCheckpointTest {
             .performScrollTo()
             .performClick()
             .assertIsOn()
+        compose.onNodeWithContentDescription("Example field").performScrollTo().performTextInput("Keep this draft")
         compose.onNodeWithText("Open sheet").performScrollTo().performClick()
         compose.onNodeWithText("A considered overlay").assertIsDisplayed()
         pressBack()
         compose.waitUntil(5000) { compose.onAllNodesWithText("A considered overlay").fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithText("A considered overlay").assertDoesNotExist()
+        compose.onNodeWithText("Keep this draft").assertExists()
+    }
+
+    @Test fun sheetCloseStaysReachableInLandscape() {
+        compose.runOnUiThread {
+            compose.activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        }
+        compose.waitForIdle()
+        compose.onNodeWithText("Open sheet").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Close A considered overlay").assertIsDisplayed().performClick()
         compose.onNodeWithText("A considered overlay").assertDoesNotExist()
     }
 
