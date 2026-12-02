@@ -29,7 +29,8 @@ The last corrected cloud Android run was canceled at the user's request. These i
 
 ## Separate runtime/platform work
 
-- [ ] Investigate the engine's committed-deletion/pending SQLite transcript-export error without weakening storage boundaries.
+- [x] Identify the unadapted direct hard-link archive publisher and implement a pinned, app-scoped native no-replace adaptation.
+- [ ] Accept the archive adaptation on Android and verify pending-publication recovery; host tests do not prove device execution.
 - [ ] Accept a complete encrypted backup/export/import/live-engine restore round trip; native flows are implemented but not fully accepted.
 - [ ] Admit engine update/migration/rollback only after compatibility tests. The selected runtime remains OpenClaw 2026.10.2 / Node 24.21.0.
 - [ ] Establish a working local browser executable before claiming agent-browser operation on Android.
@@ -47,7 +48,8 @@ parity is not a gate for this delivery. Main-app work continues on
 
 - [x] Bring the verified canonical chat skill/tool/plugin picker into the main-app track.
 - [ ] Finish supported plugin lifecycle/configuration/authentication integration.
-- [ ] Resolve transcript archive publication on Android without weakening exclusive publication.
+- [x] Implement scoped, exclusive transcript archive publication using the engine's existing native filesystem API.
+- [ ] Complete Android archive/repair acceptance when device checks resume.
 - [ ] Finish encrypted backup/restore and compatibility-aware update/rollback acceptance.
 - [ ] Resolve browser executable availability and document remaining provider/device limitations.
 - [ ] Final signed APK and acceptance documentation.

@@ -72,3 +72,12 @@ node tests/androclaw/run-inputs.mjs
 The integration fixtures require an emulator, adb non-root, the trusted signed APK page, and the exact isolated provider configuration. They create dedicated canonical sessions, exercise the actual app controls, and save JSON results and screenshots under the ignored `artifacts/qa/` directory. They never print Gateway credentials. The input fixture pushes named test files to Downloads, opens the actual Android document picker, checks independent drafts, image rendering, oversize rejection, native dictation cancellation, preferences, and canonical attachment delivery. It does not test real visual understanding or successful speech recognition. Selected evidence belongs in `docs/androclaw/evidence/` and `screenshots/`; scratch captures and logs should stay untracked.
 
 During future engine admission, explicitly verify `sessions.fork` permission behavior. The currently selected engine creates forks without inheriting the source's `permissionMode`. The app sets a fork to `guarded` and sends with `expectedPermissionMode: guarded` before any regenerated inference. The integration fixture verifies a new approval and an actual denied tool result, as well as an unchanged original transcript. Do not remove this guard based solely on a successful fork response.
+
+## Pinned archive publication adapter
+
+The main-app track adds a separate, exact-version archive publication adaptation
+for 2026.10.2 / fs-safe 0.24.2. It preserves no-replace publication and canonical
+SQLite archives. See [ENGINE-ARCHIVE-ADAPTATION.md](ENGINE-ARCHIVE-ADAPTATION.md)
+for source hashes, installation/repair behavior and the distinction between
+Linux fixture tests and deferred Android acceptance. This does not admit the
+newer candidate engine.

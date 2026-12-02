@@ -2319,6 +2319,194 @@ else
     oa_openclaw_install
 fi
 
+# These adapters are bundled in the signed setup asset; do not download replacement code.
+mkdir -p "$OCA_DIR/platforms/openclaw/patches"
+cat > "$OCA_DIR/platforms/openclaw/patches/android-private-boundary.mjs" << 'OA_ARCHIVE_BOUNDARY_MJS'
+export const androidBoundaryHelpers = String.raw`
+/* ANDROCLAW_PRIVATE_BOUNDARY_V1: Android owns the ancestors of app-private storage. */
+function __androclawPrivateBoundary(directory, stat) {
+  try {
+    if (process.env.ANDROCLAW_ANDROID_APP !== '1' || process.env.ANDROID_ROOT !== '/system') return false;
+    const state = process.env.ANDROCLAW_PRIVATE_STATE;
+    if (!state || !/^\/data\/(?:user\/\d+|data)\/com\.androclaw\.android(?:\.debug)?\/files\/home\/\.openclaw$/.test(state)) return false;
+    const fs = process.getBuiltinModule('fs');
+    if (!fs.statSync('/system/bin/app_process').isFile()) return false;
+    const actual = fs.realpathSync.native(state);
+    if (!/^\/data\/(?:user\/\d+|data)\/com\.androclaw\.android(?:\.debug)?\/files\/home\/\.openclaw$/.test(actual)) return false;
+    if (directory !== actual || fs.realpathSync.native(directory) !== actual) return false;
+    const info = fs.lstatSync(actual);
+    return info.isDirectory() && !info.isSymbolicLink() && info.uid === process.getuid() && (info.mode & 0o077) === 0;
+  } catch { return false; }
+}
+function __androclawPidNamespace(read) {
+  try { return read(); } catch (error) {
+    if (!['ENOENT', 'EACCES', 'EPERM'].includes(error?.code)) throw error;
+    const state = process.env.ANDROCLAW_PRIVATE_STATE;
+    if (!state || !__androclawPrivateBoundary(process.getBuiltinModule('fs').realpathSync.native(state))) throw error;
+    return 'android-app:' + process.getuid();
+  }
+}
+`;
+OA_ARCHIVE_BOUNDARY_MJS
+cat > "$OCA_DIR/platforms/openclaw/patches/archive-publication-fallback.mjs" << 'OA_ARCHIVE_FALLBACK_MJS'
+// Inline adaptation for the inspected 2026.10.2 publisher, not a general filesystem override.
+export const archivePublicationFallback = String.raw`
+function __androclawArchiveBoundary(directory) {
+  try {
+    const fs = process.getBuiltinModule('fs');
+    const path = process.getBuiltinModule('path');
+    const state = fs.realpathSync.native(process.env.ANDROCLAW_PRIVATE_STATE || '');
+    if (!__androclawPrivateBoundary(state)) return false;
+    const actual = fs.realpathSync.native(directory);
+    const relative = path.relative(state, actual);
+    return relative !== '' && relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative);
+  } catch { return false; }
+}
+async function __androclawPublishArchive(error, temporary, destination, directory) {
+  if (error?.code !== 'EACCES' || !__androclawArchiveBoundary(directory)) throw error;
+  // The canonical SQLite blob and the original durable temporary remain intact.
+  // NativeStagedFile.publish(overwrite:false) uses renameNoReplace, never a partial copy or overwriting rename.
+  const stage = await __androclawStageArchiveFile({ directory, content: fs.readFileSync(temporary), mode: 0o600 });
+  try {
+    await stage.assertCurrent();
+    const receipt = stage.receipt;
+    const fd = fs.openSync(path.join(receipt.directory.realPath, receipt.temporaryBasename), fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
+    try {
+      const identity = fs.fstatSync(fd, { bigint: true });
+      if (!identity.isFile() || identity.dev !== receipt.identity.dev || identity.ino !== receipt.identity.ino) {
+        throw Object.assign(new Error('Archive staging identity changed'), { code: 'EIO' });
+      }
+      fs.fsyncSync(fd); // Keep the original publisher's strict file-durability requirement.
+    } finally { fs.closeSync(fd); }
+    await stage.publish(path.basename(destination), { overwrite: false });
+  } catch (failure) {
+    // Another publisher can win. The caller must still verify the complete SHA-256 before success.
+    if (failure?.code !== 'EEXIST' && failure?.code !== 'already-exists') throw failure;
+  } finally {
+    const receipt = await stage.cleanup();
+    if (receipt.resources !== 'closed' || receipt.status === 'failed' || receipt.status === 'preserved') {
+      throw Object.assign(new Error('Archive publication cleanup could not be verified'), { code: 'EIO' });
+    }
+  }
+}
+`;
+OA_ARCHIVE_FALLBACK_MJS
+cat > "$OCA_DIR/platforms/openclaw/patches/androclaw-archive-patch.mjs" << 'OA_ARCHIVE_PATCH_MJS'
+#!/usr/bin/env node
+/** Exact-version, preflighted Android adaptation. Run while the engine is stopped. */
+import fs from 'node:fs';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import { androidBoundaryHelpers } from './android-private-boundary.mjs';
+import { archivePublicationFallback } from './archive-publication-fallback.mjs';
+
+const marker = '\n/* ANDROCLAW_ARCHIVE_NOREPLACE_V1 */\n';
+const nativeImport = 'import { stageFileInDirectory as __androclawStageArchiveFile } from "@openclaw/fs-safe/advanced";\n';
+const targetVersion = '2026.10.2';
+const targets = [
+  {
+    file: 'dist/session-accessor.sqlite-archive-artifact-kIblIqSS.mjs',
+    sha256: '5d376a5e6bc0a3fdfad8694578c574c4dbc1f5a51ebe134739627dd24b03a961',
+    replacements: [
+      ['function publishEncodedSessionTranscriptArchive(params) {', 'async function publishEncodedSessionTranscriptArchive(params) {', 1],
+      ['if (!hasErrnoCode(error, "EEXIST")) throw error;\n\t} finally {\n\t\tfs.rmSync(tempPath, { force: true });', 'if (!hasErrnoCode(error, "EEXIST")) await __androclawPublishArchive(error, tempPath, archivePath, archiveDirectory);\n\t} finally {\n\t\tfs.rmSync(tempPath, { force: true });', 1],
+    ],
+    helper: true,
+  },
+  {
+    file: 'dist/config/sessions/session-accessor.sqlite-archive.worker.js',
+    sha256: '08206fe1f346a444301fa65f8634791736fbbabeb03e118010f1c2c0471c964f',
+    replacements: [
+      ['function publishTranscriptArchiveInWorker(plan, env) {', 'async function publishTranscriptArchiveInWorker(plan, env) {', 1],
+      ['archivedPath: publishEncodedSessionTranscriptArchive({', 'archivedPath: await publishEncodedSessionTranscriptArchive({', 1],
+      ['function runPublishWorkerPort(port, plans) {', 'async function runPublishWorkerPort(port, plans) {', 1],
+      ['const results = plans.map((plan) => publishTranscriptArchiveInWorker(plan));', 'const results = await Promise.all(plans.map((plan) => publishTranscriptArchiveInWorker(plan)));', 1],
+      ['results: plans.map((plan) => publishTranscriptArchiveInWorker(plan, env))', 'results: await Promise.all(plans.map((plan) => publishTranscriptArchiveInWorker(plan, env)))', 1],
+      ['\t\trunPublishWorkerPort(parentPort, plans);', '\t\tawait runPublishWorkerPort(parentPort, plans);', 1],
+    ],
+  },
+  {
+    file: 'dist/session-cold-storage-worker-Be-n2wuH.mjs',
+    sha256: '9c8fb305d8a7087ee3aa514daf69c4d8b72827f889b520e74206aee1c53e20a3',
+    replacements: [['\tpublishEncodedSessionTranscriptArchive({', '\tawait publishEncodedSessionTranscriptArchive({', 2]],
+  },
+];
+const digest = value => createHash('sha256').update(value).digest('hex');
+function replaceExact(text, before, after, count) {
+  if (text.split(before).length - 1 !== count) throw new Error('Archive adaptation target drift');
+  return text.replaceAll(before, after);
+}
+
+export function planArchivePatch(root) {
+  const metadata = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  if (metadata.name !== 'openclaw') throw new Error('Not an OpenClaw installation');
+  if (metadata.version !== targetVersion) return [];
+  const require = createRequire(path.join(root, 'package.json'));
+  const advanced = require.resolve('@openclaw/fs-safe/advanced');
+  const safe = JSON.parse(fs.readFileSync(path.join(path.dirname(advanced), '..', 'package.json'), 'utf8'));
+  if (safe.name !== '@openclaw/fs-safe' || safe.version !== '0.24.2') throw new Error('Unverified archive publication dependency');
+  return targets.map(target => {
+    const file = path.join(root, target.file);
+    const stat = fs.lstatSync(file);
+    if (!stat.isFile() || stat.isSymbolicLink()) throw new Error('Archive bundle must be a regular file');
+    const before = fs.readFileSync(file, 'utf8');
+    const patched = before.includes(marker);
+    let original = patched ? before.slice(0, before.indexOf(marker)) : before;
+    if (patched) {
+      if (target.helper) {
+        if (!original.startsWith(nativeImport)) throw new Error('Archive adaptation import drift');
+        original = original.slice(nativeImport.length);
+      }
+      for (const [oldText, newText, count] of [...target.replacements].reverse()) original = replaceExact(original, newText, oldText, count);
+    }
+    if (digest(original) !== target.sha256) throw new Error(`Unverified archive bundle: ${target.file}`);
+    let after = original;
+    for (const [oldText, newText, count] of target.replacements) after = replaceExact(after, oldText, newText, count);
+    after = (target.helper ? nativeImport : '') + after + marker + (target.helper ? androidBoundaryHelpers + archivePublicationFallback : '');
+    return { file, before, after, mode: stat.mode & 0o777 };
+  });
+}
+
+export function applyArchivePatch(root, check = false) {
+  const plans = planArchivePatch(path.resolve(root)); // Validate every bundle before modifying any file.
+  const changed = plans.filter(plan => plan.before !== plan.after);
+  if (!check) {
+    for (const plan of changed) {
+      const temporary = `${plan.file}.androclaw-archive-${process.pid}.tmp`;
+      let fd;
+      try {
+        fd = fs.openSync(temporary, 'wx', plan.mode);
+        fs.writeFileSync(fd, plan.after);
+        fs.fsyncSync(fd);
+        fs.closeSync(fd); fd = undefined;
+        fs.renameSync(temporary, plan.file);
+      } finally {
+        if (fd !== undefined) fs.closeSync(fd);
+        fs.rmSync(temporary, { force: true });
+      }
+    }
+  }
+  return { supported: plans.length > 0, targets: plans.length, changed: changed.length, clean: changed.length === 0 };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  try {
+    const args = process.argv.slice(2);
+    const root = args.find(arg => !arg.startsWith('--'));
+    if (!root) throw new Error('OpenClaw package directory is required');
+    const check = args.includes('--check');
+    const result = applyArchivePatch(root, check);
+    console.log(JSON.stringify({ adaptation: 'archive-noreplace-v1', ...result }));
+    if (check && result.changed) process.exitCode = 2;
+  } catch {
+    console.error('Archive adaptation refused: version, dependency, source or filesystem validation failed. Keep the engine stopped and retry the supported installer.');
+    process.exitCode = 1;
+  }
+}
+OA_ARCHIVE_PATCH_MJS
+
 # Hard links are denied on Android: let OpenClaw copy instead (its data migration and file
 # publication fail otherwise). Same script as platforms/openclaw/patches/openclaw-patch-hardlink.sh
 # (a pre-commit check keeps the two identical); runs after every OpenClaw install, before first use.
@@ -2808,7 +2996,20 @@ else
     fi
     echo "       Hard links are denied on Android, so the data migration of 'openclaw doctor --fix' can fail with EACCES."
 fi
-# (a normal run never fails the caller; --check reports through its exit code)
+# The signed Android app also adapts the pinned publisher that bypasses fs-safe's link-or-copy path.
+# Unlike the legacy advisory patches above, failure here must stop installation/repair.
+if [ "$ONLY_B3" != 1 ] && [ "${ANDROCLAW_ANDROID_APP:-}" = 1 ] && [ "$ocver" = 2026.10.2 ]; then
+    _oa_archive_module="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/androclaw-archive-patch.mjs"
+    if [ ! -s "$_oa_archive_module" ]; then
+        echo "Archive adaptation is missing. Retry the signed app's installation repair." >&2
+        exit 1
+    fi
+    _oa_archive_flags=()
+    [ "$CHECK" != 1 ] || _oa_archive_flags+=(--check)
+    node "$_oa_archive_module" "$OPENCLAW_DIR" "${_oa_archive_flags[@]}" || exit "$?"
+fi
+# Legacy advisory result; critical Android archive validation has already succeeded.
+
 [ "$CHECK" = 1 ] && exit "$rc"
 exit 0
 OPENCLAW_HARDLINK_SH

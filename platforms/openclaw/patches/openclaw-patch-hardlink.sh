@@ -481,6 +481,19 @@ else
     fi
     echo "       Hard links are denied on Android, so the data migration of 'openclaw doctor --fix' can fail with EACCES."
 fi
-# (a normal run never fails the caller; --check reports through its exit code)
+# The signed Android app also adapts the pinned publisher that bypasses fs-safe's link-or-copy path.
+# Unlike the legacy advisory patches above, failure here must stop installation/repair.
+if [ "$ONLY_B3" != 1 ] && [ "${ANDROCLAW_ANDROID_APP:-}" = 1 ] && [ "$ocver" = 2026.10.2 ]; then
+    _oa_archive_module="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/androclaw-archive-patch.mjs"
+    if [ ! -s "$_oa_archive_module" ]; then
+        echo "Archive adaptation is missing. Retry the signed app's installation repair." >&2
+        exit 1
+    fi
+    _oa_archive_flags=()
+    [ "$CHECK" != 1 ] || _oa_archive_flags+=(--check)
+    node "$_oa_archive_module" "$OPENCLAW_DIR" "${_oa_archive_flags[@]}" || exit "$?"
+fi
+# Legacy advisory result; critical Android archive validation has already succeeded.
+
 [ "$CHECK" = 1 ] && exit "$rc"
 exit 0
