@@ -187,3 +187,28 @@ test('signed setup embeds every exact adapter and boundary helper', () => {
     }
   }
 });
+
+
+test('setup repairs a refused package once, then fails closed instead of looping or starting it', () => {
+  const setup = fs.readFileSync(new URL('../../post-setup.sh', import.meta.url), 'utf8');
+  const start = setup.indexOf('_oa_full_patch_ok=true');
+  const end = setup.indexOf('# Installed, patched and checked:', start);
+  assert.ok(start >= 0 && end > start);
+  const flow = setup.slice(start, end);
+  for (const failures of [0, 1, 9]) {
+    const harness = `set -eo pipefail
+      attempts=0; installs=0; OPENCLAW_DIR=/fixture; PLATFORM_NPM_PACKAGE_VERSION=2026.10.2
+      oa_run_hardlink_patch() { attempts=$((attempts + 1)); [ "$attempts" -gt ${failures} ]; }
+      oa_openclaw_incomplete() { return 1; }
+      oa_openclaw_remove() { :; }
+      oa_openclaw_install() { installs=$((installs + 1)); }
+      trap 'echo RESULT:$attempts:$installs' EXIT
+      ${flow}`;
+    if (failures < 2) {
+      const output = execFileSync('bash', ['-c', harness], { encoding: 'utf8' });
+      assert.match(output, failures ? /RESULT:2:1/ : /RESULT:1:0/);
+    } else {
+      assert.throws(() => execFileSync('bash', ['-c', harness], { encoding: 'utf8', stdio: 'pipe' }), error => error.status === 1 && /RESULT:2:1/.test(error.stdout));
+    }
+  }
+});

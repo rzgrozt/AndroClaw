@@ -3022,15 +3022,20 @@ _oa_hl_out="$TMPDIR/oa-hl-patch.out"
 oa_run_hardlink_patch() {
     bash "$OC_HL_GEN" | { tee "$_oa_hl_out" || true; } | sed 's/^/  /'
 }
-oa_run_hardlink_patch
+_oa_full_patch_ok=true
+if ! oa_run_hardlink_patch; then _oa_full_patch_ok=false; fi
 # A package that npm left incomplete (files missing, or OpenClaw does not start) is no finished install:
 # install it once more; if it is still incomplete the run fails (never a "done" with a broken OpenClaw).
-if oa_openclaw_incomplete "$OPENCLAW_DIR" fresh; then
+if [ "$_oa_full_patch_ok" = false ] || oa_openclaw_incomplete "$OPENCLAW_DIR" fresh; then
     echo -e "  ${YELLOW}[WARN]${NC} OpenClaw $PLATFORM_NPM_PACKAGE_VERSION is incomplete after the install (files are missing or it does not start): installing it again"
     oa_openclaw_remove
     OC_CURRENT=""
     oa_openclaw_install
-    oa_run_hardlink_patch
+    if ! oa_run_hardlink_patch; then
+        echo "The supported runtime adaptation could not be applied after repair. Your assistant data was preserved." >&2
+        OA_TOOLS_ERROR=openclaw-incomplete
+        exit 1
+    fi
     if oa_openclaw_incomplete "$OPENCLAW_DIR" fresh; then
         echo -e "  ${RED}✗${NC} OpenClaw $PLATFORM_NPM_PACKAGE_VERSION is still incomplete (files are missing or it does not start). Restart the app to try again."
         OA_TOOLS_ERROR=openclaw-incomplete
