@@ -47,7 +47,8 @@ parity is not a gate for this delivery. Main-app work continues on
 0.2 app, retaining its current React design.
 
 - [x] Bring the verified canonical chat skill/tool/plugin picker into the main-app track.
-- [ ] Finish supported plugin lifecycle/configuration/authentication integration.
+- [x] Add supported plugin discovery, source/capability review, lifecycle operations and scoped credential configuration.
+- [ ] Complete plugin-owned browser authorization where the admitted engine provides a usable account flow; MCP authorization is currently reported as status.
 - [x] Implement scoped, exclusive transcript archive publication using the engine's existing native filesystem API.
 - [ ] Complete Android archive/repair acceptance when device checks resume.
 - [ ] Finish encrypted backup/restore and compatibility-aware update/rollback acceptance.
@@ -57,3 +58,14 @@ parity is not a gate for this delivery. Main-app work continues on
 Android builds and device checks remain explicitly opt-in at the user's request.
 Lightweight protocol/frontend checks stay on GitHub Actions. No local Android
 build/test substitute is run.
+
+### Plugin management checkpoint
+
+The current React app includes Workspace → Plugins and a Settings shortcut.
+[Run 46962942538](https://github.com/rzgrozt/AndroClaw/actions/runs/46962942538)
+passed on `8374a23`: 18 plugin protocol tests, the product suite, lint/build and
+browser journeys including plugin controls at 320px. Registry metadata is
+correctly treated as partial; it never produces a fabricated full-capability
+consent token. See [PLUGINS.md](PLUGINS.md) for policy and credential boundaries.
+Actual registry installation/account authentication and Android acceptance are
+not claimed by these isolated fixtures.

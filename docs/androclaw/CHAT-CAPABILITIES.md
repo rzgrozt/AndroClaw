@@ -33,8 +33,9 @@ an alias from a skill's filename or fabricate `/tool` commands. Channel-specific
 `commands.nativeSkills` settings concern channel registration; toggling those
 does not add this Android picker.
 
-Use **Workspace → Skills** for the existing skill preferences and declared
-dependency installers. Readiness is taken from canonical status. Plugin
+Use **Workspace → Skills** for skill preferences and declared dependency
+installers, and **Workspace → Plugins** for the new [plugin management](PLUGINS.md)
+controls, source review and supported credential fields. Readiness is taken from canonical status. Plugin
 installation, arbitrary plugin configuration and provider/account authorization
 are separate operations; the picker does not install code, enable plugins,
 save credentials or claim that a listed plugin has completed setup.

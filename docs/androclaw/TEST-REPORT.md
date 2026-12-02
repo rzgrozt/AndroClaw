@@ -62,3 +62,23 @@ request. Native startup now refreshes the signed adapter and requires a complete
 compatibility result before Gateway launch; that hook is implemented but not
 claimed device-verified. See [archive adaptation](ENGINE-ARCHIVE-ADAPTATION.md).
 No new APK has been built or released by this checkpoint.
+
+### Plugin management
+
+[Run 46962942538](https://github.com/rzgrozt/AndroClaw/actions/runs/46962942538)
+passed for `8374a23`. It includes 18 plugin protocol tests and the complete
+lightweight frontend/product checks. The browser fixture uses the actual React
+components at 320px to exercise disable/enable, explicit consent, a visible
+missing-credential removal error, key entry/clearing, source-reviewed registry
+installation, consent reset, and confirmed plugin-file removal.
+
+The fixtures reflect the pinned engine's important distinction: registry
+inspection is partial and has no installed-package capability token. They
+verify that installation never forges that token, while activation requires a
+full current review. Other checks cover release identity, policy preservation,
+runtime receipts, scoped secret writes, revision changes, environment/reference
+protection and uncertain outcomes without automatic retries.
+
+No real registry package was downloaded or installed by these browser fixtures,
+and no personal credentials were used. Android jobs were skipped. The current
+source has not yet been packaged into a new signed APK.
