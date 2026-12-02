@@ -85,11 +85,11 @@ try {
   pluginDetails = frame.getByRole('dialog', { name: 'Plugin details', exact: true });
   const installPlugin = pluginDetails.getByRole('button', { name: 'Install reviewed release', exact: true });
   await installPlugin.waitFor(); assert.equal(await installPlugin.isDisabled(), true);
-  await pluginDetails.getByRole('checkbox', { name: 'I reviewed this plugin’s source and all declared capabilities.', exact: true }).check();
+  await pluginDetails.getByRole('checkbox', { name: 'I trust this package source and authorize this selected release; its registry capability summary is partial.', exact: true }).check();
   await installPlugin.click();
   await frame.getByRole('dialog', { name: 'Install this reviewed release?', exact: true }).getByRole('button', { name: 'Install release', exact: true }).click();
   await pluginDetails.getByRole('button', { name: 'Update to reviewed release', exact: true }).waitFor();
-  assert.equal(await pluginDetails.getByRole('checkbox', { name: 'I reviewed this plugin’s source and all declared capabilities.', exact: true }).isChecked(), false);
+  assert.equal(await pluginDetails.getByRole('checkbox', { name: 'I trust this package source and authorize this selected release; its registry capability summary is partial.', exact: true }).isChecked(), false);
   await frame.getByRole('button', { name: 'Close Plugin details', exact: true }).click();
   await frame.getByRole('button', { name: 'On this phone', exact: true }).click();
   const researchPlugin = frame.locator('.plugin-card').filter({ has: frame.getByRole('heading', { name: 'Research fixture', exact: true }) });
@@ -103,6 +103,8 @@ try {
   assert.ok(pluginBounds.scroll <= pluginBounds.width + 1);
   record.checks.push('Plugin management at 320px preserves explicit capability consent, enablement, secret-field clearing, reviewed registry installation and guarded removal through isolated canonical-shaped fixtures');
   await viewport(411);
+  await frame.getByRole('button', { name: 'Files', exact: true }).click();
+  await frame.locator('.workspace-files .setting-row').filter({ hasText: 'outputs' }).click();
 
   await frame.getByRole('button', { name: 'Settings', exact: true }).click();
   await frame.getByRole('button', { name: 'Close settings', exact: true }).click();

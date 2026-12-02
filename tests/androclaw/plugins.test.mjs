@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { capabilityGroups, completeReview, credentialOwned, mutationNotice, PluginActionError, PluginsService } from '../../android/www/src/features/plugins/plugins.service.ts';
+import { capabilityGroups, completeReview, installReviewReady, credentialOwned, mutationNotice, PluginActionError, PluginsService } from '../../android/www/src/features/plugins/plugins.service.ts';
 import { createPluginOperations } from '../../android/www/src/features/plugins/plugins.operations.ts';
 
 const path = ['plugins', 'entries', 'calendar', 'config', 'apiKey'];
@@ -11,6 +11,9 @@ function review(extra = {}) {
     reviewToken: 'fixture-review-token', source: { kind: 'clawhub', packageName: 'publisher/calendar', integrity: 'sha512-fixture-integrity' },
     trust: { disposition: 'clean' }, credentials: [{ path, label: 'Calendar key', status: 'missing' }], ...extra,
   };
+}
+function remoteReview(extra = {}) {
+  return review({ source: { kind: 'clawhub', packageName: 'publisher/calendar' }, reviewToken: undefined, declaredSurfaceStatus: 'partial', catalog: { detail: { selectedRelease: { version: '1.2.3' }, downloadability: { status: 'unknown' } } }, ...extra });
 }
 const applied = (plugin = review().plugin) => ({ ok: true, plugin, restartRequired: false, runtime: { operationId: 'fixture-operation', generation: 2, pluginIds: ['calendar'] } });
 function client(handler) {
@@ -40,16 +43,16 @@ test('revoking an installed plugin remains possible when its capability review i
   assert.equal('acknowledgeCapabilities' in rpc.calls[0].params, false);
 });
 
-test('registry installation pins the inspected release identity and integrity without changing enablement policy', async () => {
+test('registry installation pins the inspected source and release without counterfeit capability consent', async () => {
   const rpc = client(method => method === 'plugins.list' ? { plugins: [] } : applied());
-  await new PluginsService(rpc).install({ source: 'clawhub', packageName: 'publisher/calendar', version: '1.2.3' }, review(), true, false);
-  assert.deepEqual(rpc.calls[1].params, { source: 'clawhub', packageName: 'publisher/calendar', version: '1.2.3', expectedPluginId: 'calendar', expectedIntegrity: 'sha512-fixture-integrity', enable: false, mode: 'install', acknowledgeCapabilities: { reviewToken: 'fixture-review-token' } });
+  await new PluginsService(rpc).install({ source: 'clawhub', packageName: 'publisher/calendar', version: '1.2.3' }, remoteReview(), true, false);
+  assert.deepEqual(rpc.calls[1].params, { source: 'clawhub', packageName: 'publisher/calendar', version: '1.2.3', expectedPluginId: 'calendar', enable: false, mode: 'install' });
   assert.equal(rpc.calls[1].options.timeoutMs, 300000);
 });
 
 test('update mode comes from fresh canonical installed state rather than remote inspection defaults', async () => {
   const rpc = client(method => method === 'plugins.list' ? { plugins: [{ id: 'calendar', installed: true }] } : applied());
-  await new PluginsService(rpc).install({ source: 'clawhub', packageName: 'publisher/calendar', version: '1.2.3' }, review({ plugin: { ...review().plugin, installed: false } }), true, false);
+  await new PluginsService(rpc).install({ source: 'clawhub', packageName: 'publisher/calendar', version: '1.2.3' }, remoteReview({ plugin: { ...review().plugin, installed: false } }), true, false);
   assert.equal(rpc.calls[1].params.mode, 'update');
 });
 
@@ -68,7 +71,7 @@ test('changed release identity, missing consent and blocked trust cannot reach a
 test('package policy acknowledgements are never silently supplied', async () => {
   const rpc = client(method => method === 'plugins.list' ? { plugins: [] } : applied());
   const target = { source: 'clawhub', packageName: 'publisher/calendar', version: '1.2.3' };
-  const inspected = review({ trust: { disposition: 'review-required' } });
+  const inspected = remoteReview({ trust: { disposition: 'review-required' } });
   await assert.rejects(new PluginsService(rpc).install(target, inspected, true, false), /policy findings/);
   assert.equal(rpc.calls.length, 0);
   await new PluginsService(rpc).install(target, inspected, true, true);
@@ -159,4 +162,22 @@ test('operations survive view remounts, prevent duplicates and never retry an un
   assert.equal(await operations.perform('Unknown result', async () => { throw Error('CANARY_NEVER_DISPLAY'); }), false);
   assert.equal(operations.snapshot().error.includes('CANARY_NEVER_DISPLAY'), false);
   assert.match(operations.snapshot().error, /No automatic retry/);
+});
+
+test('partial registry summaries authorize a source-reviewed install but never counterfeit installed capability consent', async () => {
+  const target = { source: 'clawhub', packageName: 'publisher/calendar', version: '1.2.3' };
+  const inspected = remoteReview();
+  assert.equal(completeReview(inspected), false);
+  assert.equal(installReviewReady(target, inspected), true);
+  const rpc = client(method => method === 'plugins.list' ? { plugins: [] } : applied());
+  await new PluginsService(rpc).install(target, inspected, true, false);
+  assert.equal('acknowledgeCapabilities' in rpc.calls[1].params, false);
+  assert.equal(rpc.calls[1].params.version, '1.2.3');
+  assert.equal(installReviewReady(target, remoteReview({ catalog: { detail: { downloadability: { status: 'unavailable' } } } })), false);
+});
+
+test('artifact integrity remains an install precondition when the engine provides it', async () => {
+  const rpc = client(method => method === 'plugins.list' ? { plugins: [] } : applied());
+  await new PluginsService(rpc).install({ source: 'clawhub', packageName: 'publisher/calendar', version: '1.2.3' }, review(), true, false);
+  assert.equal(rpc.calls[1].params.expectedIntegrity, 'sha512-fixture-integrity');
 });

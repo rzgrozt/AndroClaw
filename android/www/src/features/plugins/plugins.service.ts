@@ -34,6 +34,7 @@ export interface PluginReview {
   credentials?: PluginCredential[]
   mcpAuth?: { serverName: string; state: string }[]
   trust?: { disposition: string; reasons?: string[]; pending?: boolean; stale?: boolean }
+  catalog?: { detail?: { selectedRelease?: { version: string }; downloadability?: { status: string; reason?: string } } }
 }
 export type PluginTarget = { pluginId: string } | { source: 'clawhub'; packageName: string; version: string }
 export interface PluginMutationResult {
@@ -54,6 +55,15 @@ export function completeReview(review: PluginReview): boolean {
     (!review.trust || ['clean', 'review-recommended', 'review-required'].includes(review.trust.disposition)) && capabilityGroups.every(key =>
       Array.isArray(review.declared?.[key]) && review.declared[key].length <= 1000 &&
       review.declared[key].every(item => typeof item === 'string' && item.length <= 4000))
+}
+
+export function installReviewReady(target: PluginTarget, review: PluginReview): boolean {
+  if (review?.ok !== true || !review.plugin?.id || review.trust?.pending || review.trust?.stale ||
+    review.trust?.disposition === 'blocked' || review.catalog?.detail?.downloadability?.status === 'unavailable') return false
+  if ('source' in target) return review.source?.kind === 'clawhub' && review.source.packageName === target.packageName &&
+    review.plugin.version === target.version && !!target.version &&
+    (!review.catalog?.detail?.selectedRelease || review.catalog.detail.selectedRelease.version === target.version)
+  return review.source?.kind === 'official-catalog' && review.plugin.id === target.pluginId && completeReview(review)
 }
 
 function reviewed(review: PluginReview, acknowledged: boolean) {
@@ -98,7 +108,7 @@ export class PluginsService {
   }
 
   async install(target: PluginTarget, review: PluginReview, acknowledged: boolean, policyAcknowledged: boolean) {
-    const consent = reviewed(review, acknowledged)
+    if (!acknowledged || !installReviewReady(target, review)) throw new PluginActionError('Review the selected package source, release and reported policy before installing.')
     const registry = 'source' in target && target.source === 'clawhub'
     const official = 'pluginId' in target && review.source?.kind === 'official-catalog' && target.pluginId === review.plugin.id
     if (!official && (!registry || !target.packageName || !target.version ||
@@ -118,7 +128,7 @@ export class PluginsService {
     } : { source: 'official', pluginId: review.plugin.id, pin: true }
     const result = await this.client.request<PluginMutationResult>('plugins.install', {
       ...source, enable: false, mode: installed ? 'update' : 'install',
-      acknowledgeCapabilities: consent,
+      ...(completeReview(review) ? { acknowledgeCapabilities: { reviewToken: review.reviewToken! } } : {}),
       ...(policyAcknowledged ? { acknowledgeInstallPolicyWarning: true } : {}),
     }, { timeoutMs: 300_000 })
     return receipt(result, review.plugin.id)

@@ -23,8 +23,8 @@ export class MockGateway implements AssistantClient {
   private inspectPlugin(id: string, remote = false): PluginReview {
     const plugin = this.plugins.find(item => item.id === id) || { id, name: 'Research fixture', version: '1.0.0', installed: false, enabled: false, state: 'not-installed' }
     return {
-      ok: true, plugin: { ...plugin }, reviewToken: 'fixture-capability-review',
-      source: remote ? { kind: 'clawhub', packageName: 'fixture/research', integrity: 'sha512-fixture-integrity' } : { kind: 'bundled' },
+      ok: true, plugin: { ...plugin }, ...(remote ? { declaredSurfaceStatus: 'partial' as const, catalog: { detail: { selectedRelease: { version: '1.0.0' }, downloadability: { status: 'unknown' } } } } : { reviewToken: 'fixture-capability-review' }),
+      source: remote ? { kind: 'clawhub', packageName: 'fixture/research' } : { kind: 'clawhub', packageName: 'fixture/calendar' },
       trust: { disposition: 'clean' },
       declared: { tools: ['fixture_lookup'], skills: ['fixture-summary'], channels: [], providers: [], mcpServers: [], hooks: [], cliCommands: [], cliBackends: [], contracts: [], dangerousConfigFlags: [] },
       credentials: remote ? [] : [{ path: ['plugins', 'entries', id, 'config', 'apiKey'], label: 'Fixture connection key', status: this.pluginCredential ? 'configured' : 'missing' }],
@@ -82,7 +82,7 @@ export class MockGateway implements AssistantClient {
       const id = method === 'plugins.install' ? 'fixture-research' : String(input.pluginId)
       let plugin = this.plugins.find(item => item.id === id)
       if (method === 'plugins.install') {
-        if (input.packageName !== 'fixture/research' || input.version !== '1.0.0' || input.acknowledgeCapabilities == null) throw new Error('Development fixture requires a reviewed release')
+        if (input.packageName !== 'fixture/research' || input.version !== '1.0.0') throw new Error('Development fixture requires a reviewed release')
         plugin = { id, name: 'Research fixture', description: 'Isolated registry installation fixture', version: '1.0.0', installed: true, enabled: false, removable: true, state: 'disabled' }
         this.plugins = this.plugins.filter(item => item.id !== id).concat(plugin)
       } else if (!plugin) throw new Error('Development fixture plugin missing')

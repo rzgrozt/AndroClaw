@@ -6,7 +6,7 @@ import { useGateway, useResource } from '../../product/hooks'
 import { EmptyState, Segmented } from '../../product/ui/Primitives'
 import { Sheet } from '../../product/ui/Sheet'
 import { pluginOperations } from './plugins.operations'
-import { capabilityGroups, completeReview, credentialOwned, mutationNotice, PluginsService, type Plugin, type PluginCredential, type PluginReview, type PluginSearchEntry, type PluginTarget } from './plugins.service'
+import { capabilityGroups, completeReview, installReviewReady, credentialOwned, mutationNotice, PluginsService, type Plugin, type PluginCredential, type PluginReview, type PluginSearchEntry, type PluginTarget } from './plugins.service'
 
 const service = new PluginsService(gateway)
 const strings = (value: unknown): string[] => Array.isArray(value) ? value.filter(item => typeof item === 'string') : []
@@ -83,6 +83,7 @@ function PluginReviewBody({ review, target, removable }: { review: PluginReview;
   const ready = connection.status === 'ready' && !operation.busy
   const complete = completeReview(review)
   const remote = 'source' in target
+  const installReady = installReviewReady(target, review)
   const installable = remote || (!review.plugin.installed && review.source?.kind === 'official-catalog')
   async function enable() {
     const enabled = !review.plugin.enabled
@@ -90,7 +91,7 @@ function PluginReviewBody({ review, target, removable }: { review: PluginReview;
     await pluginOperations.perform(enabled ? 'Enabling plugin…' : 'Disabling plugin…', async () => mutationNotice(await service.setEnabled(review, enabled, acknowledged)))
   }
   async function install() {
-    if (!await confirmAction({ title: 'Install this reviewed release?', description: 'Plugin code will be downloaded and may run locally under OpenClaw’s existing enablement policy. The reviewed version and integrity will be checked by OpenClaw.', confirmLabel: 'Install release' })) return
+    if (!await confirmAction({ title: 'Install this reviewed release?', description: 'Plugin code will be downloaded and may run locally under OpenClaw’s existing enablement policy. Registry capability summaries are partial. OpenClaw checks the selected package and installation policy.', confirmLabel: 'Install release' })) return
     await pluginOperations.perform('Installing reviewed plugin release…', async () => mutationNotice(await service.install(target, review, acknowledged, policyAcknowledged)))
   }
   async function remove(keepFiles: boolean) {
@@ -109,11 +110,11 @@ function PluginReviewBody({ review, target, removable }: { review: PluginReview;
     })}</div>
     {review.trust?.disposition && <p className="notice">Package review: {review.trust.disposition}{review.trust.pending ? ' · Pending' : ''}{review.trust.stale ? ' · Refresh required' : ''}</p>}
     {strings(review.trust?.reasons).map((reason, index) => <p className="fine-print" key={index}>{reason}</p>)}
-    {!complete && <p className="notice">A complete current capability review is unavailable. Installation and activation remain disabled; refresh to check again.</p>}
-    {complete && <label className="plugin-consent"><input type="checkbox" checked={acknowledged} onChange={event => acknowledge(event.target.checked)} disabled={!ready} /> I reviewed this plugin’s source and all declared capabilities.</label>}
-    {complete && review.trust?.disposition !== undefined && review.trust.disposition !== 'clean' && <label className="plugin-consent"><input type="checkbox" checked={policyAcknowledged} onChange={event => acknowledgePolicy(event.target.checked)} disabled={!ready} /> I reviewed the package policy findings shown above.</label>}
+    {!complete && <p className="notice">A full declared-capability review is unavailable here. Registry summaries are partial; inspect the installed plugin before enabling it. Activating a plugin requires its complete current review.</p>}
+    {(complete || installable && installReady) && <label className="plugin-consent"><input type="checkbox" checked={acknowledged} onChange={event => acknowledge(event.target.checked)} disabled={!ready} /> {complete ? 'I reviewed this plugin’s source and all declared capabilities.' : 'I trust this package source and authorize this selected release; its registry capability summary is partial.'}</label>}
+    {(complete || installable && installReady) && review.trust?.disposition !== undefined && review.trust.disposition !== 'clean' && <label className="plugin-consent"><input type="checkbox" checked={policyAcknowledged} onChange={event => acknowledgePolicy(event.target.checked)} disabled={!ready} /> I reviewed the package policy findings shown above.</label>}
     <div className="button-row">
-      {installable && <button className="primary-button" disabled={!ready || !connection.supported('plugins.install') || !acknowledged || !complete || (!!review.trust?.disposition && review.trust.disposition !== 'clean' && !policyAcknowledged)} onClick={() => void install()}><Download size={15} />{review.plugin.installed ? 'Update to reviewed release' : 'Install reviewed release'}</button>}
+      {installable && <button className="primary-button" disabled={!ready || !connection.supported('plugins.install') || !acknowledged || !installReady || (!!review.trust?.disposition && review.trust.disposition !== 'clean' && !policyAcknowledged)} onClick={() => void install()}><Download size={15} />{review.plugin.installed ? 'Update to reviewed release' : 'Install reviewed release'}</button>}
       {!remote && review.plugin.installed && <button className="primary-button" disabled={!ready || !connection.supported('plugins.setEnabled') || (!review.plugin.enabled && (!acknowledged || !complete))} onClick={() => void enable()}>{review.plugin.enabled ? 'Disable plugin' : 'Enable plugin'}</button>}
       {!remote && review.plugin.installed && removable && <>
         <button className="text-button" disabled={!ready || !connection.supported('plugins.uninstall')} onClick={() => void remove(true)}>Remove registration</button>
