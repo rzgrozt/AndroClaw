@@ -1,0 +1,121 @@
+{
+  "engine": "2026.10.2",
+  "effective": true,
+  "commands": {
+    "commands": [
+      {
+        "name": "research_2",
+        "textAliases": [
+          "/research_2"
+        ],
+        "scope": "both",
+        "source": "skill",
+        "skillDisplayName": "Research",
+        "skillModelVisible": false,
+        "description": "Compare sources",
+        "acceptsArgs": true
+      },
+      {
+        "name": "calendar",
+        "textAliases": [
+          "/calendar"
+        ],
+        "scope": "both",
+        "source": "plugin",
+        "description": "Calendar command"
+      }
+    ]
+  },
+  "tools": {
+    "groups": [
+      {
+        "label": "Plugin tools",
+        "source": "plugin",
+        "tools": [
+          {
+            "id": "calendar.lookup",
+            "label": "Calendar",
+            "description": "Find events",
+            "pluginId": "calendar"
+          },
+          {
+            "id": "exec",
+            "deniedBySession": true
+          }
+        ]
+      }
+    ]
+  },
+  "skills": {
+    "skills": [
+      {
+        "name": "Research"
+      },
+      {
+        "name": "Local helper",
+        "eligible": false,
+        "missing": {
+          "bins": [
+            "helper"
+          ]
+        }
+      }
+    ]
+  },
+  "plugins": {
+    "plugins": [
+      {
+        "id": "calendar",
+        "name": "Calendar plugin",
+        "state": "needs-setup"
+      }
+    ]
+  },
+  "expected": [
+    {
+      "id": "command:/research_2",
+      "kind": "skill",
+      "label": "/research_2",
+      "description": "Compare sources",
+      "detail": "Research \u00b7 Skill",
+      "insertion": "/research_2"
+    },
+    {
+      "id": "command:/calendar",
+      "kind": "plugin",
+      "label": "/calendar",
+      "description": "Calendar command",
+      "detail": "Plugin command",
+      "insertion": "/calendar"
+    },
+    {
+      "id": "tool:calendar.lookup",
+      "kind": "tool",
+      "label": "Calendar",
+      "description": "Find events",
+      "detail": "calendar.lookup \u00b7 calendar \u00b7 Available to this conversation",
+      "insertion": "Use the \"calendar.lookup\" tool to"
+    },
+    {
+      "id": "tool:exec",
+      "kind": "tool",
+      "label": "exec",
+      "description": "",
+      "detail": "exec \u00b7 Plugin tools \u00b7 Blocked for this conversation"
+    },
+    {
+      "id": "skill:Local helper",
+      "kind": "skill",
+      "label": "Local helper",
+      "description": "",
+      "detail": "Needs: helper"
+    },
+    {
+      "id": "plugin:calendar",
+      "kind": "plugin",
+      "label": "Calendar plugin",
+      "description": "",
+      "detail": "calendar \u00b7 needs-setup \u00b7 Commands and tools appear separately"
+    }
+  ]
+}

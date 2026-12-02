@@ -9,10 +9,14 @@ on:
     paths: ['android/**', 'scripts/**', 'platforms/**', 'post-setup.sh', 'tests/**', '.github/workflows/android-build.yml']
   workflow_dispatch:
     inputs:
+      android_checks:
+        description: Explicitly opt in to Android builds and native tests
+        type: boolean
+        default: false
       device_tests:
         description: Run clean-install and integration tests on a GitHub-hosted Android emulator
         type: boolean
-        default: true
+        default: false
       device_suite:
         description: UI refactor acceptance or existing runtime/backup acceptance
         type: choice
@@ -23,7 +27,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
@@ -78,6 +82,7 @@ jobs:
           retention-days: 14
 
   verify:
+    if: github.event_name == 'workflow_dispatch' && (inputs.android_checks || inputs.device_tests)
     name: Native regression and debug APK
     needs: preview
     runs-on: ubuntu-24.04

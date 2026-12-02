@@ -323,6 +323,8 @@ export function Assistant() {
             </div>
           )}
           <ChatComposer
+            key={selected}
+            sessionKey={selected}
             draft={draft}
             change={(update) => updateDraft(selected, update)}
             busy={busy}

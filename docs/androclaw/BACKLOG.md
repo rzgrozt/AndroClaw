@@ -36,3 +36,22 @@ The last corrected cloud Android run was canceled at the user's request. These i
 - [ ] Admit additional binary transfer or plugin-owned configuration/authentication UIs only through supported contracts.
 
 See [capability boundaries](UI-CAPABILITIES.md), [backup design](BACKUP-DESIGN.md) and [engine maintenance](MAINTENANCE.md). The earlier milestone checkboxes, task-specific execution preferences and percentage estimates are retained only in the [historical backlog](history/BACKLOG-2026-11.md).
+
+## Main-app delivery track (2026-12-02)
+
+The user explicitly deferred the Compose UI migration to a separate task. It is
+preserved on `codex/compose-native-parity` in `/home/ruzgar/AndroClaw`; native UI
+parity is not a gate for this delivery. Main-app work continues on
+`codex/main-app-completion` in `/home/ruzgar/AndroClaw-main` from the published
+0.2 app, retaining its current React design.
+
+- [x] Bring the verified canonical chat skill/tool/plugin picker into the main-app track.
+- [ ] Finish supported plugin lifecycle/configuration/authentication integration.
+- [ ] Resolve transcript archive publication on Android without weakening exclusive publication.
+- [ ] Finish encrypted backup/restore and compatibility-aware update/rollback acceptance.
+- [ ] Resolve browser executable availability and document remaining provider/device limitations.
+- [ ] Final signed APK and acceptance documentation.
+
+Android builds and device checks remain explicitly opt-in at the user's request.
+Lightweight protocol/frontend checks stay on GitHub Actions. No local Android
+build/test substitute is run.
