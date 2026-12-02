@@ -7,6 +7,8 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.openclaw.android.compose.data.AssistantService
+import com.openclaw.android.compose.data.ChatCapabilities
+import com.openclaw.android.compose.data.ChatCapabilityService
 import com.openclaw.android.compose.data.ApprovalRepository
 import com.openclaw.android.compose.data.Conversation
 import com.openclaw.android.compose.data.Draft
@@ -53,6 +55,8 @@ internal data class AssistantUiState(
     val draftNotice: String = "",
     val approvals: List<JsonObject> = emptyList(),
     val approvalError: String = "",
+    val capabilities: ChatCapabilities? = null,
+    val capabilitiesLoading: Boolean = false,
 )
 
 /** Presentation survives tab changes and recreation; the engine remains the transcript owner. */
@@ -65,6 +69,10 @@ internal class AssistantViewModel(
     private var drafts: DraftRepository? = null
     private val gateway = LoopbackGatewayClient(viewModelScope, storage, ::credentials)
     private val service = AssistantService(gateway)
+    private val capabilityService = ChatCapabilityService(gateway)
+    private var capabilityJob: Job? = null
+    private var capabilityOwner = ""
+    private var capabilityGeneration = 0L
     private val approvals = ApprovalRepository(gateway, viewModelScope)
     private var sessionJob: Job? = null
     private var initialization: Job? = null
@@ -209,6 +217,29 @@ internal class AssistantViewModel(
 
     fun refreshApprovals() = approvals.refresh()
 
+    fun loadCapabilities() {
+        if (gateway.state.value.status != "ready") return
+        val key = state.value.selected
+        val owner = "${gateway.state.value.epoch}:$key"
+        if (capabilityOwner == owner && capabilityJob?.isActive == true) return
+        capabilityJob?.cancel()
+        capabilityOwner = owner
+        val generation = ++capabilityGeneration
+        mutableState.update { it.copy(capabilities = null, capabilitiesLoading = true) }
+        capabilityJob = viewModelScope.launch {
+            try {
+                val result = capabilityService.load(key)
+                if (generation == capabilityGeneration && capabilityOwner == owner && state.value.selected == key &&
+                    "${gateway.state.value.epoch}:$key" == owner && gateway.state.value.status == "ready"
+                ) {
+                    mutableState.update { it.copy(capabilities = result, capabilitiesLoading = false) }
+                }
+            } finally {
+                if (generation == capabilityGeneration) mutableState.update { it.copy(capabilitiesLoading = false) }
+            }
+        }
+    }
+
     fun resolveApproval(approval: JsonObject, decision: String) = mutate {
         try { approvals.resolve(approval, decision) } catch (cancelled: CancellationException) { throw cancelled } catch (error: Exception) {
             approvals.refresh()
@@ -221,6 +252,9 @@ internal class AssistantViewModel(
         suppliedDraft: Draft? = null,
     ) {
         if (key.length > 2048) return
+        capabilityJob?.cancel()
+        capabilityOwner = ""
+        capabilityGeneration++
         val current = state.value
         drafts?.set(current.selected, current.draft)
         selectedGeneration++
@@ -232,6 +266,8 @@ internal class AssistantViewModel(
                 draft =
                     suppliedDraft ?: drafts?.get(key) ?: Draft(),
                 error = "",
+                capabilities = null,
+                capabilitiesLoading = false,
             )
         }
         viewModelScope.launch(Dispatchers.IO) { storage.put("androclaw.selectedSession", key) }

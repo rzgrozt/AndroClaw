@@ -56,6 +56,8 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openclaw.android.compose.data.insertCapability
+import com.openclaw.android.compose.data.slashQuery
 import com.openclaw.android.compose.data.messageText
 import com.openclaw.android.compose.data.obj
 import com.openclaw.android.compose.data.text
@@ -70,6 +72,18 @@ internal fun AssistantScreen(
     val colors = LocalAndroColors.current
     var historyOpen by remember { mutableStateOf(false) }
     var modelsOpen by remember { mutableStateOf(false) }
+    var capabilitiesBrowse by remember(state.selected) { mutableStateOf(false) }
+    var dismissedQuery by remember(state.selected) { mutableStateOf<String?>(null) }
+    val query = slashQuery(state.draft.text)
+    val capabilitiesOpen = !state.busy && (capabilitiesBrowse || (query != null && dismissedQuery != state.draft.text))
+    fun closeCapabilities() {
+        capabilitiesBrowse = false
+        dismissedQuery = state.draft.text
+    }
+    fun chooseCapability(insertion: String) {
+        model.updateText(insertCapability(state.draft.text, insertion))
+        closeCapabilities()
+    }
     val list = rememberLazyListState()
     if (!state.initialized) {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
@@ -93,6 +107,9 @@ internal fun AssistantScreen(
             .orEmpty()
             .ifEmpty { "AndroClaw" }
     val online = state.connection.status == "ready"
+    LaunchedEffect(capabilitiesOpen, state.selected, state.connection.epoch, state.connection.status) {
+        if (capabilitiesOpen && online) model.loadCapabilities()
+    }
     LaunchedEffect(state.conversation.messages.size, state.conversation.stream) {
         if (!list.isScrollInProgress &&
             list.layoutInfo.visibleItemsInfo
@@ -141,11 +158,12 @@ internal fun AssistantScreen(
             }
             AcIconButton("Plus", "New conversation", model::create, enabled = online && !state.busy)
         }
+        Box(Modifier.weight(1f).fillMaxWidth()) {
         if (state.conversation.messages.isEmpty() && state.conversation.stream.isEmpty() && !state.loading && state.approvals.none { it.obj("request").text("sessionKey") == state.selected }) {
-            EmptyAssistant(Modifier.weight(1f).fillMaxWidth(), model::updateText)
+            EmptyAssistant(Modifier.fillMaxSize(), model::updateText)
         } else {
             LazyColumn(
-                Modifier.weight(1f).fillMaxWidth().padding(horizontal = 20.dp),
+                Modifier.fillMaxSize().padding(horizontal = 20.dp),
                 state = list,
                 verticalArrangement = Arrangement.spacedBy(24.dp),
             ) {
@@ -214,6 +232,18 @@ internal fun AssistantScreen(
                 item(key = "bottom") { Spacer(Modifier.height(18.dp)) }
             }
         }
+        if (capabilitiesOpen) {
+            NativeSlashPicker(
+                capabilities = state.capabilities.takeIf { online },
+                online = online,
+                query = query.orEmpty(),
+                choose = ::chooseCapability,
+                refresh = model::loadCapabilities,
+                close = ::closeCapabilities,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp),
+            )
+        }
+        }
         val error = state.error.ifEmpty { state.conversation.error }.ifEmpty { state.conversation.readError }.ifEmpty { state.connection.error }
         if (error.isNotEmpty()) {
             AcText(
@@ -233,17 +263,28 @@ internal fun AssistantScreen(
         }
         Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp).widthIn(max = 740.dp).fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().glass(26.dp).padding(10.dp)) {
-                ComposerInput(state.selected, state.draft.text, model::updateText, model::send, !state.busy)
+                ComposerInput(state.selected, state.draft.text, { dismissedQuery = null; model.updateText(it) }, {
+                    if (capabilitiesOpen) {
+                        state.capabilities?.entries?.firstOrNull {
+                            it.insertion != null && "${it.label} ${it.description} ${it.detail}".contains(query.orEmpty(), ignoreCase = true)
+                        }?.insertion?.let(::chooseCapability)
+                    } else model.send()
+                }, !state.busy)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    AcIconButton("Search", "Browse skills and tools", {
+                        if (capabilitiesOpen) closeCapabilities() else capabilitiesBrowse = true
+                    }, enabled = !state.busy)
                     AcButton(
                         state.draft.model?.ifEmpty {
                             "Choose model"
                         } ?: "Choose model",
                         { modelsOpen = true },
-                        enabled = !state.busy,
+                        modifier = Modifier.weight(1f),
+                        enabled = online && !state.busy && state.conversation.runId.isEmpty(),
                         icon = "Sparkles",
+                        maxLines = 1,
                     )
-                    Spacer(Modifier.weight(1f))
+                    Spacer(Modifier.width(8.dp))
                     if (state.conversation.runId.isNotEmpty()) {
                         AcIconButton(
                             "Square",
@@ -308,7 +349,9 @@ internal fun AssistantScreen(
             var query by remember { mutableStateOf("") }
             AcField(query, { query = it }, "Search models", placeholder = "Find a model")
             state.models.filter { it.toString().contains(query, ignoreCase = true) }.forEach { item ->
-                val id = item.text("id")
+                val rawId = item.text("id")
+                val provider = item.text("provider")
+                val id = if (provider.isNotEmpty() && !rawId.startsWith("$provider/")) "$provider/$rawId" else rawId
                 AcSettingRow(item.text("name").ifEmpty { id }, item.text("provider"), onClick = {
                     model.model(id)
                     modelsOpen =

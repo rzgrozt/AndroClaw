@@ -71,7 +71,7 @@ export function ChatComposer(props: Props) {
   const locked = props.busy || preparing || nativePreparing || dictating
   const query = slashQuery(props.draft.text)
   const showCapabilities = !locked && (browseCapabilities || (query !== null && dismissedQuery !== props.draft.text))
-  function closeCapabilities() { setBrowseCapabilities(false); setDismissedQuery(props.draft.text) }
+  function closeCapabilities() { setBrowseCapabilities(false); setDismissedQuery(props.draft.text); input.current?.focus() }
   function chooseCapability(insertion: string) {
     props.change(draft => ({ ...draft, text: insertCapability(draft.text, insertion) }))
     closeCapabilities()

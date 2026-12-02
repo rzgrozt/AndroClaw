@@ -4,6 +4,8 @@ import android.os.Build
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
+import androidx.activity.compose.setContent
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -19,6 +21,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
+import com.openclaw.android.compose.data.ChatCapabilities
+import com.openclaw.android.compose.data.ChatCapability
+import com.openclaw.android.compose.design.AndroTheme
+import com.openclaw.android.compose.design.Appearance
+import com.openclaw.android.compose.features.NativeSlashPicker
+import org.junit.Assert.assertEquals
 
 /** Exercises actual native controls. Screenshots are evidence, not an automatic parity approval. */
 class ComponentCheckpointTest {
@@ -63,5 +71,29 @@ class ComponentCheckpointTest {
         val image = checkNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())
         val destination = File(compose.activity.filesDir, "compose-checkpoint-api-${Build.VERSION.SDK_INT}.png")
         destination.outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test fun nativeDiscoverySelectsDraftTextAndLeavesDeniedToolsUnavailable() {
+        var insertion = ""
+        compose.runOnUiThread {
+            compose.activity.setContent {
+                AndroTheme(Appearance()) {
+                    NativeSlashPicker(
+                        ChatCapabilities(listOf(
+                            ChatCapability("tool:calendar.lookup", "tool", "Calendar lookup", "Find events", "Available to this conversation", "Use the \"calendar.lookup\" tool to"),
+                            ChatCapability("tool:exec", "tool", "Run a command", "", "Blocked for this conversation"),
+                        )),
+                        online = true,
+                        query = "",
+                        choose = { insertion = it },
+                        refresh = {},
+                        close = {},
+                    )
+                }
+            }
+        }
+        compose.onNodeWithText("Run a command").performScrollTo().assertHasNoClickAction()
+        compose.onNodeWithText("Calendar lookup").performScrollTo().performClick()
+        compose.runOnIdle { assertEquals("Use the \"calendar.lookup\" tool to", insertion) }
     }
 }

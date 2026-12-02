@@ -36,3 +36,12 @@ The last corrected cloud Android run was canceled at the user's request. These i
 - [ ] Admit additional binary transfer or plugin-owned configuration/authentication UIs only through supported contracts.
 
 See [capability boundaries](UI-CAPABILITIES.md), [backup design](BACKUP-DESIGN.md) and [engine maintenance](MAINTENANCE.md). The earlier milestone checkboxes, task-specific execution preferences and percentage estimates are retained only in the [historical backlog](history/BACKLOG-2026-11.md).
+
+## Native migration and capability discovery (2026-12-02)
+
+- [x] Preserve the existing Compose migration and frozen 0.2 design reference in Git.
+- [x] Implement canonical chat discovery in the current interface and native Compose checkpoint: commands, skills, plugin metadata and session tools. See [CHAT-CAPABILITIES.md](CHAT-CAPABILITIES.md).
+- [ ] Complete the remaining native Assistant controls and port the other destinations, Settings, onboarding and providers before switching production away from React.
+- [ ] Complete managed plugin installation/configuration/authentication surfaces where the admitted engine exposes supported contracts. Chat discovery does not claim plugin lifecycle management.
+- [ ] Run native compilation, JVM and component/device acceptance when Android checks are resumed. These are now explicitly opt-in; no local substitute is run.
+- [ ] Run the existing runtime, backup/update and final signed-candidate acceptance gates.

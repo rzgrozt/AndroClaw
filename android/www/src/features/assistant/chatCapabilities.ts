@@ -30,7 +30,8 @@ export function insertCapability(draft: string, insertion: string): string {
 }
 
 export function slashQuery(draft: string): string | null {
-  return /^\/([^\s/]*)$/.exec(draft)?.[1] ?? null
+  const match = /^\/([^\s/]*)$/.exec(draft)
+  return match?.[0] === draft ? match[1] : null
 }
 
 export function normalizeChatCapabilities(
@@ -45,7 +46,7 @@ export function normalizeChatCapabilities(
   for (const command of array(object(commands).commands)) {
     if (command.scope !== 'text' && command.scope !== 'both') continue
     const aliases = Array.isArray(command.textAliases) ? command.textAliases : []
-    const alias = aliases.find(item => typeof item === 'string' && /^\/[a-zA-Z0-9][a-zA-Z0-9_:-]{0,199}$/.test(item))
+    const alias = aliases.find(item => typeof item === 'string' && !/\s/.test(item) && /^\/[a-zA-Z0-9][a-zA-Z0-9_:-]{0,199}$/.test(item))
     if (typeof alias !== 'string') continue
     const kind = command.source === 'skill' ? 'skill' : command.source === 'plugin' ? 'plugin' : 'command'
     const skillName = text(command.skillDisplayName, 200)
@@ -60,10 +61,13 @@ export function normalizeChatCapabilities(
       insertion: alias,
     })
   }
+  let toolCount = 0
   for (const group of array(object(tools).groups)) {
+    if (toolCount >= 500) break
     for (const tool of array(group.tools)) {
+      if (toolCount++ >= 500) break
       const id = text(tool.id, 200)
-      if (!/^[a-zA-Z0-9_.:-]{1,200}$/.test(id)) continue
+      if (/\s/.test(id) || !/^[a-zA-Z0-9_.:-]{1,200}$/.test(id)) continue
       const denied = tool.deniedBySession === true
       const origin = text(tool.pluginId, 200) || text(tool.mcpServer, 200) || text(group.label, 200)
       entries.push({

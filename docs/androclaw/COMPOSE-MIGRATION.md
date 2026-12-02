@@ -70,3 +70,13 @@ machine. Android workflow jobs now require an explicit manual opt-in. Native
 component instrumentation is prepared for API 24/30/31/36, including editor
 focus, Back dismissal and landscape reachability; these changes are not yet
 claimed to pass. A final candidate still needs the complete acceptance gates.
+
+## Native capability picker
+
+The native Assistant now queries canonical command, skill, plugin and tool
+catalogs when `/` is typed or discovery is opened. It uses the frozen semantic
+colors, controls and glass surface, bounds the visible list and preserves
+unsent text. Session changes cancel discovery and stale results are ignored.
+The web UI and native projection share a pinned-engine fixture; see
+[CHAT-CAPABILITIES.md](CHAT-CAPABILITIES.md). Native execution remains deferred
+under the current validation policy. Production adoption is still gated.

@@ -132,6 +132,7 @@ internal fun AcButton(
     destructive: Boolean = false,
     enabled: Boolean = true,
     icon: String? = null,
+    maxLines: Int = Int.MAX_VALUE,
 ) {
     val colors = LocalAndroColors.current
     val interaction = remember { MutableInteractionSource() }
@@ -181,7 +182,7 @@ internal fun AcButton(
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
         icon?.let { AcIcon(it, size = 16.dp, color = foreground) }
-        AcText(label, size = 12, color = foreground, weight = 600)
+        AcText(label, size = 12, color = foreground, weight = 600, maxLines = maxLines)
     }
 }
 
