@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
-import { Plus, Mic, ArrowUp, Square, X, File } from 'lucide-react'
+import { Plus, Mic, ArrowUp, Square, X, File, Slash } from 'lucide-react'
 import { native } from '../lib/native'
 import { gateway } from '../lib/gateway'
 import { prepareAttachments, type Draft } from '../lib/attachments'
 import { errorText, type Model } from './hooks'
 import { ModelPicker } from '../features/assistant/ModelPicker'
 
+import { SlashCommandPicker, type SlashPickerHandle } from '../features/assistant/SlashCommandPicker'
+import { insertCapability, slashQuery } from '../features/assistant/chatCapabilities'
+
 interface Props {
+  sessionKey: string
   draft: Draft
   change(update: (draft: Draft) => Draft): void
   busy: boolean
@@ -23,6 +27,10 @@ interface Props {
   otherDraftBytes: number
 }
 export function ChatComposer(props: Props) {
+  const slashPicker = useRef<SlashPickerHandle>(null)
+  const [browseCapabilities, setBrowseCapabilities] = useState(false)
+  const [dismissedQuery, setDismissedQuery] = useState<string | null>(null)
+  const [highlightedCapability, setHighlightedCapability] = useState('')
   const picker = useRef<HTMLInputElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
   const [preparing, setPreparing] = useState(false)
@@ -61,7 +69,17 @@ export function ChatComposer(props: Props) {
     } catch (e) { setError(errorText(e)) } finally { setDictating(false) }
   }
   const locked = props.busy || preparing || nativePreparing || dictating
+  const query = slashQuery(props.draft.text)
+  const showCapabilities = !locked && (browseCapabilities || (query !== null && dismissedQuery !== props.draft.text))
+  function closeCapabilities() { setBrowseCapabilities(false); setDismissedQuery(props.draft.text) }
+  function chooseCapability(insertion: string) {
+    props.change(draft => ({ ...draft, text: insertCapability(draft.text, insertion) }))
+    closeCapabilities()
+    input.current?.focus()
+  }
   return <>
+    {showCapabilities && <SlashCommandPicker ref={slashPicker} sessionKey={props.sessionKey} query={query ?? ''}
+      choose={chooseCapability} close={closeCapabilities} highlight={setHighlightedCapability} />}
     {error && <p className="error" role="alert">{error}</p>}
     {(preparing || nativePreparing || dictating) && <p className="fine-print" role="status">{preparing || nativePreparing ? 'Preparing your selected files…' : 'Dictating with your Android speech service…'}</p>}
     <form className="composer glass-chrome" onSubmit={e => { e.preventDefault(); if (!locked) props.send() }}>
@@ -71,10 +89,14 @@ export function ChatComposer(props: Props) {
         <button className="icon-button" type="button" disabled={locked} aria-label={`Remove ${file.fileName}`} onClick={() => props.change(draft => ({ ...draft, attachments: draft.attachments.filter(item => item.id !== file.id) }))}><X size={16} /></button>
       </li>)}</ul>}
       <textarea ref={input} aria-label="Message your assistant" placeholder="Message AndroClaw…" value={props.draft.text} rows={2} maxLength={100_000} disabled={locked}
-        onChange={e => props.change(draft => ({ ...draft, text: e.target.value }))}
-        onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && !locked) { e.preventDefault(); props.send() } }} />
+        aria-expanded={showCapabilities} aria-controls={showCapabilities ? 'assistant-capabilities' : undefined}
+        aria-autocomplete="list" aria-activedescendant={showCapabilities && highlightedCapability ? highlightedCapability : undefined}
+        onChange={e => { setDismissedQuery(null); props.change(draft => ({ ...draft, text: e.target.value })) }}
+        onKeyDown={e => { if (showCapabilities && !e.nativeEvent.isComposing && !e.shiftKey && slashPicker.current?.key(e.key)) { e.preventDefault(); return } if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && !locked) { e.preventDefault(); props.send() } }} />
       <div className="composer-controls">
         <div className="composer-input-actions">
+          <button className="icon-button" type="button" aria-label="Browse skills and tools" aria-expanded={showCapabilities} disabled={locked}
+            onClick={() => { if (showCapabilities) closeCapabilities(); else setBrowseCapabilities(true) }}><Slash size={18} /></button>
           <input ref={picker} type="file" multiple hidden aria-label="Select attachments" onChange={e => { const files = Array.from(e.target.files || []); e.target.value = ''; void attach(files) }} />
           <button className="icon-button" type="button" aria-label="Attach files or photos" disabled={locked} onClick={() => picker.current?.click()}><Plus size={20} /></button>
           <button className="icon-button voice-button" type="button" aria-label="Dictate a message" disabled={locked} onClick={() => void dictate()}><Mic size={19} aria-hidden="true" /></button>

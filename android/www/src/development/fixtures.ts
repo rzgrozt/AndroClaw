@@ -45,7 +45,7 @@ export class MockGateway implements AssistantClient {
     if (gateway.status === 'ready') void approvals.refresh()
   }
   disconnect = () => { gateway.status = 'offline'; window.dispatchEvent(new Event('androclaw:gateway')) }
-  supported = (method: string) => ['sessions.list', 'models.list', 'agents.list', 'agents.create', 'agents.update', 'sessions.create', 'cron.list', 'cron.runs', 'cron.add', 'cron.update', 'cron.remove', 'cron.run', 'models.authStatus', 'sessions.fork', 'sessions.messages.subscribe', 'sessions.messages.unsubscribe', 'agents.files.get', 'agents.files.list', 'agents.workspace.list', 'agents.workspace.get', 'skills.status', 'skills.install', 'last-heartbeat', 'set-heartbeats', 'doctor.memory.status', 'doctor.memory.dreamDiary', 'channels.status', 'browser.request', 'exec.approval.list', 'exec.approval.resolve'].includes(method)
+  supported = (method: string) => ['commands.list', 'tools.effective', 'tools.catalog', 'plugins.list', 'sessions.list', 'models.list', 'agents.list', 'agents.create', 'agents.update', 'sessions.create', 'cron.list', 'cron.runs', 'cron.add', 'cron.update', 'cron.remove', 'cron.run', 'models.authStatus', 'sessions.fork', 'sessions.messages.subscribe', 'sessions.messages.unsubscribe', 'agents.files.get', 'agents.files.list', 'agents.workspace.list', 'agents.workspace.get', 'skills.status', 'skills.install', 'last-heartbeat', 'set-heartbeats', 'doctor.memory.status', 'doctor.memory.dreamDiary', 'channels.status', 'browser.request', 'exec.approval.list', 'exec.approval.resolve'].includes(method)
   async request<T = unknown>(method: string, params: unknown = {}): Promise<T> {
     const input = params as Record<string, unknown>
     if (gateway.status !== 'ready') throw new Error('Development fixture: assistant is offline.')
@@ -83,6 +83,17 @@ export class MockGateway implements AssistantClient {
       'cron.list': { jobs: this.jobs },
       'cron.runs': { entries: this.scenario === 'Scheduled results' ? [{ jobId: 'fixture-job', jobName: 'Morning briefing', ts: Date.now(), status: 'ok', summary: 'Development fixture: your briefing is ready.' }] : [] },
       'exec.approval.list': this.scenario === 'Approval required' ? [{ id: 'fixture-approval', request: { command: 'echo development-fixture', sessionKey }, createdAtMs: Date.now(), expiresAtMs: Date.now() + 300000 }] : [],
+      'commands.list': { commands: [
+        { name: 'help', textAliases: ['/help'], scope: 'both', source: 'native', description: 'Show available commands', acceptsArgs: false },
+        { name: 'research_2', textAliases: ['/research_2'], scope: 'both', source: 'skill', skillDisplayName: 'Research', description: 'Compare sources for a question', acceptsArgs: true },
+        { name: 'calendar', textAliases: ['/calendar'], scope: 'both', source: 'plugin', description: 'Calendar plugin command', acceptsArgs: true },
+      ] },
+      'tools.effective': { groups: [{ label: 'Fixture tools', source: 'plugin', tools: [
+        { id: 'calendar.lookup', label: 'Find a calendar event', description: 'Read-only event lookup', pluginId: 'fixture-calendar' },
+        { id: 'exec', label: 'Run a command', deniedBySession: true, description: 'Blocked in this fixture conversation' },
+      ] }] },
+      'tools.catalog': { groups: [{ label: 'Fixture tools', tools: [{ id: 'calendar.lookup', label: 'Find a calendar event', pluginId: 'fixture-calendar' }] }] },
+      'plugins.list': { plugins: [{ id: 'fixture-calendar', name: 'Calendar plugin', enabled: true, state: 'enabled', description: 'Isolated discovery fixture' }] },
       'health': { ok: true },
     }
     if (method === 'models.authStatus' && this.scenario === 'Provider failure') throw new Error('Development fixture: provider authorization has expired.')

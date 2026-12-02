@@ -32,6 +32,28 @@ try {
     record.previewTimings.primaryNavigationMs.push({ destination, ms: Math.round(performance.now() - beganAt) });
   }
   record.checks.push('All four primary destinations render through the actual application shell');
+  const composer = frame.getByRole('textbox', { name: 'Message your assistant', exact: true });
+  await composer.fill('/');
+  await frame.getByRole('listbox', { name: 'OpenClaw capabilities' }).waitFor();
+  await frame.getByRole('option').filter({ hasText: '/research_2' }).click();
+  assert.equal(await composer.inputValue(), '/research_2 ');
+  await composer.fill('/');
+  await composer.press('Escape');
+  assert.equal(await composer.inputValue(), '/');
+  await frame.getByRole('listbox', { name: 'OpenClaw capabilities' }).waitFor({ state: 'hidden' });
+  await composer.fill('/cal');
+  await frame.getByRole('option').filter({ hasText: '/calendar' }).waitFor();
+  await composer.press('Enter');
+  assert.equal(await composer.inputValue(), '/calendar ');
+  await composer.fill('find tomorrow’s meeting');
+  await frame.getByRole('button', { name: 'Browse skills and tools', exact: true }).click();
+  await frame.getByRole('button', { name: 'Tools', exact: true }).click();
+  assert.equal(await frame.getByRole('option').filter({ hasText: 'Run a command' }).isDisabled(), true);
+  await frame.getByRole('option').filter({ hasText: 'Find a calendar event' }).click();
+  assert.equal(await composer.inputValue(), 'Use the "calendar.lookup" tool to find tomorrow’s meeting');
+  await composer.fill('');
+  record.checks.push('Slash discovery exposes canonical skills and plugin commands, blocks denied tools, supports keyboard selection and preserves drafts without sending');
+
   await frame.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Workspace', exact: true }).click();
   await frame.locator('[data-workspace-browser="scoped"]').waitFor();
   await frame.locator('.workspace-files .setting-row').filter({ hasText: 'outputs' }).click();
