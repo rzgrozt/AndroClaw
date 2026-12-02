@@ -66,3 +66,13 @@ restricted tools and keyboard/pointer behavior. Native JVM and instrumentation
 tests have been added but are **deferred at the user's request**, together with
 Android compilation/device checks. No real-device, personal-provider or newly
 installed-plugin success is claimed by those fixtures.
+
+### Verified checkpoint
+
+[GitHub run 46948579475](https://github.com/rzgrozt/AndroClaw/actions/runs/46948579475)
+passed the lightweight checks for source commit `3223aae`: frozen design
+reference, frontend lint/build, product protocol tests and isolated browser
+journeys, including slash discovery, skill/plugin selection, blocked tools,
+Escape/Enter behavior and preserved draft text. All Android jobs were skipped
+as requested. This is not native compilation, real-engine plugin installation,
+physical-device verification or a new APK release.
