@@ -61,3 +61,12 @@ Required before production adoption:
 8. Build and verify a signed candidate with the existing key. Publishing is separate.
 
 Canceled, missing or incomplete checks must remain unverified. Screenshot existence and a passing build do not establish visual parity.
+
+## Current validation policy (2026-12-02)
+
+At the user's request, Android builds, JVM tests and emulator checks are deferred
+while remaining features are implemented. They are not moved to the local
+machine. Android workflow jobs now require an explicit manual opt-in. Native
+component instrumentation is prepared for API 24/30/31/36, including editor
+focus, Back dismissal and landscape reachability; these changes are not yet
+claimed to pass. A final candidate still needs the complete acceptance gates.
