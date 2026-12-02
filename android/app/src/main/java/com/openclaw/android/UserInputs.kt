@@ -25,7 +25,7 @@ import java.io.IOException
 /** User-initiated Android pickers. No broad file or microphone access is granted to the app. */
 class UserInputs(
     private val activity: MainActivity,
-    private val events: EventBridge,
+    private val events: NativeEventSink,
 ) {
     data class Dictation(
         val status: String,

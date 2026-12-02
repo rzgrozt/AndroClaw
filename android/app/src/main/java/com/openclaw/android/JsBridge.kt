@@ -30,7 +30,7 @@ class JsBridge(
     private val activity: MainActivity,
     private val sessionManager: TerminalSessionManager,
     private val bootstrapManager: BootstrapManager,
-    private val eventBridge: EventBridge,
+    private val eventBridge: NativeEventSink,
 ) {
     private val gson = Gson()
 

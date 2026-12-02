@@ -53,7 +53,7 @@ class MainActivity : AppCompatActivity() {
 
     lateinit var sessionManager: TerminalSessionManager
     lateinit var bootstrapManager: BootstrapManager
-    lateinit var eventBridge: EventBridge
+    lateinit var eventBridge: NativeEventSink
     private lateinit var jsBridge: JsBridge
     private lateinit var assistantBridge: AssistantBridge
     private lateinit var userInputs: UserInputs

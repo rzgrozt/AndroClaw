@@ -12,7 +12,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 class TerminalSessionManager(
     private val activity: MainActivity,
     private val sessionClient: TerminalSessionClient,
-    private val eventBridge: EventBridge,
+    private val eventBridge: NativeEventSink,
     private val isUiThread: () -> Boolean = { Looper.myLooper() == Looper.getMainLooper() },
     private val sessionFactory: SessionFactory = REAL_SESSIONS,
 ) {

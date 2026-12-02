@@ -1,0 +1,54 @@
+package com.openclaw.android.compose
+
+import android.os.Build
+import android.view.View
+import android.view.ViewGroup
+import android.webkit.WebView
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.espresso.Espresso.pressBack
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.assertFalse
+import org.junit.Rule
+import org.junit.Test
+import java.io.File
+
+/** Exercises actual native controls. Screenshots are evidence, not an automatic parity approval. */
+class ComponentCheckpointTest {
+    @get:Rule val compose = createAndroidComposeRule<ComposeCheckpointActivity>()
+
+    @Test fun componentCatalogUsesNativeViewsAndAccessibleControls() {
+        compose.onNodeWithText("AndroClaw components").assertIsDisplayed()
+        compose.runOnUiThread {
+            fun containsWebView(view: View): Boolean =
+                view is WebView ||
+                    view is ViewGroup &&
+                    (0 until view.childCount).any { containsWebView(view.getChildAt(it)) }
+            assertFalse(containsWebView(compose.activity.window.decorView))
+        }
+        compose
+            .onNodeWithContentDescription("Dark appearance")
+            .performScrollTo()
+            .performClick()
+            .assertIsOn()
+        compose.onNodeWithText("Open sheet").performScrollTo().performClick()
+        compose.onNodeWithText("A considered overlay").assertIsDisplayed()
+        pressBack()
+        compose.waitUntil(5000) { compose.onAllNodesWithText("A considered overlay").fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithText("A considered overlay").assertDoesNotExist()
+    }
+
+    @Test fun capturesNativeCheckpointAtActualDeviceDensity() {
+        compose.onNodeWithText("AndroClaw components").assertIsDisplayed()
+        // Compose's PixelCopy window capture requires API 26; UiAutomation supports API 24 too.
+        val image = checkNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())
+        val destination = File(compose.activity.filesDir, "compose-checkpoint-api-${Build.VERSION.SDK_INT}.png")
+        destination.outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+    }
+}

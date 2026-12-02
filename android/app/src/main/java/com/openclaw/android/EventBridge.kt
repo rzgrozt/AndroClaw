@@ -16,14 +16,18 @@ import java.util.concurrent.atomic.AtomicReference
  *     }
  *   };
  */
-class EventBridge(
-    webView: WebView,
-) {
+class EventBridge : NativeEventSink {
+    private val nativeSink: NativeEventSink?
     private val gson = Gson()
 
-    init {
+    constructor(webView: WebView) {
+        nativeSink = null
         // The newest page wins: a recreated Activity builds a new bridge for its new WebView
         current.set(WeakReference(webView))
+    }
+
+    constructor(sink: NativeEventSink) {
+        nativeSink = sink
     }
 
     /**
@@ -33,10 +37,14 @@ class EventBridge(
      * is dropped; state that matters is also kept where the next page can query it.
      * React side listens via: useNativeEvent('type', handler)
      */
-    fun emit(
+    override fun emit(
         type: String,
         data: Any?,
     ) {
+        if (nativeSink != null) {
+            nativeSink.emit(type, data)
+            return
+        }
         val json = gson.toJson(data ?: emptyMap<String, Any>())
         val script = "window.__oc&&window.__oc.emit('$type',$json)"
         val target = current.get()?.get() ?: return

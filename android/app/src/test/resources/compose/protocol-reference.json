@@ -1,0 +1,1002 @@
+{
+  "sdk": "2026.11.10",
+  "seed": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+  "auth": [
+    {
+      "credentials": {
+        "token": "fixture-token"
+      },
+      "stored": null,
+      "retry": false,
+      "expected": {
+        "minProtocol": 3,
+        "maxProtocol": 4,
+        "client": {
+          "id": "openclaw-control-ui",
+          "version": "0.2",
+          "platform": "android",
+          "mode": "webchat",
+          "deviceFamily": "Android"
+        },
+        "role": "operator",
+        "scopes": [
+          "operator.admin",
+          "operator.read",
+          "operator.write",
+          "operator.approvals",
+          "operator.pairing"
+        ],
+        "device": {
+          "id": "21fe31dfa154a261626bf854046fd2271b7bed4b6abe45aa58877ef47f9721b9",
+          "publicKey": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
+          "signature": "LQ6pkzE0qcYBlx5FB6MeDVysZiFjxBkiS-2FCeIK1Hxm1CUzGmS5dGvABDTQ39JG1RcJd-OfepiJ9rS8swrUAw",
+          "signedAt": 1000,
+          "nonce": "fixture-nonce"
+        },
+        "auth": {
+          "token": "fixture-token"
+        },
+        "caps": [
+          "tool-events",
+          "approvals"
+        ]
+      }
+    },
+    {
+      "credentials": {
+        "token": "fixture-token"
+      },
+      "stored": null,
+      "retry": true,
+      "expected": {
+        "minProtocol": 3,
+        "maxProtocol": 4,
+        "client": {
+          "id": "openclaw-control-ui",
+          "version": "0.2",
+          "platform": "android",
+          "mode": "webchat",
+          "deviceFamily": "Android"
+        },
+        "role": "operator",
+        "scopes": [
+          "operator.admin",
+          "operator.read",
+          "operator.write",
+          "operator.approvals",
+          "operator.pairing"
+        ],
+        "device": {
+          "id": "21fe31dfa154a261626bf854046fd2271b7bed4b6abe45aa58877ef47f9721b9",
+          "publicKey": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
+          "signature": "LQ6pkzE0qcYBlx5FB6MeDVysZiFjxBkiS-2FCeIK1Hxm1CUzGmS5dGvABDTQ39JG1RcJd-OfepiJ9rS8swrUAw",
+          "signedAt": 1000,
+          "nonce": "fixture-nonce"
+        },
+        "auth": {
+          "token": "fixture-token"
+        },
+        "caps": [
+          "tool-events",
+          "approvals"
+        ]
+      }
+    },
+    {
+      "credentials": {
+        "token": "fixture-token"
+      },
+      "stored": {
+        "token": "fixture-device-token",
+        "scopes": [
+          "operator.read"
+        ]
+      },
+      "retry": false,
+      "expected": {
+        "minProtocol": 3,
+        "maxProtocol": 4,
+        "client": {
+          "id": "openclaw-control-ui",
+          "version": "0.2",
+          "platform": "android",
+          "mode": "webchat",
+          "deviceFamily": "Android"
+        },
+        "role": "operator",
+        "scopes": [
+          "operator.admin",
+          "operator.read",
+          "operator.write",
+          "operator.approvals",
+          "operator.pairing"
+        ],
+        "device": {
+          "id": "21fe31dfa154a261626bf854046fd2271b7bed4b6abe45aa58877ef47f9721b9",
+          "publicKey": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
+          "signature": "LQ6pkzE0qcYBlx5FB6MeDVysZiFjxBkiS-2FCeIK1Hxm1CUzGmS5dGvABDTQ39JG1RcJd-OfepiJ9rS8swrUAw",
+          "signedAt": 1000,
+          "nonce": "fixture-nonce"
+        },
+        "auth": {
+          "token": "fixture-token"
+        },
+        "caps": [
+          "tool-events",
+          "approvals"
+        ]
+      }
+    },
+    {
+      "credentials": {
+        "token": "fixture-token"
+      },
+      "stored": {
+        "token": "fixture-device-token",
+        "scopes": [
+          "operator.read"
+        ]
+      },
+      "retry": true,
+      "expected": {
+        "minProtocol": 3,
+        "maxProtocol": 4,
+        "client": {
+          "id": "openclaw-control-ui",
+          "version": "0.2",
+          "platform": "android",
+          "mode": "webchat",
+          "deviceFamily": "Android"
+        },
+        "role": "operator",
+        "scopes": [
+          "operator.read"
+        ],
+        "device": {
+          "id": "21fe31dfa154a261626bf854046fd2271b7bed4b6abe45aa58877ef47f9721b9",
+          "publicKey": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
+          "signature": "UK7DLRkzIAtDM3SSBPn9fEbGTLxEVK5PUBKDu-O_h6RTnxg_GJ4Cemhiuxm4wuazvDItxeinnkoRMlEPCEpGDA",
+          "signedAt": 1000,
+          "nonce": "fixture-nonce"
+        },
+        "auth": {
+          "token": "fixture-token",
+          "deviceToken": "fixture-device-token"
+        },
+        "caps": [
+          "tool-events",
+          "approvals"
+        ]
+      }
+    },
+    {
+      "credentials": {
+        "password": "fixture-password"
+      },
+      "stored": null,
+      "retry": false,
+      "expected": {
+        "minProtocol": 3,
+        "maxProtocol": 4,
+        "client": {
+          "id": "openclaw-control-ui",
+          "version": "0.2",
+          "platform": "android",
+          "mode": "webchat",
+          "deviceFamily": "Android"
+        },
+        "role": "operator",
+        "scopes": [
+          "operator.admin",
+          "operator.read",
+          "operator.write",
+          "operator.approvals",
+          "operator.pairing"
+        ],
+        "device": {
+          "id": "21fe31dfa154a261626bf854046fd2271b7bed4b6abe45aa58877ef47f9721b9",
+          "publicKey": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
+          "signature": "XXz77KcweNvEAjEPVufpRReNYhcO4YieoGhWhfIcyMJISb0eDhTZ2MZxWaiVnWt6rqfM8TMzdhWnfd5YMbMfDA",
+          "signedAt": 1000,
+          "nonce": "fixture-nonce"
+        },
+        "auth": {
+          "password": "fixture-password"
+        },
+        "caps": [
+          "tool-events",
+          "approvals"
+        ]
+      }
+    },
+    {
+      "credentials": {
+        "password": "fixture-password"
+      },
+      "stored": null,
+      "retry": true,
+      "expected": {
+        "minProtocol": 3,
+        "maxProtocol": 4,
+        "client": {
+          "id": "openclaw-control-ui",
+          "version": "0.2",
+          "platform": "android",
+          "mode": "webchat",
+          "deviceFamily": "Android"
+        },
+        "role": "operator",
+        "scopes": [
+          "operator.admin",
+          "operator.read",
+          "operator.write",
+          "operator.approvals",
+          "operator.pairing"
+        ],
+        "device": {
+          "id": "21fe31dfa154a261626bf854046fd2271b7bed4b6abe45aa58877ef47f9721b9",
+          "publicKey": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
+          "signature": "XXz77KcweNvEAjEPVufpRReNYhcO4YieoGhWhfIcyMJISb0eDhTZ2MZxWaiVnWt6rqfM8TMzdhWnfd5YMbMfDA",
+          "signedAt": 1000,
+          "nonce": "fixture-nonce"
+        },
+        "auth": {
+          "password": "fixture-password"
+        },
+        "caps": [
+          "tool-events",
+          "approvals"
+        ]
+      }
+    },
+    {
+      "credentials": {
+        "password": "fixture-password"
+      },
+      "stored": {
+        "token": "fixture-device-token",
+        "scopes": [
+          "operator.read"
+        ]
+      },
+      "retry": false,
+      "expected": {
+        "minProtocol": 3,
+        "maxProtocol": 4,
+        "client": {
+          "id": "openclaw-control-ui",
+          "version": "0.2",
+          "platform": "android",
+          "mode": "webchat",
+          "deviceFamily": "Android"
+        },
+        "role": "operator",
+        "scopes": [
+          "operator.admin",
+          "operator.read",
+          "operator.write",
+          "operator.approvals",
+          "operator.pairing"
+        ],
+        "device": {
+          "id": "21fe31dfa154a261626bf854046fd2271b7bed4b6abe45aa58877ef47f9721b9",
+          "publicKey": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
+          "signature": "XXz77KcweNvEAjEPVufpRReNYhcO4YieoGhWhfIcyMJISb0eDhTZ2MZxWaiVnWt6rqfM8TMzdhWnfd5YMbMfDA",
+          "signedAt": 1000,
+          "nonce": "fixture-nonce"
+        },
+        "auth": {
+          "password": "fixture-password"
+        },
+        "caps": [
+          "tool-events",
+          "approvals"
+        ]
+      }
+    },
+    {
+      "credentials": {
+        "password": "fixture-password"
+      },
+      "stored": {
+        "token": "fixture-device-token",
+        "scopes": [
+          "operator.read"
+        ]
+      },
+      "retry": true,
+      "expected": {
+        "minProtocol": 3,
+        "maxProtocol": 4,
+        "client": {
+          "id": "openclaw-control-ui",
+          "version": "0.2",
+          "platform": "android",
+          "mode": "webchat",
+          "deviceFamily": "Android"
+        },
+        "role": "operator",
+        "scopes": [
+          "operator.admin",
+          "operator.read",
+          "operator.write",
+          "operator.approvals",
+          "operator.pairing"
+        ],
+        "device": {
+          "id": "21fe31dfa154a261626bf854046fd2271b7bed4b6abe45aa58877ef47f9721b9",
+          "publicKey": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
+          "signature": "XXz77KcweNvEAjEPVufpRReNYhcO4YieoGhWhfIcyMJISb0eDhTZ2MZxWaiVnWt6rqfM8TMzdhWnfd5YMbMfDA",
+          "signedAt": 1000,
+          "nonce": "fixture-nonce"
+        },
+        "auth": {
+          "password": "fixture-password"
+        },
+        "caps": [
+          "tool-events",
+          "approvals"
+        ]
+      }
+    },
+    {
+      "credentials": {},
+      "stored": null,
+      "retry": false,
+      "expected": {
+        "minProtocol": 3,
+        "maxProtocol": 4,
+        "client": {
+          "id": "openclaw-control-ui",
+          "version": "0.2",
+          "platform": "android",
+          "mode": "webchat",
+          "deviceFamily": "Android"
+        },
+        "role": "operator",
+        "scopes": [
+          "operator.admin",
+          "operator.read",
+          "operator.write",
+          "operator.approvals",
+          "operator.pairing"
+        ],
+        "device": {
+          "id": "21fe31dfa154a261626bf854046fd2271b7bed4b6abe45aa58877ef47f9721b9",
+          "publicKey": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
+          "signature": "XXz77KcweNvEAjEPVufpRReNYhcO4YieoGhWhfIcyMJISb0eDhTZ2MZxWaiVnWt6rqfM8TMzdhWnfd5YMbMfDA",
+          "signedAt": 1000,
+          "nonce": "fixture-nonce"
+        },
+        "auth": {},
+        "caps": [
+          "tool-events",
+          "approvals"
+        ]
+      }
+    },
+    {
+      "credentials": {},
+      "stored": null,
+      "retry": true,
+      "expected": {
+        "minProtocol": 3,
+        "maxProtocol": 4,
+        "client": {
+          "id": "openclaw-control-ui",
+          "version": "0.2",
+          "platform": "android",
+          "mode": "webchat",
+          "deviceFamily": "Android"
+        },
+        "role": "operator",
+        "scopes": [
+          "operator.admin",
+          "operator.read",
+          "operator.write",
+          "operator.approvals",
+          "operator.pairing"
+        ],
+        "device": {
+          "id": "21fe31dfa154a261626bf854046fd2271b7bed4b6abe45aa58877ef47f9721b9",
+          "publicKey": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
+          "signature": "XXz77KcweNvEAjEPVufpRReNYhcO4YieoGhWhfIcyMJISb0eDhTZ2MZxWaiVnWt6rqfM8TMzdhWnfd5YMbMfDA",
+          "signedAt": 1000,
+          "nonce": "fixture-nonce"
+        },
+        "auth": {},
+        "caps": [
+          "tool-events",
+          "approvals"
+        ]
+      }
+    },
+    {
+      "credentials": {},
+      "stored": {
+        "token": "fixture-device-token",
+        "scopes": [
+          "operator.read"
+        ]
+      },
+      "retry": false,
+      "expected": {
+        "minProtocol": 3,
+        "maxProtocol": 4,
+        "client": {
+          "id": "openclaw-control-ui",
+          "version": "0.2",
+          "platform": "android",
+          "mode": "webchat",
+          "deviceFamily": "Android"
+        },
+        "role": "operator",
+        "scopes": [
+          "operator.read"
+        ],
+        "device": {
+          "id": "21fe31dfa154a261626bf854046fd2271b7bed4b6abe45aa58877ef47f9721b9",
+          "publicKey": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
+          "signature": "Vh1F8k00SlJK9AAlN6kfPPvBeDkzNCMUt7uKboRjRh7l7S0ofWRXGnlCgVUM8z86_irtDsjz7jB62yhf-Yd3Cg",
+          "signedAt": 1000,
+          "nonce": "fixture-nonce"
+        },
+        "auth": {
+          "deviceToken": "fixture-device-token"
+        },
+        "caps": [
+          "tool-events",
+          "approvals"
+        ]
+      }
+    },
+    {
+      "credentials": {},
+      "stored": {
+        "token": "fixture-device-token",
+        "scopes": [
+          "operator.read"
+        ]
+      },
+      "retry": true,
+      "expected": {
+        "minProtocol": 3,
+        "maxProtocol": 4,
+        "client": {
+          "id": "openclaw-control-ui",
+          "version": "0.2",
+          "platform": "android",
+          "mode": "webchat",
+          "deviceFamily": "Android"
+        },
+        "role": "operator",
+        "scopes": [
+          "operator.read"
+        ],
+        "device": {
+          "id": "21fe31dfa154a261626bf854046fd2271b7bed4b6abe45aa58877ef47f9721b9",
+          "publicKey": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
+          "signature": "Vh1F8k00SlJK9AAlN6kfPPvBeDkzNCMUt7uKboRjRh7l7S0ofWRXGnlCgVUM8z86_irtDsjz7jB62yhf-Yd3Cg",
+          "signedAt": 1000,
+          "nonce": "fixture-nonce"
+        },
+        "auth": {
+          "deviceToken": "fixture-device-token"
+        },
+        "caps": [
+          "tool-events",
+          "approvals"
+        ]
+      }
+    }
+  ],
+  "streams": [
+    [
+      {
+        "input": {
+          "event": "chat",
+          "payload": {
+            "sessionKey": "fixture-session",
+            "runId": "fixture-run",
+            "state": "delta",
+            "deltaText": "unbased"
+          }
+        },
+        "expected": {
+          "event": {
+            "event": "chat",
+            "payload": {
+              "sessionKey": "fixture-session",
+              "runId": "fixture-run",
+              "state": "delta",
+              "deltaText": "unbased"
+            }
+          },
+          "missingBaseline": true
+        }
+      }
+    ],
+    [
+      {
+        "input": {
+          "event": "chat",
+          "payload": {
+            "sessionKey": "fixture-session",
+            "runId": "fixture-run",
+            "state": "delta",
+            "replace": true,
+            "deltaText": "Hello"
+          }
+        },
+        "expected": {
+          "event": {
+            "event": "chat",
+            "payload": {
+              "sessionKey": "fixture-session",
+              "runId": "fixture-run",
+              "state": "delta",
+              "replace": true,
+              "deltaText": "Hello",
+              "message": {
+                "role": "assistant",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Hello"
+                  }
+                ]
+              }
+            }
+          },
+          "missingBaseline": false
+        }
+      },
+      {
+        "input": {
+          "event": "chat",
+          "payload": {
+            "sessionKey": "fixture-session",
+            "runId": "fixture-run",
+            "state": "delta",
+            "deltaText": " world"
+          }
+        },
+        "expected": {
+          "event": {
+            "event": "chat",
+            "payload": {
+              "sessionKey": "fixture-session",
+              "runId": "fixture-run",
+              "state": "delta",
+              "deltaText": " world",
+              "message": {
+                "role": "assistant",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Hello world"
+                  }
+                ]
+              }
+            }
+          },
+          "missingBaseline": false
+        }
+      },
+      {
+        "input": {
+          "event": "chat",
+          "payload": {
+            "sessionKey": "fixture-session",
+            "runId": "fixture-run",
+            "state": "final"
+          }
+        },
+        "expected": {
+          "event": {
+            "event": "chat",
+            "payload": {
+              "sessionKey": "fixture-session",
+              "runId": "fixture-run",
+              "state": "final"
+            }
+          },
+          "missingBaseline": false
+        }
+      },
+      {
+        "input": {
+          "event": "chat",
+          "payload": {
+            "sessionKey": "fixture-session",
+            "runId": "fixture-run",
+            "state": "delta",
+            "deltaText": "late"
+          }
+        },
+        "expected": {
+          "event": {
+            "event": "chat",
+            "payload": {
+              "sessionKey": "fixture-session",
+              "runId": "fixture-run",
+              "state": "delta",
+              "deltaText": "late"
+            }
+          },
+          "missingBaseline": true
+        }
+      }
+    ],
+    [
+      {
+        "input": {
+          "event": "chat",
+          "payload": {
+            "sessionKey": "fixture-session",
+            "runId": "fixture-run",
+            "state": "delta",
+            "message": {
+              "role": "assistant",
+              "content": "A"
+            }
+          }
+        },
+        "expected": {
+          "event": {
+            "event": "chat",
+            "payload": {
+              "sessionKey": "fixture-session",
+              "runId": "fixture-run",
+              "state": "delta",
+              "message": {
+                "role": "assistant",
+                "content": "A"
+              }
+            }
+          },
+          "missingBaseline": false
+        }
+      },
+      {
+        "input": {
+          "event": "chat",
+          "payload": {
+            "sessionKey": "fixture-session",
+            "runId": "fixture-run",
+            "state": "delta",
+            "deltaText": "B"
+          }
+        },
+        "expected": {
+          "event": {
+            "event": "chat",
+            "payload": {
+              "sessionKey": "fixture-session",
+              "runId": "fixture-run",
+              "state": "delta",
+              "deltaText": "B",
+              "message": {
+                "role": "assistant",
+                "content": "AB"
+              }
+            }
+          },
+          "missingBaseline": false
+        }
+      },
+      {
+        "input": {
+          "event": "chat",
+          "payload": {
+            "sessionKey": "fixture-session",
+            "runId": "fixture-run",
+            "state": "delta",
+            "replace": true,
+            "deltaText": "C"
+          }
+        },
+        "expected": {
+          "event": {
+            "event": "chat",
+            "payload": {
+              "sessionKey": "fixture-session",
+              "runId": "fixture-run",
+              "state": "delta",
+              "replace": true,
+              "deltaText": "C",
+              "message": {
+                "role": "assistant",
+                "content": "C"
+              }
+            }
+          },
+          "missingBaseline": false
+        }
+      }
+    ],
+    [
+      {
+        "input": {
+          "event": "chat",
+          "payload": {
+            "sessionKey": "fixture-session",
+            "runId": "fixture-run",
+            "state": "delta",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "A"
+                },
+                {
+                  "type": "toolCall",
+                  "name": "echo"
+                }
+              ]
+            }
+          }
+        },
+        "expected": {
+          "event": {
+            "event": "chat",
+            "payload": {
+              "sessionKey": "fixture-session",
+              "runId": "fixture-run",
+              "state": "delta",
+              "message": {
+                "role": "assistant",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "A"
+                  },
+                  {
+                    "type": "toolCall",
+                    "name": "echo"
+                  }
+                ]
+              }
+            }
+          },
+          "missingBaseline": false
+        }
+      },
+      {
+        "input": {
+          "event": "chat",
+          "payload": {
+            "sessionKey": "fixture-session",
+            "runId": "fixture-run",
+            "state": "delta",
+            "deltaText": "B"
+          }
+        },
+        "expected": {
+          "event": {
+            "event": "chat",
+            "payload": {
+              "sessionKey": "fixture-session",
+              "runId": "fixture-run",
+              "state": "delta",
+              "deltaText": "B",
+              "message": {
+                "role": "assistant",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "AB"
+                  },
+                  {
+                    "type": "toolCall",
+                    "name": "echo"
+                  }
+                ]
+              }
+            }
+          },
+          "missingBaseline": false
+        }
+      },
+      {
+        "input": {
+          "event": "chat",
+          "payload": {
+            "sessionKey": "fixture-session",
+            "runId": "fixture-run",
+            "state": "delta",
+            "replace": true,
+            "deltaText": "C"
+          }
+        },
+        "expected": {
+          "event": {
+            "event": "chat",
+            "payload": {
+              "sessionKey": "fixture-session",
+              "runId": "fixture-run",
+              "state": "delta",
+              "replace": true,
+              "deltaText": "C",
+              "message": {
+                "role": "assistant",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "C"
+                  },
+                  {
+                    "type": "toolCall",
+                    "name": "echo"
+                  }
+                ]
+              }
+            }
+          },
+          "missingBaseline": false
+        }
+      }
+    ],
+    [
+      {
+        "input": {
+          "event": "chat",
+          "payload": {
+            "sessionKey": "fixture-session",
+            "runId": "fixture-run",
+            "state": "delta",
+            "message": {
+              "role": "assistant",
+              "content": "A"
+            },
+            "agentId": "a"
+          }
+        },
+        "expected": {
+          "event": {
+            "event": "chat",
+            "payload": {
+              "sessionKey": "fixture-session",
+              "runId": "fixture-run",
+              "state": "delta",
+              "message": {
+                "role": "assistant",
+                "content": "A"
+              },
+              "agentId": "a"
+            }
+          },
+          "missingBaseline": false
+        }
+      },
+      {
+        "input": {
+          "event": "chat",
+          "payload": {
+            "sessionKey": "fixture-session",
+            "runId": "fixture-run",
+            "state": "delta",
+            "deltaText": "B",
+            "agentId": "b"
+          }
+        },
+        "expected": {
+          "event": {
+            "event": "chat",
+            "payload": {
+              "sessionKey": "fixture-session",
+              "runId": "fixture-run",
+              "state": "delta",
+              "deltaText": "B",
+              "agentId": "b"
+            }
+          },
+          "missingBaseline": true
+        }
+      }
+    ],
+    [
+      {
+        "input": {
+          "event": "chat",
+          "payload": {
+            "sessionKey": "fixture-session",
+            "runId": "fixture-run",
+            "state": "delta",
+            "message": {
+              "role": "assistant",
+              "content": "A"
+            }
+          }
+        },
+        "expected": {
+          "event": {
+            "event": "chat",
+            "payload": {
+              "sessionKey": "fixture-session",
+              "runId": "fixture-run",
+              "state": "delta",
+              "message": {
+                "role": "assistant",
+                "content": "A"
+              }
+            }
+          },
+          "missingBaseline": false
+        }
+      },
+      {
+        "input": {
+          "event": "chat",
+          "payload": {
+            "sessionKey": "other",
+            "runId": "fixture-run",
+            "state": "delta",
+            "deltaText": "B"
+          }
+        },
+        "expected": {
+          "event": {
+            "event": "chat",
+            "payload": {
+              "sessionKey": "other",
+              "runId": "fixture-run",
+              "state": "delta",
+              "deltaText": "B"
+            }
+          },
+          "missingBaseline": true
+        }
+      }
+    ],
+    [
+      {
+        "input": {
+          "event": "chat",
+          "payload": {
+            "sessionKey": "fixture-session",
+            "runId": "fixture-run",
+            "state": "delta",
+            "message": null
+          }
+        },
+        "expected": {
+          "event": {
+            "event": "chat",
+            "payload": {
+              "sessionKey": "fixture-session",
+              "runId": "fixture-run",
+              "state": "delta",
+              "message": null
+            }
+          },
+          "missingBaseline": false
+        }
+      },
+      {
+        "input": {
+          "event": "chat",
+          "payload": {
+            "sessionKey": "fixture-session",
+            "runId": "fixture-run",
+            "state": "delta",
+            "deltaText": "B"
+          }
+        },
+        "expected": {
+          "event": {
+            "event": "chat",
+            "payload": {
+              "sessionKey": "fixture-session",
+              "runId": "fixture-run",
+              "state": "delta",
+              "deltaText": "B"
+            }
+          },
+          "missingBaseline": true
+        }
+      }
+    ]
+  ]
+}

@@ -25,7 +25,7 @@ internal object BackupController {
 
     private val executor = Executors.newSingleThreadExecutor { Thread(it, "AndroClawBackup") }
     private var current = State()
-    private var events: EventBridge? = null
+    private var events: NativeEventSink? = null
     private var password: CharArray? = null
     private var activeJob = false
     private var cancelled = false
@@ -48,7 +48,7 @@ internal object BackupController {
     @Synchronized fun begin(
         mode: String,
         secret: CharArray,
-        eventBridge: EventBridge,
+        eventBridge: NativeEventSink,
     ): Boolean {
         try {
             check(mode in setOf("export", "import"))
