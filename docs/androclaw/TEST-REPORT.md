@@ -42,3 +42,23 @@ The engine reported a committed session deletion with pending SQLite transcript 
 - [Historical 0.1.2 glass report](GLASS-TEST-REPORT.md) and [pre-0.2 investigation journal](history/TEST-REPORT-2026-11.md)
 
 Historical JSON and test reports retain their original source/version/counts. They are not relabeled as 0.2 evidence.
+
+## Main-app continuation — 2026-12-02
+
+The Compose migration is explicitly deferred to a separate task and branch.
+Main-app source continues in `codex/main-app-completion`, retaining the current
+React UI and canonical chat capability discovery.
+
+[Run 46955680084](https://github.com/rzgrozt/AndroClaw/actions/runs/46955680084)
+passed the lightweight checks for `060dfb1`, including 14 archive/repair fixture
+tests and the existing product/frontend/browser checks. The archive adapter
+uses the real fs-safe 0.24.2 native addon on Linux with an injected Android-style
+link denial. It validates source hashes, data integrity, collisions, no-replace
+publication, safe retention after uncertain outcomes, repair retry limits and
+signed asset mirrors. This is not an Android runtime or SQLite end-to-end test.
+
+Android compilation, JVM tests and emulator checks remain deferred at the user's
+request. Native startup now refreshes the signed adapter and requires a complete
+compatibility result before Gateway launch; that hook is implemented but not
+claimed device-verified. See [archive adaptation](ENGINE-ARCHIVE-ADAPTATION.md).
+No new APK has been built or released by this checkpoint.

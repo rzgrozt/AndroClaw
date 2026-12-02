@@ -62,8 +62,8 @@ The advanced maintenance check is:
 node platforms/openclaw/patches/androclaw-archive-patch.mjs /path/to/openclaw --check
 ```
 
-Exit 0 means the admitted sources already match; exit 2 means application is
-needed; exit 1 indicates validation failure. An unsupported version returns a
+For supported versions, check exit 0 means the admitted sources already match;
+exit 2 means application is needed; exit 1 indicates validation failure. An unsupported version returns a
 structured `supported: false` result, which does not admit that engine version.
 Apply without `--check` only while the engine is stopped. An interrupted patch
 can be reapplied; do not start the engine before the complete check succeeds.
@@ -78,3 +78,13 @@ concurrent publication, conflicting bytes, private mode, retained input and
 unsupported-operation failure. These are host tests, not Android execution or
 a live-engine backup/restore acceptance claim. Android checks remain deferred
 at the user's request.
+
+### Verified source checkpoint
+
+[GitHub run 46955680084](https://github.com/rzgrozt/AndroClaw/actions/runs/46955680084)
+passed on `060dfb1`: the 14 archive/repair fixture tests, product protocol tests,
+frontend lint/build and browser journeys. This includes real Linux native
+no-replace operations with injected link denial, exact-source admission and
+signed-asset equality. All Android jobs were skipped. The native startup hook
+and its two JVM test methods remain unexecuted under the user's Android-check
+deferral. No updated APK or Android archive-recovery success is claimed.
