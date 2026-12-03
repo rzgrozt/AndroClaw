@@ -606,14 +606,21 @@ exit ${d}_rc
         }
     }
 
-    /**
-     * Fetch the oa CLI from GitHub (background thread only). Written through a temp file and
-     * renamed, executable bit set before the rename, so a failed or interrupted download can
-     * never leave a truncated or non-executable `oa` behind (and the old copy stays usable).
-     */
+    /** Install the signed policy first, then refresh the optional, pinned terminal helper. */
     fun installOaCli() {
         val oaBin = File(prefixDir, "bin/oa")
         cleanStaleTemps(oaBin)
+        val protected =
+            runCatching {
+                replaceAtomically(oaBin, requireShebang = true) { out ->
+                    context.assets.open("oa-update-guard.sh").use { it.copyTo(out) }
+                }
+            }.isSuccess
+        if (!protected) {
+            oaBin.delete()
+            AppLogger.w(TAG, "Terminal helper unavailable: runtime policy could not be installed")
+            return
+        }
         val oaUrl =
             "https://raw.githubusercontent.com/AidanPark/openclaw-android/" +
                 "aa454a22d9bac29106adbd19bc8638c0e7dd86c3/oa.sh"
@@ -624,20 +631,12 @@ exit ${d}_rc
             replaceAtomically(File(prefixDir, "bin/oa-legacy"), requireShebang = true) { out ->
                 conn.getInputStream().use { it.copyTo(out) }
             }
-            AppLogger.i(TAG, "oa CLI installed at ${oaBin.absolutePath}")
-        } catch (e: Exception) {
-            AppLogger.w(TAG, "Failed to install optional terminal helper")
-        } finally {
-            runCatching {
-                replaceAtomically(oaBin, requireShebang = true) { out ->
-                    context.assets.open("oa-update-guard.sh").use { it.copyTo(out) }
-                }
-            }.onFailure {
-                oaBin.delete()
-                AppLogger.w(TAG, "Terminal helper unavailable: runtime policy could not be installed")
-            }
+            AppLogger.i(TAG, "Optional terminal helper refreshed")
+        } catch (_: Exception) {
+            AppLogger.w(TAG, "Failed to refresh optional terminal helper")
         }
     }
+
 }
 
 private object Os {

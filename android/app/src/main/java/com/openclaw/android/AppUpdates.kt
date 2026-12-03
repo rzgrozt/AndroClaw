@@ -15,7 +15,7 @@ internal object AppUpdates {
     private const val MAX_BYTES = 1_048_576
     private const val TIMEOUT_MS = 5_000
     private val gson = Gson()
-    private val version = Regex("[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][A-Za-z0-9.-]+)?")
+    private val version = Regex("[0-9]{1,9}\\.[0-9]{1,9}\\.[0-9]{1,9}(?:[-+][A-Za-z0-9.-]{1,32})?")
 
     fun catalog(): Map<String, Any> {
         val connection = URL("https://api.github.com/repos/$REPOSITORY/releases?per_page=20").openConnection() as HttpURLConnection
