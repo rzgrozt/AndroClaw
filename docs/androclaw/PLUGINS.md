@@ -54,9 +54,10 @@ not automatically retried: refresh canonical state first. Operation state
 survives navigation within the running interface, without duplicating the
 engine's package database.
 
-Plugin-owned MCP authorization is currently reported as status. Completing
-provider-specific browser authorization still requires that server's supported
-account flow. Unsupported credential paths remain in their owning integration.
+Plugin-owned, operator-configured HTTP OAuth connectors reported by canonical
+inspection now expose the supported browser wizard. See [connector sign-in](CONNECTOR-AUTH.md)
+for ownership, callback transport and verification boundaries. Unsupported
+authentication and credential paths remain in their owning integration.
 
 ## Verification scope
 

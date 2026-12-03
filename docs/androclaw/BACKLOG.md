@@ -49,7 +49,7 @@ parity is not a gate for this delivery. Main-app work continues on
 
 - [x] Bring the verified canonical chat skill/tool/plugin picker into the main-app track.
 - [x] Add supported plugin discovery, source/capability review, lifecycle operations and scoped credential configuration.
-- [ ] Complete plugin-owned browser authorization where the admitted engine provides a usable account flow; MCP authorization is currently reported as status.
+- [x] Implement the admitted MCP connector browser wizard and a narrowly scoped APK callback-origin adapter; real Android/account acceptance remains pending.
 - [x] Implement scoped, exclusive transcript archive publication using the engine's existing native filesystem API.
 - [ ] Complete Android archive/repair acceptance when device checks resume.
 - [x] Add project app-release checks, explicit preview selection, installed runtime policy reporting and a guard against the unadmitted legacy updater; lightweight contracts verified, native acceptance pending.

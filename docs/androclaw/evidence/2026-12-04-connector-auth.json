@@ -1,0 +1,25 @@
+{
+  "sourceCommit": "2ba311ed87643f3297b2fdd97562f3f2ab07fcad",
+  "frontendRun": "https://github.com/rzgrozt/AndroClaw/actions/runs/47201939541",
+  "frontendConclusion": "success",
+  "hostSourceCommit": "d25afc5c3b6c7e80192c79f3fe4d656536a1baf5",
+  "hostRun": "https://github.com/rzgrozt/AndroClaw/actions/runs/47201090300",
+  "hostStepConclusion": "success",
+  "hostRunConclusion": "failure (subsequently corrected fixture TypeScript type)",
+  "checks": [
+    "Exact callback source hash/admission, idempotence and drift refusal",
+    "Canonical private Android callback boundary VM cases; host/staging/remote/unsafe state rejected",
+    "Signed APK helper and installer mirrors",
+    "Independent MCP wizard owner metadata; authorization URLs not persisted",
+    "Real host candidate applies/checks new adapter and passes migrated/installed Gateway health",
+    "Frontend lint/build, production fixture exclusion and browser journeys",
+    "Connector fixture cancellation/retry, explicit external link, authorization-state refresh and no persistent callback state",
+    "Nonempty draft survives runtime-change fixture reconnection"
+  ],
+  "notVerified": [
+    "Android compilation and execution of new native integration",
+    "Real connector authorization or model inference",
+    "Android agent Chromium executable",
+    "Final signed APK"
+  ]
+}
