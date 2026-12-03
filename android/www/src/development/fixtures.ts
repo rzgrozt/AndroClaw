@@ -82,7 +82,7 @@ export class MockGateway implements AssistantClient {
         wizard.published = true
         return { done: false, step: { id: 'fixture-browser', type: 'note', executor: 'client', externalUrl: 'https://connector.example/authorize?state=private-fixture', message: 'Development fixture: finish connector sign-in in the browser.' } } as T
       }
-      return await new Promise(resolve => { wizard.finish = resolve }) as T
+      return await new Promise<unknown>(resolve => { wizard.finish = resolve }) as T
     }
     if (method === 'wizard.cancel') {
       this.connectorWizard?.finish?.({ done: true, status: 'cancelled' })
