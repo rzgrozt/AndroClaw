@@ -191,6 +191,28 @@ class RuntimeChangeTransactionTest {
         assertFalse(transaction(root).recover())
     }
 
+    @Test fun `private custom workspaces participate in every forward interruption boundary`() {
+        for (boundary in 1..8) {
+            val root = fixture("workspace-$boundary")
+            val workspace = File(root, "home/custom-workspace").apply { mkdir(); File(this, "value").writeText("old-workspace") }
+            work(root, "incoming/workspace0").apply { mkdir(); File(this, "value").writeText("new-workspace") }
+            assertThrows(ProcessLoss::class.java) {
+                transaction(root, mover(boundary)).commit(from, to, listOf("custom-workspace")) {}
+            }
+            assertTrue(transaction(root).recover())
+            assertLive(root, "old")
+            assertEquals("old-workspace", File(workspace, "value").readText())
+        }
+    }
+
+    @Test fun `workspace journal paths cannot escape private home overlap or replace runtime storage`() {
+        val root = fixture("workspace-paths")
+        for (paths in listOf(listOf("../outside"), listOf(".openclaw"), listOf(".openclaw-android/node"), listOf("work", "work/nested"), listOf("/absolute"))) {
+            assertThrows(IllegalStateException::class.java) { transaction(root).commit(from, to, paths) {} }
+            assertLive(root, "old")
+        }
+    }
+
     @Test fun `malformed journal and symbolic link candidate roots never become accepted recovery evidence`() {
         val root = fixture("malformed")
         work(root, "journal.json").writeText("{\"version\":99}")

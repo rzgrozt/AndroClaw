@@ -31,6 +31,7 @@ internal class RuntimeChangeTransaction(
         val newIds: Map<String, String>,
         val from: Versions,
         val to: Versions,
+        val workspaces: List<String>,
     )
 
     private val root = filesDir.canonicalFile
@@ -39,6 +40,7 @@ internal class RuntimeChangeTransaction(
     private val previous = File(work, "previous")
     private val rejected = File(work, "rejected")
     private val journal = File(work, "journal.json")
+    private var workspaceRoots = emptyList<String>()
     private val live =
         linkedMapOf(
             "engine" to File(root, "usr/lib/node_modules/openclaw"),
@@ -60,10 +62,12 @@ internal class RuntimeChangeTransaction(
     @Synchronized fun commit(
         from: Versions,
         to: Versions,
+        workspaces: List<String> = emptyList(),
         validate: () -> Unit,
     ) {
         ensureWork()
         recover()
+        configureWorkspaces(workspaces)
         check(valid(from) && valid(to)) { "Unsupported runtime version metadata" }
         val oldIds = identities(live)
         val newIds = identities(live.mapValues { File(incoming, it.key) })
@@ -73,10 +77,11 @@ internal class RuntimeChangeTransaction(
         live.values.forEach(syncTree)
         live.keys.forEach { syncTree(File(incoming, it)) }
         check(identities(live) == oldIds && identities(live.mapValues { File(incoming, it.key) }) == newIds)
+        val saved = Journal(VERSION, PREPARED, oldIds, newIds, from, to, workspaceRoots)
+        serialized(saved)
         // Retire old safety copies only after complete staging and the caller's explicit confirmation.
         clear(previous)
         clear(rejected)
-        val saved = Journal(VERSION, PREPARED, oldIds, newIds, from, to)
         write(saved)
         try {
             for ((key, target) in live) {
@@ -112,9 +117,9 @@ internal class RuntimeChangeTransaction(
         val saved = checkNotNull(read()) { "No previous runtime pair is available" }
         check(saved.phase == COMMITTED) { "Finish pending runtime recovery first" }
         check(identities(live.mapValues { File(previous, it.key) }) == saved.oldIds)
-        val currentIds = identities(live)
+        val currentIds = live.mapValues { (key, target) -> id(target) ?: saved.newIds.getValue(key) }
         check((saved.oldIds.values + currentIds.values).distinct().size == live.size * 2)
-        live.values.forEach(syncTree)
+        live.values.filter { id(it) != null }.forEach(syncTree)
         clear(rejected)
         rollback(saved.copy(newIds = currentIds))
     }
@@ -168,14 +173,18 @@ internal class RuntimeChangeTransaction(
         syncDirectory(to.parentFile!!)
     }
 
+    private fun serialized(saved: Journal): ByteArray =
+        Gson().toJson(saved).toByteArray(Charsets.UTF_8).also { check(it.size <= MAX_JOURNAL_BYTES) }
+
     private fun write(saved: Journal) {
+        val bytes = serialized(saved)
         direct(journal)
         val temp = File(work, "journal.tmp")
         direct(temp)
         check(!temp.exists() || temp.isFile && temp.delete())
         check(temp.createNewFile())
         FileOutputStream(temp).use { output ->
-            output.write(Gson().toJson(saved).toByteArray(Charsets.UTF_8))
+            output.write(bytes)
             output.fd.sync()
         }
         check(rename(temp, journal)) { "Cannot persist runtime recovery metadata" }
@@ -190,8 +199,16 @@ internal class RuntimeChangeTransaction(
             journal.reader(Charsets.UTF_8).use { input ->
                 Gson().fromJson(JsonReader(input).apply { nestingLimit = 8 }, JsonObject::class.java)
             }
-        check(data.keySet() == setOf("version", "phase", "oldIds", "newIds", "from", "to"))
-        check(data["version"].toString() == VERSION.toString())
+        val schema = data["version"].toString()
+        check(schema in setOf("1", VERSION.toString()))
+        val keys = setOf("version", "phase", "oldIds", "newIds", "from", "to")
+        check(data.keySet() == if (schema == "1") keys else keys + "workspaces")
+        val workspaces =
+            if (schema == "1") emptyList() else data.getAsJsonArray("workspaces").map {
+                check(it.isJsonPrimitive && it.asJsonPrimitive.isString)
+                it.asString
+            }
+        configureWorkspaces(workspaces)
         val phase = text(data, "phase")
         check(phase in setOf(PREPARED, INSTALLED, COMMITTED, ROLLING_BACK, ROLLED_BACK))
         fun ids(key: String): Map<String, String> {
@@ -207,7 +224,22 @@ internal class RuntimeChangeTransaction(
         val oldIds = ids("oldIds")
         val newIds = ids("newIds")
         check((oldIds.values + newIds.values).distinct().size == live.size * 2)
-        return Journal(VERSION, phase, oldIds, newIds, versions("from"), versions("to"))
+        return Journal(VERSION, phase, oldIds, newIds, versions("from"), versions("to"), workspaceRoots)
+    }
+
+    /** Only native-selected, non-overlapping workspace directories inside private HOME can be journaled. */
+    private fun configureWorkspaces(paths: List<String>) {
+        check(paths.size <= 32 && paths.distinct().size == paths.size)
+        for (value in paths) {
+            check(value.isNotEmpty() && value.length <= 4096 && !value.startsWith('/') && '\\' !in value)
+            check(!value.any(Char::isISOControl) && value.split('/').none { it in setOf("", ".", "..") })
+            check(value.split('/').first() !in setOf(".openclaw", ".openclaw-android"))
+            check(paths.none { other -> other != value && value.startsWith(other + "/") })
+            direct(File(root, "home/$value"))
+        }
+        live.keys.filter { it.startsWith("workspace") }.toList().forEach(live::remove)
+        paths.forEachIndexed { index, relative -> live["workspace$index"] = File(root, "home/$relative") }
+        workspaceRoots = paths.toList()
     }
 
     private fun text(
@@ -253,13 +285,13 @@ internal class RuntimeChangeTransaction(
 
     companion object {
         const val DIRECTORY = ".androclaw-runtime-change"
-        private const val VERSION = 1
+        private const val VERSION = 2
         private const val PREPARED = "prepared"
         private const val INSTALLED = "installed"
         private const val COMMITTED = "committed"
         private const val ROLLING_BACK = "rolling-back"
         private const val ROLLED_BACK = "rolled-back"
-        private const val MAX_JOURNAL_BYTES = 4096
+        private const val MAX_JOURNAL_BYTES = 256 * 1024
         private val ID = Regex("-?[0-9]{1,20}:-?[0-9]{1,20}")
         private val RELEASE = Regex("[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][A-Za-z0-9.-]+)?")
     }

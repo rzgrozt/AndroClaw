@@ -31,6 +31,30 @@ internal class BackupWorkspace(
 
     @Volatile private var active: Closeable? = null
 
+    data class RuntimeSnapshot(
+        val manifest: BackupManifest,
+        val agents: JsonArray,
+    )
+
+    /** Called only by the runtime coordinator while its maintenance lease keeps the host stopped. */
+    fun snapshotForRuntime(archive: File): RuntimeSnapshot {
+        check(RunLease.owner() == RunLease.RUNTIME_CHANGE)
+        check(OpenClawService.snapshot.phase == "maintenance" && !GatewayControl.probePort())
+        check(ProcScan().externalRunners("").isEmpty() && noUnownedEngine())
+        val env = EnvironmentBuilder.build(context)
+        val executable = CommandRunner.findExecutable("openclaw", env) ?: error("Engine executable is missing")
+        val result = BackupHelpers.execute(executable, listOf("agents", "list", "--json"), env, home, MIGRATE_MS)
+        check(result.exitCode == 0 && result.stdout.length <= JSON_BYTES)
+        val agents = gson.fromJson(result.stdout, JsonArray::class.java)
+        check(agents.size() in 1..256)
+        val plan = BackupSnapshotPlan.create(home, readJson(File(home, ".openclaw/openclaw.json")))
+        createArchive(archive)
+        val manifest = BackupArchiveReader.manifest(archive)
+        plan.validateArchive(manifest, version())
+        verifyArchive(archive)
+        return RuntimeSnapshot(manifest, agents)
+    }
+
     fun export(
         uri: Uri,
         password: CharArray,
