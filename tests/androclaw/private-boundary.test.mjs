@@ -45,3 +45,10 @@ test('migration ancestry, real paths and owner permissions cannot be bypassed by
   assert.equal(fixture({ env: stagedEnv, realpath: value => value === staged ? state : value }).boundary(state), false);
   assert.equal(fixture({ env: { ...stagedEnv, ANDROCLAW_PRIVATE_STATE: state }, realpath: value => value === state ? staged : value }).boundary(staged), false);
 });
+
+test('same-app private lookalikes do not widen the two admitted canonical state paths', () => {
+  const other = state.replace('/files/home/', '/files/other/home/');
+  assert.equal(fixture({ realpath: value => value === state ? other : value }).boundary(other), false);
+  const otherStage = staged.replace('/files/', '/files/other/');
+  assert.equal(fixture({ env: stagedEnv, realpath: value => value === staged ? otherStage : value }).boundary(otherStage), false);
+});

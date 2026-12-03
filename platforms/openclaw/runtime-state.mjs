@@ -142,7 +142,6 @@ function disableAutomation(config) {
   leaf(object(defaults, 'heartbeat'), 'every', '0m');
   const memory = object(config, 'memory');
   leaf(object(memory, 'search'), 'enabled', false);
-  leaf(object(memory, 'dreaming'), 'enabled', false);
   for (const agent of [...(agents.list || []), ...Object.values(agents.entries || {})]) leaf(object(agent, 'heartbeat'), 'every', '0m');
   for (const agent of Object.values(agents.entries || {})) leaf(object(object(agent, 'memory'), 'search'), 'enabled', false);
   return () => { for (const restore of controls.reverse()) restore(); };

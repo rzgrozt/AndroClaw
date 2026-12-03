@@ -9,7 +9,7 @@ function __androclawPrivateBoundary(directory, stat) {
     const fs = process.getBuiltinModule('fs');
     if (!fs.statSync('/system/bin/app_process').isFile()) return false;
     const actual = fs.realpathSync.native(state);
-    if (!/^\/data\/(?:user\/\d+|data)\/com\.androclaw\.android(?:\.debug)?\/files\//.test(actual) || !actual.endsWith('/' + match[1])) return false;
+    if (!/^\/data\/(?:user\/\d+|data)\/com\.androclaw\.android(?:\.debug)?\/files\/(?:home\/\.openclaw|\.androclaw-runtime-change\/incoming\/state)$/.test(actual) || !actual.endsWith('/' + match[1])) return false;
     if (directory !== actual || fs.realpathSync.native(directory) !== actual) return false;
     if (match[1] !== 'home/.openclaw') {
       if (process.env.OPENCLAW_STATE_DIR !== state) return false;
