@@ -4,6 +4,7 @@ import android.content.Context
 import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
+import com.google.gson.stream.JsonReader
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.HttpURLConnection
@@ -80,11 +81,7 @@ internal object AppUpdates {
         check(version.matches(admittedEngine) && version.matches(admittedNode))
         val home = File(context.filesDir, "home")
         val packageFile = File(context.filesDir, "usr/lib/node_modules/openclaw/package.json")
-        val installedEngine =
-            runCatching {
-                check(packageFile.canonicalFile == packageFile && packageFile.isFile && packageFile.length() in 1..65_536)
-                packageFile.reader().use { gson.fromJson(it, JsonObject::class.java) }.get("version").asString.takeIf(version::matches)
-            }.getOrNull()
+        val installedEngine = packageVersion(packageFile)
         val env = EnvironmentBuilder.build(context)
         val node = CommandRunner.findExecutable("node", env)
         val installedNode =
@@ -103,6 +100,16 @@ internal object AppUpdates {
             "matchesPolicy" to (installedEngine == admittedEngine && installedNode == admittedNode),
         )
     }
+
+    /** The admitted package manifest is about 149 KB; small generic settings limits do not apply. */
+    internal fun packageVersion(file: File): String? =
+        runCatching {
+            check(file.canonicalFile == file && file.isFile && file.length() in 1..MAX_BYTES)
+            file.reader().use { input ->
+                val reader = JsonReader(input).apply { nestingLimit = 32 }
+                gson.fromJson(reader, JsonObject::class.java).get("version").asString.takeIf(version::matches)
+            }
+        }.getOrNull()
 
     /** Compatibility response for the earlier diagnostics screen; stable releases only. */
     fun legacyInfo(current: String): Map<String, Any?> {
