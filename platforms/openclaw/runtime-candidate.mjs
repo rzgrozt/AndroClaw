@@ -228,6 +228,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         const bash = path.join(filesDir, 'usr/bin/bash');
         await runCandidate(bash, [path.join(helpers, 'openclaw-patch-hardlink.sh'), engine], { env: { ...env, OA_OPENCLAW_DIR: engine }, cwd: helpers, signal });
         await run([path.join(helpers, 'androclaw-archive-patch.mjs'), engine]);
+        await run([path.join(helpers, 'android-browser-oauth.mjs'), engine]);
+        const browserCheck = JSON.parse(await run([path.join(helpers, 'android-browser-oauth.mjs'), engine, '--check']));
+        need(browserCheck.adaptation === 'android-browser-oauth-v1' && browserCheck.supported === true && browserCheck.clean === true);
         const check = JSON.parse(await run([path.join(helpers, 'androclaw-archive-patch.mjs'), engine, '--check']));
         need(check.supported === true && check.clean === true && check.targets === 3 && check.changed === 0);
         await runCandidate(bash, [path.join(helpers, 'openclaw-patch-hardlink.sh'), engine, '--check'], { env: { ...env, OA_OPENCLAW_DIR: engine }, cwd: helpers, signal });

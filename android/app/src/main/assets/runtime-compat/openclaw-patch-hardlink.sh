@@ -492,6 +492,7 @@ if [ "$ONLY_B3" != 1 ] && [ "${ANDROCLAW_ANDROID_APP:-}" = 1 ] && [ "$ocver" = 2
     _oa_archive_flags=()
     [ "$CHECK" != 1 ] || _oa_archive_flags+=(--check)
     node "$_oa_archive_module" "$OPENCLAW_DIR" "${_oa_archive_flags[@]}" || exit "$?"
+    node "$(dirname "$_oa_archive_module")/android-browser-oauth.mjs" "$OPENCLAW_DIR" "${_oa_archive_flags[@]}" || exit "$?"
 fi
 # Legacy advisory result; critical Android archive validation has already succeeded.
 

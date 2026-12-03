@@ -171,6 +171,16 @@ class OpenClawService : Service() {
         check(ArchiveCompatibility.accepted(result.exitCode, result.stdout)) {
             "Runtime compatibility could not be verified. Repair the supported installation before starting."
         }
+        val browser = CommandRunner.runExecutable(
+            node.absolutePath,
+            listOf(File(script.parentFile, "android-browser-oauth.mjs").absolutePath, engine.absolutePath),
+            env,
+            home,
+            timeoutMs = ARCHIVE_COMPAT_TIMEOUT_MS,
+        )
+        check(ArchiveCompatibility.browserAccepted(browser.exitCode, browser.stdout)) {
+            "Browser callback compatibility could not be verified. Repair the supported installation."
+        }
     }
 
     private fun stopGateway() {

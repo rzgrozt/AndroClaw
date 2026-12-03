@@ -8,6 +8,7 @@ internal object ArchiveCompatibility {
         "android-private-boundary.mjs",
         "archive-publication-fallback.mjs",
         "androclaw-archive-patch.mjs",
+        "android-browser-oauth.mjs",
     )
 
     fun accepted(exitCode: Int, output: String): Boolean {
@@ -27,4 +28,14 @@ internal object ArchiveCompatibility {
     }
 
     private const val MAX_RESULT_CHARS = 4096
+
+    fun browserAccepted(exitCode: Int, output: String): Boolean {
+        if (exitCode != 0 || output.length > MAX_RESULT_CHARS) return false
+        return runCatching {
+            val result = JsonParser.parseString(output).asJsonObject
+            result["adaptation"]?.asString == "android-browser-oauth-v1" &&
+                result["supported"]?.toString() == "true" && result["clean"]?.toString() == "true" &&
+                result["changed"]?.toString() in setOf("true", "false")
+        }.getOrDefault(false)
+    }
 }

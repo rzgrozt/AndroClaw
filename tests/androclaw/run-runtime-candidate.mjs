@@ -8,6 +8,7 @@ import { applyArchivePatch } from '../../platforms/openclaw/patches/androclaw-ar
 import { migrateState, healthCheck, verifyInstalled } from '../../platforms/openclaw/runtime-state.mjs';
 import { createHash } from 'node:crypto';
 import { preservedHistory } from './history-preservation.mjs';
+import { applyBrowserOAuthPatch } from '../../platforms/openclaw/patches/android-browser-oauth.mjs';
 assert.equal(process.env.GITHUB_ACTIONS, 'true');
 const root = fs.mkdtempSync(path.join(tmpdir(), 'androclaw-runtime-candidate-'));
 const record = { engine: '', node: '', stages: [], checks: [], ok: false };
@@ -21,6 +22,8 @@ try {
       const script = new URL('../../platforms/openclaw/patches/openclaw-patch-hardlink.sh', import.meta.url).pathname;
       await runCandidate('bash', [script, engine], { env, signal });
       applyArchivePatch(engine);
+      assert.equal(applyBrowserOAuthPatch(engine).supported, true);
+      assert.equal(applyBrowserOAuthPatch(engine, true).clean, true);
       assert.equal(applyArchivePatch(engine, true).clean, true);
       await runCandidate('bash', [script, engine, '--check'], { env, signal });
       const output = await run([path.join(engine, 'openclaw.mjs'), '--version']);
