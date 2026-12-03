@@ -46,7 +46,7 @@ try {
     try { call('health'); healthy = true; break; } catch { await delay(500); }
   }
   assert.equal(healthy, true, 'Isolated engine starts without a provider');
-  call('sessions.create', { agentId: 'main', displayName: 'Backup fixture', permissionMode: 'guarded', idempotencyKey: randomUUID() });
+  call('sessions.create', { agentId: 'main', displayName: 'Backup fixture', permissionMode: 'guarded' });
   gateway.kill('SIGTERM');
   await Promise.race([exit, delay(10000).then(() => { if (gateway.exitCode === null) gateway.kill('SIGKILL'); })]);
   await exit;
