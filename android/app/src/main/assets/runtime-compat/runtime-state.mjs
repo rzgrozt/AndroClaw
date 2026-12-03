@@ -158,15 +158,22 @@ export async function healthCheck(node, engine, env, state, { signal, verify } =
   const token = randomBytes(32).toString('hex'), port = await freePort();
   config.gateway = { ...config.gateway, mode: 'local', bind: 'loopback', port, auth: { mode: 'token', token }, tailscale: { mode: 'off' } };
   writeJson(configFile, config);
-  let child, closed, spawnError;
+  let child, closed, spawnError, diagnostic = "";
   try {
-    child = spawn(node, [path.join(engine, 'openclaw.mjs'), 'gateway', 'run', '--port', String(port), '--bind', 'loopback', '--token', token], { env: { ...env, OPENCLAW_SKIP_CHANNELS: '1' }, cwd: env.HOME, stdio: 'ignore' });
+    child = spawn(node, [path.join(engine, 'openclaw.mjs'), 'gateway', 'run', '--port', String(port), '--bind', 'loopback', '--token', token], { env: { ...env, OPENCLAW_SKIP_CHANNELS: '1' }, cwd: env.HOME, stdio: ['ignore', 'pipe', 'pipe'] });
+    const capture = chunk => { diagnostic = (diagnostic + chunk.toString()).slice(-8192); };
+    child.stdout.on('data', capture); child.stderr.on('data', capture);
     closed = new Promise(resolve => { child.once('exit', resolve); child.once('error', error => { spawnError = error; resolve(); }); });
     const request = async (method, params = {}) => JSON.parse(await runCandidate(node, [path.join(engine, 'openclaw.mjs'), 'gateway', 'call', method, '--params', JSON.stringify(params), '--url', `ws://127.0.0.1:${port}`, '--token', token, '--json'], { env, cwd: env.HOME, signal, timeout: 15000 }));
     const deadline = Date.now() + 120000;
     let healthy = false;
     while (!healthy) {
-      signal?.throwIfAborted(); need(!spawnError && child.exitCode === null && child.signalCode === null, 'Candidate Gateway exited before health verification');
+      signal?.throwIfAborted();
+      if (spawnError || child.exitCode !== null || child.signalCode !== null) {
+        const error = new Error('Candidate Gateway exited before health verification');
+        error.detail = { code: child.exitCode, signal: child.signalCode, stderr: diagnostic.replaceAll(token, '[validation token]') };
+        throw error;
+      }
       try {
         need((await request('health')).ok === true && child.exitCode === null, 'Candidate health response was not successful');
         healthy = true;
