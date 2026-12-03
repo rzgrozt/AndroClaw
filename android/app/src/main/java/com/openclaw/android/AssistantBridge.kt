@@ -55,6 +55,8 @@ class AssistantBridge(
         args: JsonObject,
     ): Any =
         when (operation) {
+            "appUpdates" -> AppUpdates.catalog()
+            "runtimeCompatibility" -> AppUpdates.runtime(activity)
             "runtime" ->
                 mapOf(
                     "state" to OpenClawService.snapshot,

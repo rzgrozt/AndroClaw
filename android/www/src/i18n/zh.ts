@@ -267,6 +267,7 @@ export const zh = {
   status_reason_health_failed: "更新已执行，但在最后的检查中 OpenClaw 未能正常启动。",
   status_reason_interrupted: "运行已中断。可能是应用被关闭，或在其他地方被停止。",
   status_reason_cancelled: "您已取消更新。",
+  status_reason_compatibility: "This runtime updater has not passed AndroClaw compatibility and recovery checks. Open Settings > App & engine updates. Nothing was changed.",
   status_reason_not_installed: "OpenClaw 尚未安装，因此更新无法继续。请先完成初始安装。",
   status_reason_unknown: "无法确认更新是否完成。请重试，或在终端中运行 `oa --update` 查看结果。",
   status_refused_unknown: "无法开始更新。请重试；如果持续失败，请在终端中运行 `oa --update`。",

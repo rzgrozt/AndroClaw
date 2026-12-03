@@ -25,6 +25,7 @@ import {
   ExternalLink,
   Archive,
   Info,
+  RefreshCw,
 } from 'lucide-react'
 import { bridge } from '../lib/bridge'
 import { useAppearance, setAppearance } from '../lib/appearance'
@@ -35,10 +36,12 @@ import { SettingsStatus } from '../screens/SettingsStatus'
 import { NotificationSettings } from './NotificationSettings'
 import { BackupSettings } from './BackupSettings'
 import { PageHeader, SettingRow, Switch } from './ui/Primitives'
+import { UpdatesPanel } from '../features/updates/UpdatesPanel'
 import { AboutPanel } from '../features/settings/AboutPanel'
 import { useSettingsController } from '../features/settings/useSettingsController'
 
 const panels: Record<string, { title: string; description: string }> = {
+  updates: { title: 'App & engine updates', description: 'Know what is installed. Review what comes next.' },
   about: {
     title: 'About AndroClaw',
     description: 'Application identity, source and bundled notices.',
@@ -116,6 +119,7 @@ export function Settings() {
               {panel === 'about' && <AboutPanel />}
               {panel === 'providers' && <Providers />}
               {panel === 'backup' && <BackupSettings />}
+              {panel === 'updates' && <UpdatesPanel />}
               {panel === 'appearance' && (
                 <>
                   <section>
@@ -320,7 +324,7 @@ export function Settings() {
                       Review tool approvals before allowing a command. Only
                       explicitly selected files are attached to a message.
                       Encrypted backups use a passphrase you choose. Safe engine
-                      updates remain in development.
+                      migrations and rollback remain in development. Review app releases and engine compatibility in Updates.
                     </p>
                   </section>
                   <button
@@ -425,6 +429,12 @@ export function Settings() {
                     title="Local storage"
                     detail="Workspace, runtime, and cache"
                     onClick={() => open('storage')}
+                  />
+                  <SettingRow
+                    icon={RefreshCw}
+                    title="App & engine updates"
+                    detail="App releases and installed runtime compatibility"
+                    onClick={() => open('updates')}
                   />
                   <SettingRow
                     icon={Archive}

@@ -15,6 +15,7 @@ export const settingsPanels = [
   'runtime',
   'storage',
   'backup',
+  'updates',
   'diagnostics',
   'tools',
   'about',

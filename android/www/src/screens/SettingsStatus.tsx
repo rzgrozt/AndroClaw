@@ -77,6 +77,7 @@ const REASON_KEYS: Record<string, TranslationKey> = {
   INTERRUPTED: 'status_reason_interrupted',
   CANCELLED: 'status_reason_cancelled',
   NOT_INSTALLED: 'status_reason_not_installed',
+  COMPATIBILITY: 'status_reason_compatibility',
 }
 
 // Native records a run the user cancelled with this reason (verdict 'failure'); the last-update

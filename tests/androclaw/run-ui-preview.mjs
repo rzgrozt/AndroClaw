@@ -110,6 +110,16 @@ try {
   await frame.locator('.workspace-files .setting-row').filter({ hasText: 'outputs' }).click();
 
   await frame.getByRole('button', { name: 'Settings', exact: true }).click();
+  await frame.locator('.setting-row').filter({ hasText: 'App & engine updates' }).click();
+  await frame.getByText('Your installed versions match this app’s compatibility policy.', { exact: true }).waitFor();
+  await frame.getByRole('button', { name: 'Check for app updates', exact: true }).click();
+  await frame.getByText('No stable APK release was found. You can include preview releases below.', { exact: true }).waitFor();
+  await frame.getByRole('switch', { name: 'Include preview releases', exact: true }).click();
+  await frame.getByText('A newer app is available: v0.3.', { exact: true }).waitFor();
+  await frame.getByRole('button', { name: 'Review v0.3 preview', exact: true }).click();
+  assert.equal(await frame.locator('body').evaluate(() => sessionStorage.getItem('androclaw.fixture.openedUrl')), 'https://github.com/rzgrozt/AndroClaw/releases/tag/v0.3');
+  record.checks.push('Updates distinguish app releases from installed engine policy, require explicit preview selection and open only the project release page through an isolated native fixture');
+  await frame.getByRole('button', { name: 'Back', exact: true }).click();
   await frame.getByRole('button', { name: 'Close settings', exact: true }).click();
   await frame.getByRole('navigation', { name: 'Workspace folders' }).getByRole('button', { name: 'outputs', exact: true }).waitFor();
   await frame.getByRole('navigation', { name: 'Workspace folders' }).getByRole('button', { name: 'Workspace', exact: true }).click();

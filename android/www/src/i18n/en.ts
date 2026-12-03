@@ -284,6 +284,7 @@ export const en = {
   status_reason_health_failed: "The update ran, but OpenClaw did not start correctly in the final check.",
   status_reason_interrupted: "The run stopped early. The app may have been closed, or it was stopped elsewhere.",
   status_reason_cancelled: "You cancelled the update.",
+  status_reason_compatibility: "This runtime updater has not passed AndroClaw compatibility and recovery checks. Open Settings > App & engine updates. Nothing was changed.",
   status_reason_not_installed: "OpenClaw is not installed, so the update could not proceed. Finish the initial setup first.",
   status_reason_unknown: "Could not confirm whether the update finished. Try again, or run `oa --update` in the terminal to see the result.",
   status_refused_unknown: "The update could not be started. Try again; if it keeps failing, run `oa --update` in the terminal.",

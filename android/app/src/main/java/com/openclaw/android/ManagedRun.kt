@@ -87,6 +87,7 @@ internal enum class UpdateReason {
     GATEWAY_STOP_FAILED,
     NO_SPACE,
     CACHE_STALE,
+    COMPATIBILITY,
     SESSION_GUARD,
     DOWNLOAD,
     CHECKSUM,

@@ -177,6 +177,7 @@ export function installFixtures(scenario: Scenario) {
   const mock = new MockGateway(scenario)
   Object.assign(gateway, { connect: mock.connect, disconnect: mock.disconnect, on: mock.on, request: mock.request.bind(mock), supported: mock.supported })
   window.OpenClaw = {
+    openUrl: (url: string) => sessionStorage.setItem('androclaw.fixture.openedUrl', url),
     getAppInfo: () => JSON.stringify({ versionName: 'UI fixture', versionCode: 0, packageName: 'development.fixture.only' }),
     getSetupStatus: () => JSON.stringify({ bootstrapInstalled: true, platformInstalled: scenario !== 'Interrupted onboarding' }),
     getSetupState: () => JSON.stringify({ running: false, phase: 'done' }),
@@ -186,6 +187,8 @@ export function installFixtures(scenario: Scenario) {
   window.AndroClaw = { request(id, operation) {
     const values: Record<string, unknown> = {
       runtime: { state: { phase: 'running', message: 'Development fixture', restarts: 0 }, enabled: true, boot: false, wakeLock: false },
+      runtimeCompatibility: { appVersion: '0.2', engine: '2026.10.2', node: '24.21.0', admittedEngine: '2026.10.2', admittedNode: '24.21.0', matchesPolicy: true },
+      appUpdates: { releases: [{ tag: 'v0.3', url: 'https://github.com/rzgrozt/AndroClaw/releases/tag/v0.3', draft: false, preview: true, hasApk: true }] },
       appearance: {}, backupStatus: {}, consumeNotificationRoute: {}, copy: {}, share: {}, dictate: { status: 'unavailable' },
     }
     queueMicrotask(() => window.dispatchEvent(new CustomEvent('native:assistant_result', { detail: {

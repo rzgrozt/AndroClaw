@@ -37,7 +37,6 @@ class JsBridge(
     companion object {
         private const val TAG = "JsBridge"
 
-        private const val API_TIMEOUT_MS = 5000
         private const val MILLIS_PER_SECOND = 1000L
         private const val LONG_RUNNING_MS = 30L * 60 * 1000
         private const val CANCEL_RETRY_MS = 1_000L
@@ -724,6 +723,7 @@ class JsBridge(
                 )
                 return
             }
+        if (kind == RunKinds.UPDATE) return runner.emitRefused(kind, UpdateReason.COMPATIBILITY)
         if (kind !in BridgeGuard.runKinds) return runner.emitRefused(null, UpdateReason.UNKNOWN)
         // Taken here, on the caller thread, before anything is launched; ManagedRunner.run releases it
         if (!RunLease.tryAcquire(kind)) {
@@ -865,33 +865,7 @@ class JsBridge(
     }
 
     private fun fetchApkUpdateInfo(): Map<String, Any?> =
-        try {
-            val url = java.net.URL("https://api.github.com/repos/AidanPark/openclaw-android/releases/latest")
-            val conn = url.openConnection() as java.net.HttpURLConnection
-            conn.connectTimeout = API_TIMEOUT_MS
-            conn.readTimeout = API_TIMEOUT_MS
-            conn.setRequestProperty("Accept", "application/vnd.github+json")
-            val body = conn.inputStream.bufferedReader().use { it.readText() }
-            conn.disconnect()
-            val release = gson.fromJson(body, Map::class.java) as? Map<*, *>
-            val tagName = release?.get("tagName") as? String ?: release?.get("tag_name") as? String
-            if (tagName == null) {
-                mapOf("error" to "no tag")
-            } else {
-                val latestVersion = tagName.trimStart('v')
-                val currentVersion =
-                    activity.packageManager
-                        .getPackageInfo(activity.packageName, 0)
-                        .versionName ?: "0.0.0"
-                mapOf(
-                    "currentVersion" to currentVersion,
-                    "latestVersion" to latestVersion,
-                    "updateAvailable" to (compareVersions(latestVersion, currentVersion) > 0),
-                )
-            }
-        } catch (e: Exception) {
-            mapOf("error" to e.message)
-        }
+        AppUpdates.legacyInfo(activity.packageManager.getPackageInfo(activity.packageName, 0).versionName ?: "")
 
     // ═══════════════════════════════════════════
     // System domain
@@ -1025,18 +999,4 @@ class JsBridge(
         }
     }
 
-    /** Returns positive if a > b, negative if a < b, 0 if equal (semver: major.minor.patch) */
-    private fun compareVersions(
-        a: String,
-        b: String,
-    ): Int {
-        val aParts = a.split(".").map { it.toIntOrNull() ?: 0 }
-        val bParts = b.split(".").map { it.toIntOrNull() ?: 0 }
-        val len = maxOf(aParts.size, bParts.size)
-        for (i in 0 until len) {
-            val diff = (aParts.getOrElse(i) { 0 }) - (bParts.getOrElse(i) { 0 })
-            if (diff != 0) return diff
-        }
-        return 0
-    }
 }

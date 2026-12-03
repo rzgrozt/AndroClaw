@@ -3160,12 +3160,25 @@ echo -e "  ${GREEN}✓${NC} ~/.bashrc configured"
 _oa_tmp="$PREFIX/bin/.oa.tmp.$$"
 if curl -fsSL "$REPO_BASE/oa.sh" -o "$_oa_tmp" 2>/dev/null \
         && [ "$(head -c 2 "$_oa_tmp" 2>/dev/null)" = "#!" ] \
-        && chmod +x "$_oa_tmp" && mv -f "$_oa_tmp" "$PREFIX/bin/oa"; then
+        && chmod +x "$_oa_tmp" && mv -f "$_oa_tmp" "$PREFIX/bin/oa-legacy"; then
     echo -e "  ${GREEN}✓${NC} oa CLI installed"
 else
     rm -f "$_oa_tmp"
     echo -e "  ${YELLOW}[WARN]${NC} oa CLI installation failed (non-critical)"
     oa_warn oa-cli
+fi
+
+# Refresh the APK-owned update policy after installing the optional legacy helper.
+if [ "${ANDROCLAW_ANDROID_APP:-}" = 1 ]; then
+    _oa_guard="$OCA_DIR/bin/oa-update-guard.sh"
+    if [ ! -s "$_oa_guard" ] || ! cp "$_oa_guard" "$PREFIX/bin/.oa.policy.tmp" \
+        || ! chmod +x "$PREFIX/bin/.oa.policy.tmp" || ! mv -f "$PREFIX/bin/.oa.policy.tmp" "$PREFIX/bin/oa"; then
+        echo 'The signed runtime update policy could not be installed. Retry setup.' >&2
+        OA_TOOLS_ERROR=env
+        exit 1
+    fi
+else
+    [ ! -f "$PREFIX/bin/oa-legacy" ] || cp "$PREFIX/bin/oa-legacy" "$PREFIX/bin/oa"
 fi
 
 # Files that oa --backup / oa --restore need, and the platform part of oa --status (the same

@@ -438,6 +438,7 @@ exit ${d}_rc
         copyNativeCompatAsset()
         copyPostSetupScript(File(ocaDir, "post-setup.sh"), keepExistingOnFailure = false)
         copyJavaScriptCompatAsset()
+        copyUpdatePolicyGuard()
     }
 
     /** Refresh from the signed APK before retrying interrupted setup; retain the prior copy on I/O failure. */
@@ -445,7 +446,16 @@ exit ${d}_rc
         File(homeDir, ".openclaw-android").mkdirs()
         copyNativeCompatAsset()
         copyJavaScriptCompatAsset()
+        copyUpdatePolicyGuard()
         copyPostSetupScript(postSetupScript, keepExistingOnFailure = true)
+    }
+
+    private fun copyUpdatePolicyGuard() {
+        val guard = File(homeDir, ".openclaw-android/bin/oa-update-guard.sh")
+        guard.parentFile!!.mkdirs()
+        replaceAtomically(guard, requireShebang = true) { out ->
+            context.assets.open("oa-update-guard.sh").use { it.copyTo(out) }
+        }
     }
 
     private fun copyJavaScriptCompatAsset() {
@@ -611,10 +621,21 @@ exit ${d}_rc
             val conn = URL(oaUrl).openConnection()
             conn.connectTimeout = DOWNLOAD_CONNECT_TIMEOUT_MS
             conn.readTimeout = DOWNLOAD_READ_TIMEOUT_MS
-            replaceAtomically(oaBin, requireShebang = true) { out -> conn.getInputStream().use { it.copyTo(out) } }
+            replaceAtomically(File(prefixDir, "bin/oa-legacy"), requireShebang = true) { out ->
+                conn.getInputStream().use { it.copyTo(out) }
+            }
             AppLogger.i(TAG, "oa CLI installed at ${oaBin.absolutePath}")
         } catch (e: Exception) {
-            AppLogger.w(TAG, "Failed to install oa CLI", e)
+            AppLogger.w(TAG, "Failed to install optional terminal helper")
+        } finally {
+            runCatching {
+                replaceAtomically(oaBin, requireShebang = true) { out ->
+                    context.assets.open("oa-update-guard.sh").use { it.copyTo(out) }
+                }
+            }.onFailure {
+                oaBin.delete()
+                AppLogger.w(TAG, "Terminal helper unavailable: runtime policy could not be installed")
+            }
         }
     }
 }

@@ -267,6 +267,7 @@ export const ko = {
   status_reason_health_failed: "업데이트는 진행되었지만 마지막 점검에서 OpenClaw 가 정상적으로 시작하지 못했습니다.",
   status_reason_interrupted: "실행이 중단되었습니다. 앱이 닫혔거나 다른 곳에서 중단했을 수 있습니다.",
   status_reason_cancelled: "업데이트를 취소했습니다.",
+  status_reason_compatibility: "This runtime updater has not passed AndroClaw compatibility and recovery checks. Open Settings > App & engine updates. Nothing was changed.",
   status_reason_not_installed: "OpenClaw 가 설치되어 있지 않아 업데이트를 진행하지 못했습니다. 초기 설치를 먼저 마치세요.",
   status_reason_unknown: "업데이트가 완료되었는지 확인하지 못했습니다. 다시 시도하거나, 터미널에서 `oa --update` 를 실행해 결과를 확인하세요.",
   status_refused_unknown: "업데이트를 시작하지 못했습니다. 다시 시도하고, 계속 실패하면 터미널에서 `oa --update` 를 실행하세요.",
