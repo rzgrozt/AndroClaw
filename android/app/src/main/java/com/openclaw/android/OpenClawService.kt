@@ -101,11 +101,13 @@ class OpenClawService : Service() {
 
     private fun runtimeReady(): Boolean {
         val home = File(filesDir, "home")
-        if (!File(home, ".openclaw-android/.post-setup-done").isFile || SetupGuard.isRunning()) return false
+        if (SetupGuard.isRunning()) return false
         if (!RunLease.tryAcquire(RunLease.RECOVERY)) return false
         try {
             // Recover even when a crash happened between the old and incoming directory renames.
             BackupHelpers.ensureClean()
+            AndroidRuntimeChanges.recover(filesDir)
+            if (!File(home, ".openclaw-android/.post-setup-done").isFile) return false
             AndroidBackupFiles.recover(home)
             return File(home, ".openclaw/openclaw.json").isFile
         } finally {
