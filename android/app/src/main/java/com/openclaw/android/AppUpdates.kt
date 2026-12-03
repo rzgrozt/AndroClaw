@@ -107,7 +107,7 @@ internal object AppUpdates {
             check(file.canonicalFile == file && file.isFile && file.length() in 1..MAX_BYTES)
             file.reader().use { input ->
                 val reader = JsonReader(input).apply { nestingLimit = 32 }
-                gson.fromJson(reader, JsonObject::class.java).get("version").asString.takeIf(version::matches)
+                gson.fromJson<JsonObject>(reader, JsonObject::class.java).get("version").asString.takeIf(version::matches)
             }
         }.getOrNull()
 

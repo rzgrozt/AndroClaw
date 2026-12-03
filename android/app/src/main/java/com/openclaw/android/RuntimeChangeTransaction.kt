@@ -214,7 +214,7 @@ internal class RuntimeChangeTransaction(
         direct(journal)
         if (!journal.exists()) return null
         check(journal.isFile && journal.length() in 1..MAX_JOURNAL_BYTES)
-        val data =
+        val data: JsonObject =
             journal.reader(Charsets.UTF_8).use { input ->
                 Gson().fromJson(JsonReader(input).apply { nestingLimit = 8 }, JsonObject::class.java)
             }
