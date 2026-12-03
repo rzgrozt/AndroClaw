@@ -130,6 +130,17 @@ try {
 } catch (error) {
   console.error(error.stack?.split('\n').slice(0, 4).join('\n') || error.message);
   if (error.detail) console.error(JSON.stringify(error.detail).slice(-2000));
+  if (error.actual !== undefined && error.expected !== undefined) {
+    const differences = [];
+    function compare(actual, expected, location = '$') {
+      if (differences.length >= 10 || JSON.stringify(actual) === JSON.stringify(expected)) return;
+      if (actual && expected && typeof actual === 'object' && typeof expected === 'object') {
+        for (const key of new Set([...Object.keys(actual), ...Object.keys(expected)])) compare(actual[key], expected[key], location + '.' + key);
+      } else differences.push({ path: location, actual: typeof actual === 'string' ? actual.slice(-128) : actual, expected: typeof expected === 'string' ? expected.slice(-128) : expected });
+    }
+    compare(error.actual, error.expected);
+    console.error(JSON.stringify({ fixtureHistoryDifferences: differences }));
+  }
   process.exitCode = 1;
 } finally {
   fs.mkdirSync('artifacts/qa', { recursive: true });

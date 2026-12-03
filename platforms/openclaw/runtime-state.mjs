@@ -23,8 +23,11 @@ function writeJson(file, data) {
   const fd = fs.openSync(file, fs.constants.O_WRONLY | fs.constants.O_TRUNC | fs.constants.O_NOFOLLOW);
   try { fs.writeFileSync(fd, JSON.stringify(data, null, 2) + '\n'); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
 }
-function tableMap(entries) {
-  entries = [...entries].sort((a, b) => b[0].length - a[0].length);
+export function runtimePathMapper(entries) {
+  entries = entries.flatMap(([source, target]) => {
+    const alias = source.match(/^\/data\/(?:data|user\/0)\/([^/]+)(\/.*)$/);
+    return alias ? [[source, target], ['/data/data/' + alias[1] + alias[2], target], ['/data/user/0/' + alias[1] + alias[2], target]] : [[source, target]];
+  }).sort((a, b) => b[0].length - a[0].length);
   return value => { const found = entries.find(([source]) => inside(value, source)); return found ? found[1] + value.slice(found[0].length) : null; };
 }
 function walk(roots, visit) {
@@ -218,11 +221,11 @@ export async function migrateState(filesDir, plan, { sourceEnv = process.env, si
     oldStage.push([old, target]); logical.unshift([target, old]); entries.push([asset.source, target]); finalEntries.push([target, asset.source]); workspaces.push(relative);
   }
   const roots = [state, ...finalEntries.slice(1).map(([source]) => source)];
-  rewriteLinks(roots, tableMap([...oldStage, ...roots.map(root => [root, root])]), tableMap(logical));
+  rewriteLinks(roots, runtimePathMapper([...oldStage, ...roots.map(root => [root, root])]), runtimePathMapper(logical));
   const assets = entries.map(([source, target], index) => ({ kind: index ? 'workspace' : 'state', source, target: path.relative(incoming, target) }));
   progress({ stage: 'relocate_state' });
   relocate(state, incoming, assets);
-  const map = tableMap([...entries, [path.join(filesDir, 'usr/lib/node_modules/openclaw'), engine], [path.join(filesDir, 'home/.openclaw-android/node'), path.join(incoming, 'node')]]);
+  const map = runtimePathMapper([...entries, [path.join(filesDir, 'usr/lib/node_modules/openclaw'), engine], [path.join(filesDir, 'home/.openclaw-android/node'), path.join(incoming, 'node')]]);
   const configFile = path.join(state, 'openclaw.json'), config = json(configFile);
   setAgentStorage(config, plan.agents, map);
   const plugins = pluginPaths(config, map);
@@ -250,7 +253,7 @@ export async function migrateState(filesDir, plan, { sourceEnv = process.env, si
   progress({ stage: 'finalize_state_paths' });
   const finalAssets = finalEntries.map(([source, target], index) => ({ kind: index ? 'workspace' : 'state', source, target: path.relative(path.join(filesDir, 'home'), target) }));
   relocate(state, path.join(filesDir, 'home'), finalAssets);
-  const finalMap = tableMap([...finalEntries, [engine, path.join(filesDir, 'usr/lib/node_modules/openclaw')], [path.join(incoming, 'node'), path.join(filesDir, 'home/.openclaw-android/node')]]);
+  const finalMap = runtimePathMapper([...finalEntries, [engine, path.join(filesDir, 'usr/lib/node_modules/openclaw')], [path.join(incoming, 'node'), path.join(filesDir, 'home/.openclaw-android/node')]]);
   const finalConfig = json(configFile); pluginPaths(finalConfig, finalMap); writeJson(configFile, finalConfig);
   rewriteLinks(roots, finalMap);
   progress({ stage: 'state_prepared' });

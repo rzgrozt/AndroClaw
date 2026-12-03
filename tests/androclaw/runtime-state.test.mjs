@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
-import { pluginPaths, copyPluginDependencies } from '../../platforms/openclaw/runtime-state.mjs';
+import { pluginPaths, copyPluginDependencies, runtimePathMapper } from '../../platforms/openclaw/runtime-state.mjs';
 
 test('plugin runtime paths require a protected mapping while source archive provenance stays metadata', () => {
   const config = { plugins: { load: { paths: ['/private/state/plugin'] }, installs: { fixture: { installPath: '/private/state/plugin', sourcePath: '/Downloads/source.tgz' } } } };
@@ -40,4 +40,13 @@ test('plugin dependencies preserve snapshots and retarget private links without 
 test('migration helpers and the canonical relocation adapter remain identical to the signed assets', () => {
   assert.deepEqual(fs.readFileSync(new URL('../../platforms/openclaw/runtime-state.mjs', import.meta.url)), fs.readFileSync(new URL('../../android/app/src/main/assets/runtime-compat/runtime-state.mjs', import.meta.url)));
   assert.deepEqual(fs.readFileSync(new URL('../../platforms/openclaw/backup-relocate.cjs', import.meta.url)), fs.readFileSync(new URL('../../android/app/src/main/assets/backup-relocate.cjs', import.meta.url)));
+});
+
+test('Android primary-user path aliases map to the same staging root without crossing users or packages', () => {
+  const source = '/data/data/com.androclaw.android/files/home/.openclaw';
+  const map = runtimePathMapper([[source, '/private/stage']]);
+  assert.equal(map(source + '/agents/main'), '/private/stage/agents/main');
+  assert.equal(map('/data/user/0/com.androclaw.android/files/home/.openclaw/agents/main'), '/private/stage/agents/main');
+  assert.equal(map('/data/user/10/com.androclaw.android/files/home/.openclaw/agents/main'), null);
+  assert.equal(map('/data/user/0/another.app/files/home/.openclaw/agents/main'), null);
 });
