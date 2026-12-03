@@ -53,7 +53,9 @@ parity is not a gate for this delivery. Main-app work continues on
 - [x] Implement scoped, exclusive transcript archive publication using the engine's existing native filesystem API.
 - [ ] Complete Android archive/repair acceptance when device checks resume.
 - [x] Add project app-release checks, explicit preview selection, installed runtime policy reporting and a guard against the unadmitted legacy updater; lightweight contracts verified, native acceptance pending.
-- [ ] Finish encrypted backup/restore and implement/accept compatibility-aware engine migration with paired rollback.
+- [x] Implement fixed-path, identity-bound three-tree runtime replacement and native startup recovery; new native tests remain unexecuted.
+- [ ] Wire admitted candidate installation, isolated migration, health validation and explicit update/paired-rollback controls.
+- [ ] Finish encrypted backup/restore and compatibility-aware engine migration/rollback acceptance.
 - [ ] Resolve browser executable availability and document remaining provider/device limitations.
 - [ ] Final signed APK and acceptance documentation.
 

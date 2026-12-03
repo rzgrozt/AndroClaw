@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-03",
+  "source": "31514f6",
+  "run": "https://github.com/rzgrozt/AndroClaw/actions/runs/47108569953",
+  "existingLightweightSuite": "passed",
+  "newJvmTestMethodsDeclared": 11,
+  "newJvmTestsExecuted": false,
+  "nativeCompilation": false,
+  "androidExecution": false,
+  "frontendAndBrowser": "skipped: native-only changes",
+  "implementation": "Three fixed runtime/state trees; directory identity journal; native pre-launch recovery",
+  "remaining": [
+    "Signed candidate installation",
+    "Isolated snapshot relocation and engine migration",
+    "Admitted Android staging boundary",
+    "Configuration and live health validation",
+    "Process-owned update and rollback controls",
+    "Native and device acceptance",
+    "Final signed APK"
+  ],
+  "completionClaim": "Implementation progress only; full engine updates and rollback remain unfinished"
+}

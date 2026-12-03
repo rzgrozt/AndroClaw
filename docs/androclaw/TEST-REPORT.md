@@ -129,3 +129,20 @@ This does not complete independent engine migration or paired rollback. Native
 compilation, network/probe behavior and wrapper installation remain unverified
 while Android checks are deferred. No new APK was built or released. See
 [update behavior and limits](UPDATES.md).
+
+
+### Paired runtime replacement core — implementation only
+
+`31514f6` adds a fixed-path journal for the complete engine, Node and canonical
+state trees, with directory-identity checks, file/directory sync boundaries,
+validation-triggered rollback, retained candidate data and resumable native startup
+recovery. Eleven new JVM fixture methods are declared but **not executed**.
+The candidate installer, migration orchestrator and consumer update/rollback flow
+are not connected, and no additional engine version is admitted.
+
+[Run 47108569953](https://github.com/rzgrozt/AndroClaw/actions/runs/47108569953)
+passed the existing lightweight suite. Native compilation/JVM/Android checks stayed
+skipped; frontend/browser work was appropriately skipped for native-only changes.
+That result is a regression check of existing lightweight coverage, **not** execution
+or acceptance of the new transaction. No new APK was built. See
+[transaction scope and remaining integration](RUNTIME-CHANGES.md).
