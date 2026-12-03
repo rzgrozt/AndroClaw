@@ -6,6 +6,9 @@ plugins {
     alias(libs.plugins.ktlint)
 }
 
+// CI can assemble an unsigned artifact for local signing; normal release builds still require the private key.
+val unsignedRelease = providers.gradleProperty("androclaw.unsignedRelease").orNull == "true"
+
 android {
     namespace = "com.openclaw.android"
     compileSdk = 36
@@ -20,8 +23,8 @@ android {
         minSdk = 24
         //noinspection ExpiredTargetSdkVersion
         targetSdk = 28
-        versionCode = 200
-        versionName = "0.2"
+        versionCode = 300
+        versionName = "0.3"
 
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
 
@@ -76,7 +79,7 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (unsignedRelease) null else signingConfigs.getByName("release")
             isMinifyEnabled = false
             isShrinkResources = false
             proguardFiles(
@@ -189,6 +192,7 @@ val buildGlibcCompat by tasks.registering(Exec::class) {
 
 val validateReleaseSigning by tasks.registering {
     description = "Require a complete private signing configuration for release APKs"
+    onlyIf { !unsignedRelease }
     doLast {
         val config = android.signingConfigs.getByName("release")
         check(

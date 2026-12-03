@@ -1,0 +1,83 @@
+name: Release APK for local signing
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  assemble:
+    name: Compile release APK without uploading the private signing key
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.21.0'
+          cache: npm
+          cache-dependency-path: android/www/package-lock.json
+      - uses: android-actions/setup-android@v4
+      - name: Install build SDK
+        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358'
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/libs.versions.toml') }}
+          restore-keys: gradle-${{ runner.os }}-
+      - run: npm ci
+        working-directory: android/www
+      - name: Assemble unsigned release
+        run: ./gradlew --no-daemon -Pandroclaw.unsignedRelease=true assembleRelease
+        working-directory: android
+      - name: Record source and packaged frontend provenance
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, re, subprocess, zipfile
+          apk = pathlib.Path('android/app/build/outputs/apk/release/app-release-unsigned.apk')
+          assert apk.is_file(), 'Expected the explicit unsigned release artifact'
+          entries = {}
+          with zipfile.ZipFile(apk) as archive:
+              for source in pathlib.Path('android/www/dist').rglob('*'):
+                  if not source.is_file(): continue
+                  relative = str(source.relative_to('android/www/dist'))
+                  data = source.read_bytes()
+                  assert archive.read('assets/www/' + relative) == data, 'Packaged frontend differs from this build'
+                  if source.suffix == '.js':
+                      for marker in (b'Development fixture does not implement', b'AndroClaw UI lab', b'Never replace a native Android bridge'):
+                          assert marker not in data, 'Development fixture in release assets'
+                  entries[relative] = hashlib.sha256(data).hexdigest()
+          badging = subprocess.check_output([os.environ['ANDROID_HOME'] + '/build-tools/36.0.0/aapt', 'dump', 'badging', str(apk)], text=True)
+          package = badging.splitlines()[0]
+          assert "name='com.androclaw.android'" in package
+          record = dict(sourceCommit=os.environ['GITHUB_SHA'], runId=os.environ['GITHUB_RUN_ID'],
+              apk=apk.name, apkSha256=hashlib.sha256(apk.read_bytes()).hexdigest(), apkBytes=apk.stat().st_size,
+              signed=False, package=package, frontendSha256=entries,
+              notRun=['Android/JVM tests', 'Emulator/device checks', 'Personal account authorization'])
+          (apk.parent / 'build-provenance.json').write_text(json.dumps(record, indent=2) + '\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as report:
+              report.write('Release compilation and APK/frontend provenance checks passed.\n\n')
+              report.write('Unsigned artifact: local release signing is required before installation. No private signing key was uploaded.\n\n')
+              report.write('Android/JVM tests and emulator/device checks were not run.\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AndroClaw-release-for-local-signing
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            android/app/build/outputs/apk/release/app-release-unsigned.apk
+            android/app/build/outputs/apk/release/build-provenance.json

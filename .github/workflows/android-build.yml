@@ -9,6 +9,10 @@ on:
     paths: ['android/**', 'scripts/**', 'platforms/**', 'post-setup.sh', 'tests/**', '.github/workflows/android-build.yml']
   workflow_dispatch:
     inputs:
+      release_apk:
+        description: Assemble release APK for local signing, without Android tests or emulators
+        type: boolean
+        default: false
       android_checks:
         description: Explicitly opt in to Android builds and native tests
         type: boolean
@@ -32,6 +36,7 @@ concurrency:
 
 jobs:
   preview:
+    if: github.event_name != 'workflow_dispatch' || !inputs.release_apk
     name: Frontend checks and broad browser journeys
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -120,6 +125,10 @@ jobs:
             artifacts/qa/ui-preview.json
             artifacts/qa/showcase-*.png
           retention-days: 14
+
+  release:
+    if: github.event_name == 'workflow_dispatch' && inputs.release_apk
+    uses: ./.github/workflows/release-apk.yml
 
   verify:
     if: github.event_name == 'workflow_dispatch' && (inputs.android_checks || inputs.device_tests)

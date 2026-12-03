@@ -38,3 +38,22 @@ Push only the reviewed source branch and the intended release tag. Do not push i
 After publication, check the repository default branch, README links/images, release metadata, downloadable APK, and checksum against the local artifact. Keep the APK and signing identity for update compatibility.
 
 The APK signature is the Android update identity. The inherited upstream runtime manifest signatures are a separate trust mechanism; do not replace their pinned source or verification keys simply because the Android app now has its own repository.
+
+## GitHub assembly with local signing
+
+Dispatch `Android Build` on the source branch with `release_apk=true` and leave
+Android/device test inputs false. This calls `release-apk.yml` and runs only the
+release assembly/provenance job; it does not run JVM tests or an emulator.
+
+The explicit `-Pandroclaw.unsignedRelease=true` property produces an unsigned APK
+without a signing key in GitHub. Ordinary release builds still require the private
+signing configuration. The artifact `AndroClaw-release-for-local-signing` contains
+the unsigned APK and source/package/frontend provenance. It cannot be installed
+until signed locally with the existing release certificate. Do not publish this
+intermediate unsigned artifact as a device release.
+
+Keep the private keystore on the local machine. Sign the downloaded APK with
+Android `apksigner`, verify the release certificate fingerprint, package/version,
+and packaged frontend hashes, and place the installable result under `output/v0.3/`.
+This final signing/inspection is separate from compilation and does not require a
+local Gradle build.
