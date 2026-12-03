@@ -109,6 +109,9 @@ try {
   await frame.getByRole('button', { name: 'Files', exact: true }).click();
   await frame.locator('.workspace-files .setting-row').filter({ hasText: 'outputs' }).click();
 
+  await frame.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Assistant', exact: true }).click();
+  await composer.fill('Keep this unsent draft through runtime changes.');
+  await frame.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Workspace', exact: true }).click();
   await frame.getByRole('button', { name: 'Settings', exact: true }).click();
   await frame.locator('.setting-row').filter({ hasText: 'App & engine updates' }).click();
   await frame.getByText('Your installed versions match this app’s compatibility policy.', { exact: true }).waitFor();
@@ -121,6 +124,7 @@ try {
   record.checks.push('Updates distinguish app releases from installed engine policy, require explicit preview selection and open only the project release page through an isolated native fixture');
   const runtimeChanges = frame.getByRole('region', { name: 'Runtime changes', exact: true });
   const draftBeforeRuntimeChange = await frame.locator('body').evaluate(() => localStorage.getItem('androclaw.drafts.v1'));
+  assert.ok(draftBeforeRuntimeChange?.includes('Keep this unsent draft through runtime changes.'));
   await runtimeChanges.getByRole('button', { name: 'Prepare approved runtime', exact: true }).click();
   await frame.getByRole('dialog', { name: 'Prepare the approved runtime?', exact: true }).getByRole('button', { name: 'Prepare runtime', exact: true }).click();
   await runtimeChanges.getByRole('button', { name: 'Apply prepared runtime', exact: true }).waitFor();
