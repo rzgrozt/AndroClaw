@@ -75,6 +75,7 @@ try {
     fs.mkdirSync(path.dirname(destination), { recursive: true, mode: 0o700 });
     fs.cpSync(source, destination, { recursive: true, verbatimSymlinks: true });
   }
+  fs.chmodSync(incomingState, 0o700); // The native bounded extractor enforces private root permissions.
   // Emulate the separately tested native extractor's relocation of archive symlinks into private staging.
   const mapping = assets.map(asset => [asset.source, path.join(incomingState, asset.target)]).sort((a, b) => b[0].length - a[0].length);
   function remap(value, reverse = false) {
@@ -127,7 +128,7 @@ try {
   record.ok = true;
   console.log(JSON.stringify(record));
 } catch (error) {
-  console.error(error.message);
+  console.error(error.stack?.split('\n').slice(0, 4).join('\n') || error.message);
   if (error.detail) console.error(JSON.stringify(error.detail).slice(-2000));
   process.exitCode = 1;
 } finally {

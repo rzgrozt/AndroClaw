@@ -91,6 +91,6 @@ internal class RuntimeCandidate(
         private const val MAX_JSON_BYTES = 4096
         private const val MAX_DOWNLOAD_BYTES = 512 * 1024 * 1024L
         private val STAGES =
-            setOf("download_node", "extract_node", "download_engine", "install_engine", "postinstall", "verify_inventory", "adapt_engine", "candidate_prepared")
+            setOf("download_node", "extract_node", "download_engine", "install_engine", "postinstall", "verify_inventory", "adapt_engine", "candidate_prepared", "inspect_state", "relocate_state", "stage_plugins", "migrate_databases", "check_staged_health", "finalize_state_paths", "state_prepared")
     }
 }

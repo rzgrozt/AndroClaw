@@ -140,7 +140,8 @@ function disableAutomation(config) {
   leaf(object(config, 'plugins'), 'enabled', false);
   const agents = object(config, 'agents'), defaults = object(agents, 'defaults');
   leaf(object(defaults, 'heartbeat'), 'every', '0m');
-  for (const agent of [...(agents.list || []), ...Object.values(agents.entries || {})]) leaf(object(agent, 'heartbeat'), 'every', '0m');
+  leaf(object(defaults, 'memorySearch'), 'enabled', false);
+  for (const agent of [...(agents.list || []), ...Object.values(agents.entries || {})]) { leaf(object(agent, 'heartbeat'), 'every', '0m'); leaf(object(agent, 'memorySearch'), 'enabled', false); }
   return () => { for (const restore of controls.reverse()) restore(); };
 }
 async function freePort() {
@@ -186,6 +187,7 @@ export async function healthCheck(node, engine, env, state, { signal, verify } =
   }
 }
 export async function migrateState(filesDir, plan, { sourceEnv = process.env, signal, progress = () => {}, verify } = {}) {
+  progress({ stage: 'inspect_state' });
   filesDir = fs.realpathSync(filesDir);
   const work = path.join(filesDir, '.androclaw-runtime-change'), incoming = path.join(work, 'incoming');
   const state = path.join(incoming, 'state'), engine = path.join(incoming, 'engine'), node = path.join(incoming, 'node/bin/node');

@@ -32,6 +32,8 @@ internal class RuntimeStateMigration(
         val oldEngine = checkNotNull(compatibility["engine"] as? String)
         val oldNode = checkNotNull(compatibility["node"] as? String)
         check(oldEngine == "2026.10.2" && candidate.engine == "2026.10.2") { "This migration pair is not admitted" }
+        val progress = File(work, "progress.json")
+        check(progress.canonicalFile == progress && (!progress.exists() || progress.isFile && progress.delete()))
         stage("snapshot")
         val archive = File(work, "snapshot.tgz")
         check(archive.canonicalFile == archive && (!archive.exists() || archive.isFile && archive.delete()))
