@@ -16,7 +16,7 @@ These files must stay byte-identical when bundled assets change:
 - `post-setup.sh` ↔ `android/app/src/main/assets/post-setup.sh`
 - `patches/glibc-compat.js` ↔ `android/app/src/main/assets/glibc-compat.js`
 
-The signed `android/app/src/main/assets/runtime-policy.json` must also match the admitted version pair.
+The signed `android/app/src/main/assets/runtime-policy.json` must also match the admitted version pair and curated artifact digests. The [candidate preparer](RUNTIME-CANDIDATE.md) verifies those bytes before installation into staging.
 
 The shell installer reads the OpenClaw/Node version pair in `platforms/openclaw/config.env`; the bundled post-setup script carries the same pair. Update both only after the candidate passes compatibility tests and Android execution.
 

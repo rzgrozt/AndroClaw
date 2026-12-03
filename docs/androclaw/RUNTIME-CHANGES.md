@@ -2,8 +2,8 @@
 
 The main-app branch now has a native transaction core for replacing OpenClaw,
 Node.js and canonical assistant state together. Startup recovery is connected.
-The candidate installer, migration orchestration and consumer update/rollback
-controls are still unfinished. The legacy update path remains guarded.
+[Pinned candidate preparation](RUNTIME-CANDIDATE.md) is implemented and host-verified.
+Migration orchestration and consumer update/rollback controls are still unfinished. The legacy update path remains guarded.
 
 This is implementation progress, not an accepted engine-update feature. No new
 runtime version is admitted, and the new Kotlin code and its JVM fixtures have
@@ -62,8 +62,8 @@ engine CLI, Activity or WebView. A nonexistent transaction directory is a no-op.
 
 ## Remaining integration
 
-1. Install an admitted candidate into private staging using signed artifact digests,
-   without changing live wrappers, binaries or canonical state.
+1. Accept the implemented [candidate preparer](RUNTIME-CANDIDATE.md) on Android; its
+   host journey verifies artifact digests and preservation of seeded live trees.
 2. Pause the host with the existing maintenance/owned-process controls and create a
    consistent snapshot through the current canonical engine.
 3. Extract/relocate all supported workspaces into the candidate state. Validate the
@@ -72,7 +72,8 @@ engine CLI, Activity or WebView. A nonexistent transaction directory is a no-op.
 4. Add an explicitly admitted staging boundary to the Android adapters. The current
    helper accepts only canonical `home/.openclaw`; pointing it at arbitrary staging
    through an environment variable does **not** make migration supported.
-5. Run migration, configuration and actual health checks before accepting the pair;
+5. Finalize the temporary Node launcher for its canonical location, and run migration,
+   configuration and actual health checks before accepting the pair;
    retain the matching earlier program and state, not only a data archive.
 6. Connect process-owned operation state, progress, cancellation boundaries and
    explicit update/rollback confirmation to the existing Settings design.

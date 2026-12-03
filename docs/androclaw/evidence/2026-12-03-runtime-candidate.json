@@ -1,0 +1,36 @@
+{
+  "engine": "2026.10.2",
+  "node": "24.21.0",
+  "stages": [
+    "download_node",
+    "extract_node",
+    "download_engine",
+    "install_engine",
+    "postinstall",
+    "verify_inventory",
+    "adapt_engine",
+    "candidate_prepared"
+  ],
+  "checks": [
+    "Official pinned Node archive and engine tarball pass their signed-policy digests",
+    "Candidate Node runs, npm installs into an isolated prefix, and engine inventory bytes match",
+    "Pinned compatibility adapters apply/check, and the CLI runs after candidate relocation",
+    "All three current runtime and state trees retain their original entries and bytes"
+  ],
+  "ok": true,
+  "inventoryEntries": 11824,
+  "source": "c1b5ff50abd8ca4b07bd42c58d2186f85fc1cceb",
+  "run": "https://github.com/rzgrozt/AndroClaw/actions/runs/47112155779",
+  "platform": "GitHub-hosted Ubuntu 24.04 x86_64",
+  "candidateBoundaryTests": 9,
+  "frontendAndBrowser": "skipped: no frontend changes in the corrected commit",
+  "notVerified": [
+    "Native Kotlin compilation and Android execution",
+    "Fresh ARM64 artifact execution",
+    "Canonical state snapshot relocation and migration in this flow",
+    "Staged Node launcher finalization before commit",
+    "Process-owned update coordinator and UI",
+    "Paired activation/rollback with actual engine data",
+    "Final APK"
+  ]
+}

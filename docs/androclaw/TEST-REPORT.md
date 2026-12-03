@@ -146,3 +146,25 @@ skipped; frontend/browser work was appropriately skipped for native-only changes
 That result is a regression check of existing lightweight coverage, **not** execution
 or acceptance of the new transaction. No new APK was built. See
 [transaction scope and remaining integration](RUNTIME-CHANGES.md).
+
+
+### Pinned candidate preparation — host verified
+
+[Run 47112155779](https://github.com/rzgrozt/AndroClaw/actions/runs/47112155779)
+passed for `c1b5ff5`: the lightweight suite, nine candidate boundary tests and an
+actual x86_64 Node/OpenClaw candidate preparation. The host verified both artifact
+digests, executed Node 24.21.0, installed the OpenClaw 2026.10.2 tarball into a
+private prefix, ran its bundled postinstall and checked all 11,824 inventory entries.
+Pinned adapters applied/checked, the CLI ran after candidate relocation, and all
+three seeded current-tree fixtures retained their entries and bytes.
+
+An earlier host run caught npm refusing a shared user/global config path before
+installation; the corrected run uses distinct private empty configuration files.
+[Evidence](evidence/2026-12-03-runtime-candidate.json) records the final result.
+Frontend/browser work was skipped for the corrected native/helper-only changes.
+
+This is not Android, ARM64, migration or paired-rollback acceptance. Native helper
+copying/execution and the maintenance integration are implemented but uncompiled.
+The staged launcher still needs canonical finalization, and the process-owned
+migration/activation/UI coordinator remains unfinished. No new engine version or
+APK is admitted by these checks. See [candidate scope](RUNTIME-CANDIDATE.md).
