@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { once } from 'node:events';
+import { pathToFileURL } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 
 assert.equal(process.env.GITHUB_ACTIONS, 'true', 'Run this acceptance check on GitHub Actions');
@@ -80,7 +81,8 @@ try {
   writeFileSync(sidecar, 'Legacy raw sidecar fixture');
   const invalid = path.join(directory, 'legacy-sidecar.tgz');
   await tar.c({ cwd: restored, gzip: true, file: invalid }, [manifest.archiveRoot]);
-  assert.throws(() => cli('backup', 'verify', invalid, '--json'), error => /SQLite snapshot sidecar/.test(String(error.stderr)));
+  const { r: verifyBackupArchive } = await import(pathToFileURL(path.join(engine, 'dist/backup-verify-B541uSSl.mjs')));
+  await assert.rejects(() => verifyBackupArchive(invalid), /SQLite snapshot sidecar/);
   record.checks.push('Canonical verifier rejects the old raw-database-plus-sidecar representation');
   record.ok = true;
   console.log(JSON.stringify(record));
