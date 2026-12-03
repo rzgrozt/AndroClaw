@@ -16,6 +16,7 @@ const record = { engine: '2026.10.2', node: process.version, checks: [], ok: fal
 const integrity = 'FuLLF+WI12ypwQ0r+pcKDcmB+kXus5N4QClaKEnaAn6GN4I1AitkOhwv0GFl2rVKpvuUBDQWIfglHNy6Trv/EQ==';
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 let gateway, exit;
+const token = randomUUID();
 try {
   const response = await fetch('https://registry.npmjs.org/openclaw/-/openclaw-2026.10.2.tgz');
   assert.equal(response.ok, true);
@@ -30,7 +31,7 @@ try {
   const home = path.join(directory, 'home'), state = path.join(home, '.openclaw'), workspace = path.join(home, 'workspace');
   const temp = path.join(directory, 'tmp');
   for (const p of [state, workspace, temp]) mkdirSync(p, { recursive: true, mode: 0o700 });
-  const token = randomUUID(), port = 18791;
+  const port = 18791;
   const env = { ...process.env, HOME: home, OPENCLAW_HOME: home, OPENCLAW_STATE_DIR: state, OPENCLAW_CONFIG_PATH: path.join(state, 'openclaw.json'), TMPDIR: temp, OPENCLAW_SKIP_CHANNELS: '1' };
   for (const key of Object.keys(env)) if (/^(?:OPENAI|ANTHROPIC|GEMINI|GOOGLE|GROQ|OPENROUTER)_/.test(key)) delete env[key];
   writeFileSync(env.OPENCLAW_CONFIG_PATH, JSON.stringify({ gateway: { mode: 'local', auth: { mode: 'token', token } }, agents: { defaults: { workspace } }, cron: { enabled: false } }), { mode: 0o600 });
@@ -85,8 +86,9 @@ try {
   console.log(JSON.stringify(record));
 } catch (error) {
   // Only isolated synthetic state exists here. Keep diagnostic output bounded.
-  console.error(String(error.stack || error).slice(0, 1500));
-  if (error.stderr) console.error(String(error.stderr).slice(-2000));
+  console.error(JSON.stringify({ name: error.name, status: error.status, signal: error.signal, message: error.code || 'Pinned engine backup acceptance failed' }));
+  const detail = [error.stdout, error.stderr, error.actual, error.expected].filter(value => value !== undefined).join('\n').replaceAll(token, '[fixture token]');
+  console.error(detail.slice(-2500));
   process.exitCode = 1;
 } finally {
   if (gateway?.exitCode === null) { gateway.kill('SIGKILL'); await exit; }
