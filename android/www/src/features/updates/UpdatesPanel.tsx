@@ -5,6 +5,7 @@ import { bridge } from '../../lib/bridge'
 import { useRoute } from '../../lib/router'
 import { SettingRow, Switch } from '../../product/ui/Primitives'
 import { createReleaseReader, releasesUrl, selectAppRelease, type RuntimeCompatibility } from './updates.service'
+import { RuntimeChangesPanel } from './RuntimeChangesPanel'
 
 const readReleases = createReleaseReader(() => native('appUpdates'))
 export function UpdatesPanel() {
@@ -62,8 +63,8 @@ export function UpdatesPanel() {
         <p className="settings-detail-copy" role="status">{runtime.matchesPolicy ? 'Your installed versions match this app’s compatibility policy.' : 'Your installed versions do not currently match the app policy, or could not be verified. Review runtime diagnostics before using the assistant.'}</p>
       </> : <p role="status">Reading installed runtime versions…</p>}
       <p className="settings-detail-copy">Engine and app updates are separate. A newer upstream engine is not automatically compatible with Android. Runtime changes require an admitted version pair, a consistent data backup, migration checks and recovery for the matching engine and state.</p>
-      <p className="fine-print">Independent engine migration and rollback are not yet available in this app. The legacy terminal updater is guarded because it cannot satisfy those checks. A newer engine requires a compatible AndroClaw release.</p>
       <div className="button-row"><button className="secondary" onClick={() => navigate('/settings/backup')}>Backup & restore</button><button className="secondary" onClick={() => navigate('/settings/diagnostics')}>Runtime diagnostics</button></div>
     </section>
+    <RuntimeChangesPanel />
   </div>
 }

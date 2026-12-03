@@ -42,6 +42,28 @@ export function ProductApp() {
   }, [onboarded, navigate])
   useEffect(() => {
     if (!onboarded) return
+    let current = true, wasBusy = false, receivedEvent = false
+    const changed = (value: { busy?: boolean; changeId?: string }) => {
+      if (!current) return
+      if (value.busy) { wasBusy = true; gateway.disconnect(); return }
+      const newPair = !!value.changeId && localStorage.getItem('androclaw.lastRuntimeChange') !== value.changeId
+      if (newPair) {
+        for (const key of Object.keys(localStorage)) if (key.startsWith('androclaw.token.')) localStorage.removeItem(key)
+        localStorage.setItem('androclaw.lastRuntimeChange', value.changeId!)
+      }
+      if (wasBusy || newPair) {
+        wasBusy = false
+        // A fresh Gateway epoch reloads canonical history and subscriptions; unsent drafts are retained.
+        gateway.disconnect(); void gateway.connect()
+      }
+    }
+    const event = (value: Event) => { receivedEvent = true; changed((value as CustomEvent).detail) }
+    void native<{ busy?: boolean; changeId?: string }>('runtimeChangeStatus').then(value => { if (!receivedEvent) changed(value) }).catch(() => {})
+    window.addEventListener('native:runtime_change', event)
+    return () => { current = false; window.removeEventListener('native:runtime_change', event) }
+  }, [onboarded])
+  useEffect(() => {
+    if (!onboarded) return
     let current = true
     const restored = (value: { restoreId?: string }) => {
       if (!current || !value.restoreId || localStorage.getItem('androclaw.lastRestoreId') === value.restoreId) return

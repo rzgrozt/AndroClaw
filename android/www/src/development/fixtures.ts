@@ -184,8 +184,28 @@ export function installFixtures(scenario: Scenario) {
     getRunState: () => JSON.stringify(scenario === 'Interrupted onboarding' ? { kind: 'SETUP', phase: 'failed', reason: 'INTERRUPTED', stage: 4 } : {}),
     getSetupResult: () => JSON.stringify({ managed: true }),
   } as NonNullable<Window['OpenClaw']>
-  window.AndroClaw = { request(id, operation) {
+  let runtimeChange: import('../features/updates/RuntimeChangesPanel').RuntimeChangeStatus = { phase: 'idle', message: '', busy: false, canCancel: false }
+  const pair = { engine: '2026.10.2', node: '24.21.0' }
+  const changed = () => window.dispatchEvent(new CustomEvent('native:runtime_change', { detail: structuredClone(runtimeChange) }))
+  window.AndroClaw = { request(id, operation, argumentsJSON) {
+    const args = JSON.parse(argumentsJSON)
+    let accepted = true
+    if (operation === 'runtimeChangePrepare') {
+      runtimeChange = { phase: 'ready', message: 'Development fixture: candidate checked. No runtime installation occurred.', busy: true, canCancel: true, preview: { id: crypto.randomUUID(), from: pair, to: pair } }
+      changed()
+    } else if (operation === 'runtimeChangeCancel') {
+      runtimeChange = { phase: 'cancelled', message: 'Development fixture: runtime change cancelled.', busy: false, canCancel: false }
+      changed()
+    } else if (operation === 'runtimeChangeApply') {
+      accepted = runtimeChange.phase === 'ready' && runtimeChange.preview?.id === args.id
+      if (accepted) { runtimeChange = { phase: 'complete', message: 'Development fixture: runtime applied.', busy: false, canCancel: false, previous: pair, changeId: crypto.randomUUID() }; changed() }
+    } else if (operation === 'runtimeChangeRollback') {
+      accepted = args.confirmDataRollback === true && !!runtimeChange.previous
+      if (accepted) { runtimeChange = { phase: 'complete', message: 'Development fixture: previous runtime and data restored.', busy: false, canCancel: false, changeId: crypto.randomUUID() }; changed() }
+    }
     const values: Record<string, unknown> = {
+      runtimeChangeStatus: runtimeChange,
+      runtimeChangePrepare: accepted, runtimeChangeCancel: accepted, runtimeChangeApply: accepted, runtimeChangeRollback: accepted,
       runtime: { state: { phase: 'running', message: 'Development fixture', restarts: 0 }, enabled: true, boot: false, wakeLock: false },
       runtimeCompatibility: { appVersion: '0.2', engine: '2026.10.2', node: '24.21.0', admittedEngine: '2026.10.2', admittedNode: '24.21.0', matchesPolicy: true },
       appUpdates: { releases: [{ tag: 'v0.3', url: 'https://github.com/rzgrozt/AndroClaw/releases/tag/v0.3', draft: false, preview: true, hasApk: true }] },
