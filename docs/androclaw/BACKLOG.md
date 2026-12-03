@@ -52,7 +52,8 @@ parity is not a gate for this delivery. Main-app work continues on
 - [ ] Complete plugin-owned browser authorization where the admitted engine provides a usable account flow; MCP authorization is currently reported as status.
 - [x] Implement scoped, exclusive transcript archive publication using the engine's existing native filesystem API.
 - [ ] Complete Android archive/repair acceptance when device checks resume.
-- [ ] Finish encrypted backup/restore and compatibility-aware update/rollback acceptance.
+- [x] Add project app-release checks, explicit preview selection, installed runtime policy reporting and a guard against the unadmitted legacy updater; lightweight contracts verified, native acceptance pending.
+- [ ] Finish encrypted backup/restore and implement/accept compatibility-aware engine migration with paired rollback.
 - [ ] Resolve browser executable availability and document remaining provider/device limitations.
 - [ ] Final signed APK and acceptance documentation.
 

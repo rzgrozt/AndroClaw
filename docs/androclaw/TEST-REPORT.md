@@ -104,3 +104,28 @@ legacy fixture generator. A new JVM source-coverage regression is added but not 
 Android builds/JVM/device checks stayed skipped. This host check does not establish
 a full encrypted system-picker/relocation/replacement/reconnection round trip, an
 Android-compatible backup CLI, or engine update safety. No new APK was produced.
+
+
+### App releases and runtime policy — 2026-12-03
+
+[Run 47103961727](https://github.com/rzgrozt/AndroClaw/actions/runs/47103961727)
+passed for `3750045`: frontend lint/build, production-fixture isolation, product
+protocol tests and all 19 browser journeys. Ten new update tests cover version
+ordering, preview consent, source/asset restrictions, unknown/error states,
+pending-read sharing/retry, policy-version alignment and the actual shell guard.
+The browser fixture verifies the real Settings page, an explicit preview choice,
+policy reporting and the exact project release-page handoff without external navigation.
+
+The following native-only changes install the signed guard before helper network
+refresh and accept the actual 148,559-byte engine manifest under a bounded 1 MiB
+parser. [Run 47105049706](https://github.com/rzgrozt/AndroClaw/actions/runs/47105049706)
+passed the lightweight suite at `904d459`; it appropriately skipped repeating
+frontend/browser work. [Evidence](evidence/2026-12-03-update-checks.json) separates
+those scopes. Two new JVM parser regressions were added but not executed.
+
+The APK checker now uses AndroClaw's repository. The managed update bridge and
+normal terminal updater are guarded against the unadmitted legacy update path.
+This does not complete independent engine migration or paired rollback. Native
+compilation, network/probe behavior and wrapper installation remain unverified
+while Android checks are deferred. No new APK was built or released. See
+[update behavior and limits](UPDATES.md).

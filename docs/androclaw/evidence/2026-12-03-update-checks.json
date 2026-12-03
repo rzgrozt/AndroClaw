@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-03",
+  "browserSource": "3750045f",
+  "browserRun": "https://github.com/rzgrozt/AndroClaw/actions/runs/47103961727",
+  "browserOk": true,
+  "browserChecks": 19,
+  "updateJourney": [
+    "Updates distinguish app releases from installed engine policy, require explicit preview selection and open only the project release page through an isolated native fixture"
+  ],
+  "latestSource": "904d45956ec68941454012d757cd9e39d16ce064",
+  "latestRun": "https://github.com/rzgrozt/AndroClaw/actions/runs/47105049706",
+  "latestLightweightChecks": "passed; frontend browser work skipped because follow-up changes were native-only",
+  "updateProtocolAndGuardTests": 10,
+  "platform": "GitHub-hosted Ubuntu 24.04 x86_64",
+  "fixtureScope": "Actual React components with isolated native fixtures; actual signed shell guard executed against temporary host files",
+  "notVerified": [
+    "Android compilation and new JVM tests",
+    "Native GitHub HTTP client and installed version probes on device",
+    "Native signed-wrapper installation",
+    "Independent engine migration and paired rollback",
+    "A newly built APK"
+  ]
+}

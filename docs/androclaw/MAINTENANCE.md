@@ -4,10 +4,19 @@ App release 0.2 is published. This guide concerns the separate runtime trust and
 compatibility process; 0.2 retains OpenClaw 2026.10.2 / Node 24.21.0. See the
 [current app release notes](RELEASE-0.2.md) for APK signing and verification.
 
+The main-app continuation adds [App & engine updates](UPDATES.md) in Settings.
+App releases come from `rzgrozt/AndroClaw`, and the installed runtime is compared
+with a signed APK policy. Independent engine migration/rollback remains unfinished;
+the legacy managed updater and normal `oa --update` / `oa --install` entry points
+are guarded. The candidate procedure below is engineering admission work, not an
+available consumer update flow. The new native hooks remain Android-unverified.
+
 These files must stay byte-identical when bundled assets change:
 
 - `post-setup.sh` ↔ `android/app/src/main/assets/post-setup.sh`
 - `patches/glibc-compat.js` ↔ `android/app/src/main/assets/glibc-compat.js`
+
+The signed `android/app/src/main/assets/runtime-policy.json` must also match the admitted version pair.
 
 The shell installer reads the OpenClaw/Node version pair in `platforms/openclaw/config.env`; the bundled post-setup script carries the same pair. Update both only after the candidate passes compatibility tests and Android execution.
 
