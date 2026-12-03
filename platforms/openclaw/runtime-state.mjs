@@ -56,7 +56,7 @@ function setAgentStorage(config, agents, map) {
     need(workspace && agentDir, 'An agent storage location is outside the snapshot');
     let entry = config.agents.list?.find(value => value.id === agent.id);
     if (!entry && config.agents.entries && Object.hasOwn(config.agents.entries, agent.id)) entry = config.agents.entries[agent.id];
-    if (!entry) { config.agents.list ??= []; entry = { id: agent.id }; config.agents.list.push(entry); }
+    if (!entry) { config.agents.entries ??= {}; entry = {}; config.agents.entries[agent.id] = entry; }
     Object.assign(entry, { workspace, agentDir });
     if (agent.isDefault) config.agents.defaults.workspace = workspace;
   }
@@ -140,8 +140,11 @@ function disableAutomation(config) {
   leaf(object(config, 'plugins'), 'enabled', false);
   const agents = object(config, 'agents'), defaults = object(agents, 'defaults');
   leaf(object(defaults, 'heartbeat'), 'every', '0m');
-  leaf(object(defaults, 'memorySearch'), 'enabled', false);
-  for (const agent of [...(agents.list || []), ...Object.values(agents.entries || {})]) { leaf(object(agent, 'heartbeat'), 'every', '0m'); leaf(object(agent, 'memorySearch'), 'enabled', false); }
+  const memory = object(config, 'memory');
+  leaf(object(memory, 'search'), 'enabled', false);
+  leaf(object(memory, 'dreaming'), 'enabled', false);
+  for (const agent of [...(agents.list || []), ...Object.values(agents.entries || {})]) leaf(object(agent, 'heartbeat'), 'every', '0m');
+  for (const agent of Object.values(agents.entries || {})) leaf(object(object(agent, 'memory'), 'search'), 'enabled', false);
   return () => { for (const restore of controls.reverse()) restore(); };
 }
 async function freePort() {
