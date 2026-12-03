@@ -31,6 +31,7 @@ The last corrected cloud Android run was canceled at the user's request. These i
 
 - [x] Identify the unadapted direct hard-link archive publisher and implement a pinned, app-scoped native no-replace adaptation.
 - [ ] Accept the archive adaptation on Android and verify pending-publication recovery; host tests do not prove device execution.
+- [x] Delegate native export to canonical engine SQLite snapshots and verify the host snapshot/restore contract.
 - [ ] Accept a complete encrypted backup/export/import/live-engine restore round trip; native flows are implemented but not fully accepted.
 - [ ] Admit engine update/migration/rollback only after compatibility tests. The selected runtime remains OpenClaw 2026.10.2 / Node 24.21.0.
 - [ ] Establish a working local browser executable before claiming agent-browser operation on Android.

@@ -82,3 +82,25 @@ protection and uncertain outcomes without automatic retries.
 No real registry package was downloaded or installed by these browser fixtures,
 and no personal credentials were used. Android jobs were skipped. The current
 source has not yet been packaged into a new signed APK.
+
+
+### Canonical backup snapshots — 2026-12-03
+
+[Run 47101858798](https://github.com/rzgrozt/AndroClaw/actions/runs/47101858798)
+passed for `29f92c2`, including the existing product tests and a new Linux-host
+check against the integrity-verified OpenClaw 2026.10.2 package on Node 24.21.0.
+The actual Gateway created a session without inference, stopped, and the canonical
+CLI created, verified and restored the archive into staging. The restored agent
+SQLite database retained a session and passed `integrity_check`; workspace bytes
+matched. Adding a WAL sidecar reproduced the old format's exact verifier rejection.
+See [recorded evidence](evidence/2026-12-03-host-engine-backup.json).
+
+Android export now invokes `openclaw backup create` instead of shipping a duplicate
+raw-file archive writer. Existing storage/source guards remain, and the result must
+cover configured roots and identify the installed engine before encryption. Import
+also runs the canonical verifier before staging. The previous writer is now a test-only
+legacy fixture generator. A new JVM source-coverage regression is added but not run.
+
+Android builds/JVM/device checks stayed skipped. This host check does not establish
+a full encrypted system-picker/relocation/replacement/reconnection round trip, an
+Android-compatible backup CLI, or engine update safety. No new APK was produced.

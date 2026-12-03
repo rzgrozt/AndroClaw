@@ -1,0 +1,22 @@
+{
+  "engine": "2026.10.2",
+  "node": "v24.21.0",
+  "checks": [
+    "Canonical Gateway creates a real session and shuts down before snapshot",
+    "Engine snapshot, verifier and staged restore preserve real session SQLite and workspace data",
+    "Canonical verifier rejects the old raw-database-plus-sidecar representation"
+  ],
+  "ok": true,
+  "source": "29f92c2c0bf05902d3f73caf514fd2d5eb4489c9",
+  "run": "https://github.com/rzgrozt/AndroClaw/actions/runs/47101858798",
+  "platform": "GitHub-hosted Ubuntu 24.04 x86_64",
+  "engineTarballIntegrity": "sha512-FuLLF+WI12ypwQ0r+pcKDcmB+kXus5N4QClaKEnaAn6GN4I1AitkOhwv0GFl2rVKpvuUBDQWIfglHNy6Trv/EQ==",
+  "scope": "Canonical engine snapshot/verification/staged extraction with actual session SQLite and workspace fixtures; no model calls",
+  "notVerified": [
+    "Android CLI adaptation and native compilation",
+    "Encryption plus SAF export/import",
+    "Native relocation and transactional replacement against this snapshot",
+    "Post-restore Gateway reconnection",
+    "Engine update/migration/rollback"
+  ]
+}

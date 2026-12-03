@@ -21,6 +21,31 @@ Export prepares a quiesced supported state snapshot and encrypts it before writi
 
 Portable encryption, manifest/archive validation, extraction, migration and transaction fixtures are covered in the native/domain regression evidence. Those fixtures do not prove a successful user document-picker export, live engine snapshot, restored runtime or post-restore reconnection.
 
-Existing cloud backup/snapshot acceptance encountered engine verification problems. A separate current UI fixture also observed a committed session deletion with a pending SQLite transcript export. Neither is claimed fixed by 0.2, and successful encryption tests must not be presented as backup round-trip acceptance. Keep an independent copy of important source data and treat restoration as consequential replacement.
+Existing cloud backup/snapshot acceptance encountered engine verification problems. The main-app branch now delegates snapshot creation to `openclaw backup create`: the pinned engine requires consistent SQLite snapshots and rejects the raw database/WAL-sidecar representation produced by the previous Android writer. Import also runs the canonical verifier before extraction and replacement. The old writer remains only as a legacy-format test fixture. A separate current UI fixture also observed a committed session deletion with a pending SQLite transcript export. Neither is claimed fixed by 0.2, and successful encryption tests must not be presented as backup round-trip acceptance. Keep an independent copy of important source data and treat restoration as consequential replacement.
 
 See the [historical implementation journal](history/BACKUP-implementation-journal.md) for the original formats, invariants, fixture counts and source-bound development results. Earlier “integration pending” statements there are dated implementation history, not an assertion that the current Settings controls are missing.
+
+## Main-app snapshot correction
+
+Android retains private-storage/source checks, Gateway maintenance, passphrase encryption,
+SAF document selection, bounded extraction and transactional replacement. OpenClaw now
+owns database snapshot creation and its SQLite inventory; Android validates the resulting
+manifest against the configured state/workspace coverage and installed version before
+verification and encryption. A CLI success alone does not accept an omitted source or an
+unexpected source tree. Imports authenticate before canonical verification and private staging.
+
+`tests/androclaw/run-engine-backup.mjs` is a GitHub Linux host check of the pinned
+2026.10.2 engine and actual session databases. It creates isolated state without model
+credentials, stops the Gateway, creates/verifies/restores an engine archive and verifies
+that adding a WAL sidecar reproduces the prior rejection. This does not run Android,
+encryption, the system picker or the native replacement controller. Those acceptance
+checks, and the new native coverage regression, remain deferred under the current
+execution preference. The format fixture generator is test-only and is not shipped.
+
+Upstream reference: [OpenClaw backup CLI](https://docs.openclaw.ai/cli/backup).
+The exact shipped 2026.10.2 implementation, rather than newer documentation alone,
+is authoritative for the snapshot and verifier contract.
+
+Host checkpoint: [run 47101858798](https://github.com/rzgrozt/AndroClaw/actions/runs/47101858798)
+passed on `29f92c2`; [evidence](evidence/2026-12-03-host-engine-backup.json)
+records the actual checks and their limits.
