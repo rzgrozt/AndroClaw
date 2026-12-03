@@ -11,6 +11,7 @@ internal object RunLease {
     /** Owner name of a tool install (`JsBridge.installTool`). */
     const val TOOLS = "TOOLS"
     const val BACKUP = "BACKUP"
+    const val RUNTIME_CHANGE = "RUNTIME_CHANGE"
     const val BOOTSTRAP = "BOOTSTRAP"
     const val CONFIGURE = "CONFIGURE"
     const val RECOVERY = "RECOVERY"

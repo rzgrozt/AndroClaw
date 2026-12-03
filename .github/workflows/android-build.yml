@@ -58,6 +58,8 @@ jobs:
           appendFileSync(process.env.GITHUB_OUTPUT, `frontend=${frontend}\n`);
           const backup = files.some(file => /(?:Backup[^/]*\.kt|backup-relocate\.cjs|run-engine-backup\.mjs)$/.test(file));
           appendFileSync(process.env.GITHUB_OUTPUT, `backup=${backup}\n`);
+          const candidate = files.some(file => /(?:runtime-candidate\.mjs|runtime-policy\.json|RuntimeCandidate\.kt)$/.test(file));
+          appendFileSync(process.env.GITHUB_OUTPUT, `candidate=${candidate}\n`);
           JS
       - uses: actions/setup-node@v4
         with:
@@ -79,6 +81,10 @@ jobs:
         if: steps.changes.outputs.backup == 'true'
         timeout-minutes: 5
         run: node tests/androclaw/run-engine-backup.mjs
+      - name: Prepare verified Node and engine candidates on the host
+        if: steps.changes.outputs.candidate == 'true'
+        timeout-minutes: 6
+        run: node tests/androclaw/run-runtime-candidate.mjs
       - run: npm run build
         if: steps.changes.outputs.frontend == 'true'
         working-directory: android/www
@@ -109,6 +115,7 @@ jobs:
           name: ui-preview-evidence
           if-no-files-found: ignore
           path: |
+            artifacts/qa/host-runtime-candidate.json
             artifacts/qa/host-engine-backup.json
             artifacts/qa/ui-preview.json
             artifacts/qa/showcase-*.png

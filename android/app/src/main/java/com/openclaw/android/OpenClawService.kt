@@ -57,7 +57,7 @@ class OpenClawService : Service() {
                 alive = { child?.isAlive == true },
                 healthy = ::probeHealth,
                 clock = SystemClock::elapsedRealtime,
-                maintenance = { RunLease.owner() == RunLease.BACKUP },
+                maintenance = { RunLease.owner() in setOf(RunLease.BACKUP, RunLease.RUNTIME_CHANGE) },
             )
         supervisor.enable(prefs.getBoolean(ENABLED, false))
         startForeground(NOTIFICATION_ID, notification("Checking runtime"))
