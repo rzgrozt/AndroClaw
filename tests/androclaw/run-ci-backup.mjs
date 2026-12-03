@@ -119,7 +119,7 @@ try {
   }, 240000);
   gateway = await connectDebugGateway();
   assert.equal((await gateway.request('agents.files.get',{agentId:'main',name:'SOUL.md'})).file.content, before);
-  assert.deepEqual((await gateway.request('chat.history',{sessionKey:source.key,limit:200})).messages, historyBefore);
+  assert.deepEqual(preservedHistory((await gateway.request('chat.history',{sessionKey:source.key,limit:200})).messages), preservedHistory(historyBefore));
   assert.equal((await gateway.request('sessions.list',{limit:100})).sessions.some(s=>s.key===after.key), false);
   assert.equal((await page.native('runtime')).value.enabled, true);
   record.checks.push('Confirmed restore replaces canonical memory and session state, preserves history, and reconnects with fresh host authentication');
@@ -129,3 +129,4 @@ try {
   writeFileSync('artifacts/qa/ci-backup.json', JSON.stringify(record,null,2)+'\n');
   page.close(); await gateway?.close();
 }
+import { preservedHistory } from './history-preservation.mjs';

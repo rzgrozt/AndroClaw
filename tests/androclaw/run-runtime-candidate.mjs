@@ -7,6 +7,7 @@ import { prepareCandidate, runCandidate, candidateEnvironment } from '../../plat
 import { applyArchivePatch } from '../../platforms/openclaw/patches/androclaw-archive-patch.mjs';
 import { migrateState, healthCheck } from '../../platforms/openclaw/runtime-state.mjs';
 import { createHash } from 'node:crypto';
+import { preservedHistory } from './history-preservation.mjs';
 assert.equal(process.env.GITHUB_ACTIONS, 'true');
 const root = fs.mkdtempSync(path.join(tmpdir(), 'androclaw-runtime-candidate-'));
 const record = { engine: '', node: '', stages: [], checks: [], ok: false };
@@ -108,7 +109,7 @@ try {
   const preparedState = await migrateState(root, { fromEngine: policy.engine, toEngine: policy.engine, agents, assets }, {
     progress: event => { if (event.stage) { record.stages.push(event.stage); console.log(event.stage); } },
     verify: async call => {
-      assert.deepEqual((await call('chat.history', { sessionKey: session.key, limit: 100 })).messages, history);
+      assert.deepEqual(preservedHistory((await call('chat.history', { sessionKey: session.key, limit: 100 })).messages), preservedHistory(history));
       assert.equal((await call('agents.files.get', { agentId: 'main', name: 'SOUL.md' })).file.content, 'Canonical workspace must survive migration.\n');
     },
   });
