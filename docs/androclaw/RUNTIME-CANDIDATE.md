@@ -2,8 +2,8 @@
 
 The main-app branch can now prepare a pinned Node/OpenClaw candidate outside the
 three live runtime/state trees. The portable preparation flow has run successfully
-on a GitHub Linux host. Its native Android caller is implemented but not compiled
-or device-tested; it is not exposed as an available update button yet.
+on a GitHub Linux host. Its native caller compiled in the 0.3 release APK and is
+connected to the reviewed runtime controls. Android execution remains unverified.
 
 ## Admission and isolation
 
@@ -73,8 +73,9 @@ candidate journey:
 ARM64 digest is aligned with the existing installer but its artifact was not
 freshly downloaded/executed in this run. Subsequent host migration and installed
 health checks passed in run 47197011619; see [state evidence](evidence/2026-12-03-runtime-state.json).
-Native compilation, Android execution and paired activation/rollback remain
-unverified. No APK was produced.
+At that checkpoint native compilation, Android execution and paired activation/rollback
+remained unverified. Production Kotlin subsequently compiled for the signed
+[0.3 device-testing APK](RELEASE-0.3.md); device execution and JVM fixtures remain unverified.
 
 The workflow runs this candidate journey only for relevant preparation/policy
 changes. Other native-only changes continue to avoid unnecessary frontend/browser

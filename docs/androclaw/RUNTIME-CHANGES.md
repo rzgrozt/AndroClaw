@@ -8,8 +8,9 @@ coordinator and consumer update/rollback controls are implemented; Android
 acceptance remains deferred. The legacy update path remains guarded.
 
 This is implementation progress, not an accepted engine-update feature. No new
-runtime version is admitted, and the new Kotlin code and its JVM fixtures have
-not been compiled or executed under the current Android-check deferral.
+runtime version is admitted. Production Kotlin compiled for the 0.3 release APK;
+new JVM fixtures and actual Android runtime behavior remain untested under the
+requested check deferral.
 
 ## Transaction boundary
 
@@ -99,10 +100,10 @@ of the same versions. A newer pair needs an explicit migration adapter and accep
 
 ## Remaining acceptance
 
-Native compilation/fixtures and Android preparation, cancellation, launcher,
+JVM fixtures and Android preparation, cancellation, launcher,
 interruption recovery, activation, paired rollback and encrypted backup/restore
 remain deferred. Host/browser checks do not establish those device guarantees.
-No new signed APK has been produced.
+The signed 0.3 device-testing APK is available; see [build evidence](evidence/2026-12-04-apk-0.3.json).
 
 ## Verification scope
 

@@ -1,6 +1,6 @@
 # AndroClaw backlog after 0.2
 
-Updated 2026-12-01. [0.2 is published](https://github.com/rzgrozt/AndroClaw/releases/tag/v0.2) from `55c9321`, with a signed APK and the existing release identity. This is the current backlog, not the earlier implementation progress diary.
+Updated 2026-12-04. [0.2 is published](https://github.com/rzgrozt/AndroClaw/releases/tag/v0.2) from `55c9321`, with a signed APK and the existing release identity. This is the current backlog, not the earlier implementation progress diary.
 
 ## Delivered in 0.2
 
@@ -58,7 +58,8 @@ parity is not a gate for this delivery. Main-app work continues on
 - [x] Wire candidate preparation, isolated state migration, launcher finalization, installed health validation and explicit update/paired-rollback controls; host migration verified, native acceptance pending.
 - [ ] Finish encrypted backup/restore and compatibility-aware engine migration/rollback acceptance.
 - [ ] Resolve browser executable availability and document remaining provider/device limitations.
-- [ ] Final signed APK and acceptance documentation.
+- [x] Produce a signed 0.3 device-testing APK from GitHub compilation; verify its existing signing identity, package/version and payload provenance.
+- [ ] Complete physical-device/provider and Android runtime acceptance for the new features; final accepted delivery remains pending.
 
 Android builds and device checks remain explicitly opt-in at the user's request.
 Lightweight protocol/frontend checks stay on GitHub Actions. No local Android

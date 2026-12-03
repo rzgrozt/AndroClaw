@@ -1,0 +1,37 @@
+{
+  "sourceCommit": "41e2514a94773d7594087d3b6823170a28e65324",
+  "runId": "47203956491",
+  "apk": "AndroClaw-0.3.apk",
+  "apkSha256": "45006efe3812515d0a4d56a09f558cb3c2644ec2e68aa2d38910d86a85f6213e",
+  "apkBytes": 10065635,
+  "signed": true,
+  "package": "package: name='com.androclaw.android' versionCode='300' versionName='0.3' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+  "frontendSha256": {
+    "index.html": "3b8dfd6d50c3bcb90d48ce5696c33c917e81ef086949bac6d932b5cceb37a51d",
+    "openclaw.svg": "822f8cd65ab4ce913c453d8d7beacbb4c7b30976a7fe6e07d72bbdec74e8e3da",
+    "claw-icon.svg": "bb559e2474e343060c142a5e6a09a5f89db29a013c295e0fa8327bad0466bc23",
+    "licenses/lowlight.txt": "76f41790df4feaa01a0c757b3ec1639f3eec34009809be473c372e9220b202f2",
+    "licenses/androclaw.txt": "99eb2268cedf52d01da20d08697a1b10cb942c4eac327a3d322ee42039e38773",
+    "licenses/highlight.js.txt": "0b44d7ffcfbc57a5a7d269d9869800dea20e1c8cf7bccad490ef259bff2a7ca2",
+    "assets/index-DwNmgARv.js": "03fdb2841e165820b6b67b15eed28a79dad52f27a943cd1c7a3a1b452cf95c37",
+    "assets/index-BfZW6opc.css": "7b09d5891fe0efa1f606262bf88f27fef4a7480f238cb7b442be3c81c3f80dc6"
+  },
+  "notRun": [
+    "Android/JVM tests",
+    "Emulator/device checks",
+    "Personal account authorization"
+  ],
+  "unsignedApkSha256": "9621a286a44b79011e73f20e8acf87bf661867ab5f0d79504b4792541fe6fcac",
+  "signerSha256": "0a620956cfab14c4c06cd20587577a15a5804314a1e759585bcf3ef0ad42bfff",
+  "runUrl": "https://github.com/rzgrozt/AndroClaw/actions/runs/47203956491",
+  "checks": [
+    "Release compilation on GitHub Actions",
+    "Packaged frontend matches build output",
+    "Local release signing with existing certificate",
+    "APK signature verification",
+    "16 KiB native library alignment",
+    "Release package/version and non-debuggable flag",
+    "Signing preserved application payload bytes"
+  ],
+  "androidRuntimeTested": false
+}

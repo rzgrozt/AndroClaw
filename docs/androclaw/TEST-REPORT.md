@@ -1,4 +1,4 @@
-# AndroClaw 0.2 verification summary
+# AndroClaw verification summary
 
 Updated 2026-12-01. The published [0.2 preview](https://github.com/rzgrozt/AndroClaw/releases/tag/v0.2) is built from `55c9321`. This page is the current verification entry point; [UI-TEST-REPORT.md](UI-TEST-REPORT.md) contains source-bound details and [historical records](history/TEST-REPORT-2026-11.md) preserve earlier investigation results.
 
@@ -183,3 +183,24 @@ The process-owned native coordinator, confirmation/cancellation, signed launcher
 finalization and paired rollback are implemented. Kotlin/JVM and Android checks
 remain deferred; host success does not prove native execution or durability. The
 approved migration is same-version 2026.10.2 repair only. No new APK is claimed.
+
+## Signed 0.3 device-testing build (2026-12-04)
+
+[Release assembly 47203956491](https://github.com/rzgrozt/AndroClaw/actions/runs/47203956491)
+passed at `41e2514`. It compiled the production Kotlin/Java/native/frontend sources
+and packaged a release APK on GitHub, without JVM tests or an emulator. Two JSON
+reader result-type errors found by the first compile were corrected before this run.
+Local signing preserved the existing release certificate. Signature, package/code
+`com.androclaw.android`/`300`, non-debuggable flag, 16 KiB native-library alignment,
+all application payload bytes and bundled frontend hashes passed inspection.
+
+Frontend lint/build, production fixture exclusion and the broad browser journey
+passed at `46f01a1` in [47202975032](https://github.com/rzgrozt/AndroClaw/actions/runs/47202975032).
+The final two-file native typing correction passed lightweight protocol checks in
+[47203787625](https://github.com/rzgrozt/AndroClaw/actions/runs/47203787625).
+Connector authorization remains a protocol/UI fixture check, not personal OAuth.
+
+See [release/install notes](RELEASE-0.3.md) and [build evidence](evidence/2026-12-04-apk-0.3.json).
+Actual execution of this signed APK, new native migrations/rollback/callbacks,
+encrypted system-picker round trips and physical-device/provider/OEM acceptance
+remain unverified. The historical 0.2 results above are not substituted for them.

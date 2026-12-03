@@ -45,7 +45,9 @@ Gateway health or all Android compatibility behavior.
 
 ## Engine changes remain gated
 
-Independent engine migration and paired rollback are still unfinished. A [paired transaction core and startup recovery hook](RUNTIME-CHANGES.md) are now implemented, but candidate staging, orchestration and user controls remain open. There is
+The [paired transaction, snapshot migration, installed health check and reviewed
+update/rollback controls](RUNTIME-CHANGES.md) are implemented and compiled for 0.3.
+Their host/fixture checks passed; actual Android acceptance remains pending. There is
 no newly admitted engine in this milestone. The selected pair remains OpenClaw
 2026.10.2 / Node 24.21.0; the evaluated 2026.11.10 candidate remains unadmitted.
 

@@ -45,8 +45,8 @@ explicit browser-link opening and authorization-state refresh in an isolated UI
 fixture. The real host candidate journey also applies/checks the patch and starts
 the real engine afterward. Fixtures do not establish personal account authorization.
 
-Native compilation, Android callback delivery and a real connector login remain
-unverified under the requested Android-check deferral. This work uses the system
+Production Kotlin compiled in the 0.3 release APK. Android callback delivery and
+a real connector login remain unverified under the requested Android-check deferral. This work uses the system
 browser for account sign-in; it does not install an agent-controlled Chromium.
 
 [Frontend run 47201939541](https://github.com/rzgrozt/AndroClaw/actions/runs/47201939541)
