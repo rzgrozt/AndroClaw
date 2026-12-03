@@ -78,3 +78,21 @@ test('refuses a database symlink before opening an outside SQLite file', t => {
   assert.throws(() => relocate(stage, to, assets));
   assert.equal(fs.readFileSync(outside, 'utf8'), 'untouched');
 });
+test('relocates real WAL state even when its own SQLite close removes enumerated sidecars', t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'androclaw-relocate-wal-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const stage = path.join(directory, 'stage'), agent = path.join(stage, 'agents/main/agent');
+  fs.mkdirSync(agent, { recursive: true });
+  fs.writeFileSync(path.join(stage, 'openclaw.json'), '{}');
+  const source = path.join(directory, 'source.sqlite'), db = new DatabaseSync(source);
+  try {
+    db.exec("PRAGMA journal_mode=WAL; CREATE TABLE session_transcript_entries(content TEXT); INSERT INTO session_transcript_entries VALUES ('Preserve WAL transcript');");
+    for (const suffix of ['', '-wal', '-shm']) fs.copyFileSync(source + suffix, path.join(agent, 'openclaw-agent.sqlite') + suffix);
+  } finally { db.close(); }
+  const file = path.join(agent, 'openclaw-agent.sqlite');
+  assert.ok(fs.existsSync(file + '-wal') && fs.existsSync(file + '-shm'));
+  relocate(stage, to, assets);
+  const moved = new DatabaseSync(file, { readOnly: true });
+  try { assert.equal(moved.prepare('SELECT content FROM session_transcript_entries').get().content, 'Preserve WAL transcript'); }
+  finally { moved.close(); }
+});

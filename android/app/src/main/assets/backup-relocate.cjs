@@ -153,7 +153,11 @@ function relocate(stage, finalRoot, assets) {
   let count = 0;
   while (pending.length) {
     const directory = pending.pop();
-    for (const item of fs.readdirSync(directory, { withFileTypes: true })) {
+    // Opening/checkpointing SQLite may remove its WAL/SHM entries when the last handle closes.
+    // Inspect those entries first so our own successful migration cannot invalidate a saved dirent.
+    const entries = fs.readdirSync(directory, { withFileTypes: true });
+    entries.sort((a, b) => Number(a.name === 'openclaw-agent.sqlite') - Number(b.name === 'openclaw-agent.sqlite'));
+    for (const item of entries) {
       need(++count <= ROW_LIMIT);
       const file = path.join(directory, item.name);
       if (item.isSymbolicLink()) continue;
