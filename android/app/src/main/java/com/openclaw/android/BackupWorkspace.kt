@@ -40,7 +40,8 @@ internal class BackupWorkspace(
         withHostPaused {
             stage("snapshot")
             val plan = BackupSnapshotPlan.create(home, readJson(File(transaction.state, "openclaw.json")))
-            BackupArchiveWriter(AndroidBackupFiles::linkTarget).create(plan, version(), archive)
+            createArchive(archive)
+            plan.validateArchive(BackupArchiveReader.manifest(archive), version())
             stage("verifying")
             verifyArchive(archive)
         }
@@ -67,6 +68,8 @@ internal class BackupWorkspace(
         val manifest = BackupArchiveReader.manifest(archive)
         check(manifest.runtimeVersion == version()) { "Engine versions must match before restoring" }
         return withHostPaused {
+            stage("verifying")
+            verifyArchive(archive)
             stage("staging")
             stagingStarted = true
             val incoming = transaction.stage()
@@ -170,6 +173,24 @@ internal class BackupWorkspace(
                 name in setOf("openclaw", "openclaw-gateway", "openclaw.mjs") || "/node_modules/openclaw/" in argument
             }
         }
+    }
+
+    private fun createArchive(archive: File) {
+        check(!archive.exists() && archive.canonicalFile == archive)
+        val env = EnvironmentBuilder.build(context)
+        val executable = CommandRunner.findExecutable("openclaw", env) ?: error("Engine executable is missing")
+        val result =
+            BackupHelpers.execute(
+                executable,
+                listOf("backup", "create", "--output", archive.path, "--json"),
+                env,
+                home,
+                MIGRATE_MS,
+            )
+        check(result.exitCode == 0) { "The installed engine could not create a consistent backup snapshot" }
+        check(archive.canonicalFile == archive && archive.isFile && archive.length() in 1..BackupCipher.MAX_BYTES)
+        check(archive.setReadable(false, false) && archive.setWritable(false, false))
+        check(archive.setReadable(true, true) && archive.setWritable(true, true))
     }
 
     private fun verifyArchive(archive: File) {

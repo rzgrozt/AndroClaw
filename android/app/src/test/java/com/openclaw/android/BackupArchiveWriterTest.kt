@@ -47,7 +47,7 @@ class BackupArchiveWriterTest {
         }
     }
 
-    @Test fun `encrypted canonical round trip preserves transcripts credentials SQLite sidecars and workspace links`() {
+    @Test fun `encrypted legacy fixture round trip preserves transcripts credentials SQLite sidecars and workspace links`() {
         val home = home()
         put(home, ".openclaw/agents/main/sessions/a.jsonl", "transcript")
         put(home, ".openclaw/credentials/provider.json", "private credential fixture")
@@ -169,4 +169,25 @@ class BackupArchiveWriterTest {
             Files.delete(link)
         }
     }
+    @Test fun `engine archive must cover configured sources and identify the current private state`() {
+        val home = home()
+        File(home, "work").mkdir()
+        val cfg = config("agents" to mapOf("defaults" to mapOf("workspace" to File(home, "work").path)))
+        val plan = BackupSnapshotPlan.create(home, cfg)
+        val manifest = writer.create(plan, "2026.10.2", File(directory, "plan.tgz"))
+        plan.validateArchive(manifest, "2026.10.2")
+        assertThrows(IOException::class.java) { plan.validateArchive(manifest, "2026.11.10") }
+        assertThrows(IOException::class.java) {
+            plan.validateArchive(manifest.copy(assets = manifest.assets.filter { it.kind == "state" }), "2026.10.2")
+        }
+        val state = manifest.assets.single { it.kind == "state" }
+        assertThrows(IOException::class.java) {
+            plan.validateArchive(manifest.copy(assets = listOf(state.copy(source = directory.path))), "2026.10.2")
+        }
+        val workspace = manifest.assets.single { it.kind == "workspace" }
+        assertThrows(IOException::class.java) {
+            plan.validateArchive(manifest.copy(assets = listOf(state, workspace.copy(source = directory.path))), "2026.10.2")
+        }
+    }
+
 }

@@ -14,7 +14,7 @@ import java.util.TimeZone
 import java.util.UUID
 import java.util.zip.GZIPOutputStream
 
-/** Canonical schema-1 archive, including transcripts and SQLite sidecars. Caller must quiesce the host first. */
+/** Legacy archive fixture generator. Production snapshots must be created by the OpenClaw CLI. */
 internal class BackupArchiveWriter(
     private val linkTarget: (File) -> String?,
 ) {

@@ -56,6 +56,8 @@ jobs:
           const frontend = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch' || files.some(file =>
             file.startsWith('android/www/') || file === 'tests/androclaw/run-ui-preview.mjs' || file === '.github/workflows/android-build.yml');
           appendFileSync(process.env.GITHUB_OUTPUT, `frontend=${frontend}\n`);
+          const backup = files.some(file => /(?:Backup[^/]*\.kt|backup-relocate\.cjs|run-engine-backup\.mjs)$/.test(file));
+          appendFileSync(process.env.GITHUB_OUTPUT, `backup=${backup}\n`);
           JS
       - uses: actions/setup-node@v4
         with:
@@ -73,6 +75,10 @@ jobs:
           bash -n tests/androclaw/ci-device.sh
       - name: Run all product protocol, boundary, installation, and backup tests
         run: node --test tests/androclaw/*.test.mjs tests/androclaw/*.test.cjs
+      - name: Verify pinned engine SQLite backup contract on the host
+        if: steps.changes.outputs.backup == 'true'
+        timeout-minutes: 5
+        run: node tests/androclaw/run-engine-backup.mjs
       - run: npm run build
         if: steps.changes.outputs.frontend == 'true'
         working-directory: android/www
@@ -103,6 +109,7 @@ jobs:
           name: ui-preview-evidence
           if-no-files-found: ignore
           path: |
+            artifacts/qa/host-engine-backup.json
             artifacts/qa/ui-preview.json
             artifacts/qa/showcase-*.png
           retention-days: 14

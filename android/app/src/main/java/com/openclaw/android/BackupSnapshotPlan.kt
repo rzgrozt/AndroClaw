@@ -14,6 +14,31 @@ internal data class BackupSnapshotPlan(
         val directory: File,
     )
 
+    /** The engine owns snapshot creation; refuse a successful but incomplete or unexpected archive. */
+    fun validateArchive(
+        manifest: BackupManifest,
+        version: String,
+    ) {
+        val state = assets.single { it.kind == "state" }.directory
+        val home = state.parentFile
+        guard(manifest.runtimeVersion == version, "The engine snapshot has a different runtime version")
+        guard(
+            manifest.assets.single { it.kind == "state" }.source == state.path,
+            "The snapshot has unexpected state storage",
+        )
+        for (asset in manifest.assets) {
+            val source = File(asset.source)
+            guard(inside(source, home) && source.canonicalFile == source, "A snapshot source is outside private storage")
+            guard(source == state || !inside(state, source), "A snapshot source contains engine state")
+        }
+        for (source in assets) {
+            guard(
+                manifest.assets.any { inside(source.directory, File(it.source)) },
+                "The engine snapshot omitted a configured backup source",
+            )
+        }
+    }
+
     companion object {
         fun create(
             home: File,
