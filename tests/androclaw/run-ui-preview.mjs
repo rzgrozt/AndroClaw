@@ -119,7 +119,7 @@ try {
   await frame.getByRole('button', { name: 'Review v0.3 preview', exact: true }).click();
   assert.equal(await frame.locator('body').evaluate(() => sessionStorage.getItem('androclaw.fixture.openedUrl')), 'https://github.com/rzgrozt/AndroClaw/releases/tag/v0.3');
   record.checks.push('Updates distinguish app releases from installed engine policy, require explicit preview selection and open only the project release page through an isolated native fixture');
-  await frame.getByRole('button', { name: 'Back', exact: true }).click();
+  await frame.getByRole('button', { name: 'Back to Settings', exact: true }).click();
   await frame.getByRole('button', { name: 'Close settings', exact: true }).click();
   await frame.getByRole('navigation', { name: 'Workspace folders' }).getByRole('button', { name: 'outputs', exact: true }).waitFor();
   await frame.getByRole('navigation', { name: 'Workspace folders' }).getByRole('button', { name: 'Workspace', exact: true }).click();
