@@ -6,6 +6,21 @@ const input = { done:false, step:{id:'confirm', type:'confirm', executor:'client
 const memory = () => {const values=new Map();return {getItem:key=>values.get(key)||null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key),values}};
 const deferred = () => {let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no});return {promise,resolve,reject}};
 const tick = () => new Promise(resolve=>setImmediate(resolve));
+test('connector admission uses the supported MCP wizard with isolated owner metadata and no persisted authorization URLs',async()=>{
+ const calls=[], storage=memory();
+ const controller=new ProviderLogin(async(method,params,options)=>{calls.push({method,params,options});return method==='mcp.authLogin'?{done:false,status:'running'}:{done:false,step:{id:'browser',type:'text',executor:'client',externalUrl:'https://login.example/authorize?state=private-fixture',sensitive:true}}},storage,true);
+ await controller.start('calendar',{id:'calendar',label:'Calendar',kind:'oauth'});
+ assert.deepEqual(calls.map(call=>call.method),['mcp.authLogin','wizard.next']);
+ assert.deepEqual(Object.keys(calls[0].params).sort(),['serverName','sessionId']);
+ assert.equal(calls[0].params.serverName,'calendar');
+ assert.ok(storage.values.has('androclaw.connector-login.v1'));
+ assert.equal(storage.values.has('androclaw.provider-login.v1'),false);
+ assert.equal(JSON.stringify([...storage.values]).includes('private-fixture'),false);
+ const restored=new ProviderLogin(async()=>input,storage,true);
+ assert.equal(restored.snapshot().owner.provider,'calendar');
+ assert.equal(new ProviderLogin(async()=>input,storage).snapshot().phase,'idle');
+ controller.connectionReset(); assert.equal(storage.values.has('androclaw.connector-login.v1'),false);
+});
 test('an admitted login without a step immediately fetches wizard.next',async()=>{
  const calls=[];const controller=new ProviderLogin(async(method,params,options)=>{calls.push({method,params,options});return method==='models.authLogin'?{done:false,status:'running'}:input},memory());
  await controller.start('openai',choice);

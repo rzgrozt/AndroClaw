@@ -19,6 +19,13 @@ export class MockGateway implements AssistantClient {
   private model = ''
   private pluginRevision = 0
   private pluginCredential = false
+  private connectorAuthorized = false
+  private connectorWizard?: { id: string; published: boolean; finish?: (value: unknown) => void }
+  finishConnectorSignIn() {
+    this.connectorAuthorized = true
+    this.connectorWizard?.finish?.({ done: true, status: 'done' })
+    this.connectorWizard = undefined
+  }
   private plugins: Plugin[] = [{ id: 'fixture-calendar', name: 'Calendar plugin', description: 'Isolated plugin management fixture', version: '1.0.0', installed: true, enabled: true, state: 'enabled', removable: true, origin: 'fixture' }]
   private inspectPlugin(id: string, remote = false): PluginReview {
     const plugin = this.plugins.find(item => item.id === id) || { id, name: 'Research fixture', version: '1.0.0', installed: false, enabled: false, state: 'not-installed' }
@@ -28,6 +35,7 @@ export class MockGateway implements AssistantClient {
       trust: { disposition: 'clean' },
       declared: { tools: ['fixture_lookup'], skills: ['fixture-summary'], channels: [], providers: [], mcpServers: [], hooks: [], cliCommands: [], cliBackends: [], contracts: [], dangerousConfigFlags: [] },
       credentials: remote ? [] : [{ path: ['plugins', 'entries', id, 'config', 'apiKey'], label: 'Fixture connection key', status: this.pluginCredential ? 'configured' : 'missing' }],
+      ...(!remote && plugin.enabled && id === 'fixture-calendar' ? { mcpAuth: [{ serverName: 'fixture-calendar', state: this.connectorAuthorized ? 'authorized' : 'requires-authorization' }] } : {}),
     }
   }
   private sessions = [{ key: sessionKey, displayName: 'A little room to think', updatedAt: Date.now() }]
@@ -59,9 +67,28 @@ export class MockGateway implements AssistantClient {
     if (gateway.status === 'ready') void approvals.refresh()
   }
   disconnect = () => { gateway.status = 'offline'; window.dispatchEvent(new Event('androclaw:gateway')) }
-  supported = (method: string) => ['plugins.inspect', 'plugins.setEnabled', 'plugins.uninstall', 'plugins.install', 'plugins.search', 'plugins.credentials.inspect', 'config.get', 'config.patch', 'commands.list', 'tools.effective', 'tools.catalog', 'plugins.list', 'sessions.list', 'models.list', 'agents.list', 'agents.create', 'agents.update', 'sessions.create', 'cron.list', 'cron.runs', 'cron.add', 'cron.update', 'cron.remove', 'cron.run', 'models.authStatus', 'sessions.fork', 'sessions.messages.subscribe', 'sessions.messages.unsubscribe', 'agents.files.get', 'agents.files.list', 'agents.workspace.list', 'agents.workspace.get', 'skills.status', 'skills.install', 'last-heartbeat', 'set-heartbeats', 'doctor.memory.status', 'doctor.memory.dreamDiary', 'channels.status', 'browser.request', 'exec.approval.list', 'exec.approval.resolve'].includes(method)
+  supported = (method: string) => ['mcp.authLogin', 'wizard.next', 'wizard.cancel', 'plugins.inspect', 'plugins.setEnabled', 'plugins.uninstall', 'plugins.install', 'plugins.search', 'plugins.credentials.inspect', 'config.get', 'config.patch', 'commands.list', 'tools.effective', 'tools.catalog', 'plugins.list', 'sessions.list', 'models.list', 'agents.list', 'agents.create', 'agents.update', 'sessions.create', 'cron.list', 'cron.runs', 'cron.add', 'cron.update', 'cron.remove', 'cron.run', 'models.authStatus', 'sessions.fork', 'sessions.messages.subscribe', 'sessions.messages.unsubscribe', 'agents.files.get', 'agents.files.list', 'agents.workspace.list', 'agents.workspace.get', 'skills.status', 'skills.install', 'last-heartbeat', 'set-heartbeats', 'doctor.memory.status', 'doctor.memory.dreamDiary', 'channels.status', 'browser.request', 'exec.approval.list', 'exec.approval.resolve'].includes(method)
   async request<T = unknown>(method: string, params: unknown = {}): Promise<T> {
     const input = params as Record<string, unknown>
+    if (method === 'mcp.authLogin') {
+      if (this.connectorWizard) throw new Error('Development fixture: sign-in already in progress')
+      this.connectorWizard = { id: String(input.sessionId), published: false }
+      return { sessionId: input.sessionId, done: false, status: 'running' } as T
+    }
+    if (method === 'wizard.next') {
+      const wizard = this.connectorWizard
+      if (!wizard || wizard.id !== input.sessionId) throw new Error('Wizard not found')
+      if (!wizard.published) {
+        wizard.published = true
+        return { done: false, step: { id: 'fixture-browser', type: 'note', executor: 'client', externalUrl: 'https://connector.example/authorize?state=private-fixture', message: 'Development fixture: finish connector sign-in in the browser.' } } as T
+      }
+      return await new Promise(resolve => { wizard.finish = resolve }) as T
+    }
+    if (method === 'wizard.cancel') {
+      this.connectorWizard?.finish?.({ done: true, status: 'cancelled' })
+      this.connectorWizard = undefined
+      return { done: true, status: 'cancelled' } as T
+    }
     if (gateway.status !== 'ready') throw new Error('Development fixture: assistant is offline.')
     if (method === 'skills.install') throw new Error('Development fixture: dependency installation is not executed.')
     if (method === 'browser.request' && input.method !== 'GET') throw new Error('Development fixture: browser lifecycle operations are not executed.')
@@ -177,7 +204,7 @@ export function installFixtures(scenario: Scenario) {
   const mock = new MockGateway(scenario)
   Object.assign(gateway, { connect: mock.connect, disconnect: mock.disconnect, on: mock.on, request: mock.request.bind(mock), supported: mock.supported })
   window.OpenClaw = {
-    openUrl: (url: string) => sessionStorage.setItem('androclaw.fixture.openedUrl', url),
+    openUrl: (url: string) => { sessionStorage.setItem('androclaw.fixture.openedUrl', url); if (url.startsWith('https://connector.example/authorize?')) mock.finishConnectorSignIn() },
     getAppInfo: () => JSON.stringify({ versionName: 'UI fixture', versionCode: 0, packageName: 'development.fixture.only' }),
     getSetupStatus: () => JSON.stringify({ bootstrapInstalled: true, platformInstalled: scenario !== 'Interrupted onboarding' }),
     getSetupState: () => JSON.stringify({ running: false, phase: 'done' }),

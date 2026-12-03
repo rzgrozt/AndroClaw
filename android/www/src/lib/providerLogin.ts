@@ -29,14 +29,18 @@ export class ProviderLogin {
   private pending = false
   private abort?: AbortController
   private starting?: Promise<WizardResult>
-  constructor(privateRequest: Request, storage?: Storage) {
+  private storageKey: string
+  private connector: boolean
+  constructor(privateRequest: Request, storage?: Storage, connector = false) {
     this.request = privateRequest; this.storage = storage
+    this.connector = connector
+    this.storageKey = connector ? 'androclaw.connector-login.v1' : STORAGE_KEY
     try {
-      const saved = JSON.parse(storage?.getItem(STORAGE_KEY) || 'null') as Owner | null
+      const saved = JSON.parse(storage?.getItem(this.storageKey) || 'null') as Owner | null
       if (saved && typeof saved.id === 'string' && typeof saved.provider === 'string' && typeof saved.choice?.id === 'string' && Date.now() - saved.created < 25 * 60_000) {
         this.state = { phase: 'paused', owner: saved, message: 'Restoring your sign-in…' }
-      } else storage?.removeItem(STORAGE_KEY)
-    } catch { storage?.removeItem(STORAGE_KEY) }
+      } else storage?.removeItem(this.storageKey)
+    } catch { storage?.removeItem(this.storageKey) }
   }
   private request: Request
   private storage?: Storage
@@ -44,7 +48,7 @@ export class ProviderLogin {
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener) } }
   private set(state: LoginState) { this.state = state; this.listeners.forEach(listener => listener()) }
   private finish(phase: 'success' | 'error' | 'idle', error?: string) {
-    this.storage?.removeItem(STORAGE_KEY); this.pending = false
+    this.storage?.removeItem(this.storageKey); this.pending = false
     this.set({ phase, ...(error ? { error } : {}) })
   }
   private failed(error: unknown, owner: Owner, generation: number) {
@@ -57,10 +61,12 @@ export class ProviderLogin {
     if (this.state.owner || this.pending) return
     const owner: Owner = { id: crypto.randomUUID(), provider, choice: { id: choice.id, label: choice.label, kind: choice.kind }, created: Date.now() }
     const generation = ++this.generation
-    this.storage?.setItem(STORAGE_KEY, JSON.stringify(owner))
+    this.storage?.setItem(this.storageKey, JSON.stringify(owner))
     this.set({ phase: 'starting', owner, message: 'Starting secure sign-in…' }); this.pending = true
     try {
-      this.starting = this.request('models.authLogin', { sessionId: owner.id, agentId: 'main', authChoice: choice.id }, { timeoutMs: 60_000 })
+      this.starting = this.connector
+        ? this.request('mcp.authLogin', { sessionId: owner.id, serverName: provider }, { timeoutMs: 60_000 })
+        : this.request('models.authLogin', { sessionId: owner.id, agentId: 'main', authChoice: choice.id }, { timeoutMs: 60_000 })
       const result = await this.starting
       if (generation !== this.generation) return
       await this.drive(owner, generation, result)
@@ -90,7 +96,10 @@ export class ProviderLogin {
       // Admission replies intentionally contain no step. Fetch the first one immediately.
       // Informational OAuth notes are acknowledged; provider progress is long-polled.
       if (!step || step.executor === 'gateway' || step.type === 'progress') answer = undefined
-      else if (step.type === 'note' && !result.error && ['oauth', 'device-code'].includes(owner.choice.kind || '')) answer = { stepId: step.id }
+      else if (step.type === 'note' && !result.error && ['oauth', 'device-code'].includes(owner.choice.kind || '')) {
+        answer = { stepId: step.id }
+        this.set({ ...this.state, phase: 'waiting' })
+      }
       else return
       result = undefined
     }

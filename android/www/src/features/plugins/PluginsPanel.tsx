@@ -6,6 +6,7 @@ import { useGateway, useResource } from '../../product/hooks'
 import { EmptyState, Segmented } from '../../product/ui/Primitives'
 import { Sheet } from '../../product/ui/Sheet'
 import { pluginOperations } from './plugins.operations'
+import { ConnectorSignIn } from './ConnectorSignIn'
 import { capabilityGroups, completeReview, installReviewReady, credentialOwned, mutationNotice, PluginsService, type Plugin, type PluginCredential, type PluginReview, type PluginSearchEntry, type PluginTarget } from './plugins.service'
 
 const service = new PluginsService(gateway)
@@ -125,7 +126,7 @@ function PluginReviewBody({ review, target, removable }: { review: PluginReview;
       </>}
     </div>
     {review.plugin.installed && !!review.credentials?.length && <section className="plugin-credentials"><h3>Connection credentials</h3><p className="fine-print">Status indicates configuration presence, not a successful provider connection.</p>{review.credentials.map(field => <CredentialForm key={JSON.stringify(field.path)} review={review} field={field} />)}</section>}
-    {!!review.mcpAuth?.length && <section><h3>MCP authorization</h3>{review.mcpAuth.map(auth => <p className="fine-print" key={auth.serverName}>{auth.serverName} · {auth.state}</p>)}<p className="fine-print">Browser authorization must be completed through the server’s supported account flow.</p></section>}
+    {!!review.mcpAuth?.length && <ConnectorSignIn review={review} />}
   </div>
 }
 
