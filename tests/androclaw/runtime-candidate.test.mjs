@@ -74,7 +74,7 @@ test('candidate child processes get private configuration and retain only the op
   assert.equal(env.OPENCLAW_STATE_DIR, '/private/candidate-home/.openclaw');
   assert.equal(env.OA_APP_RUN_TOKEN, 'isolated-fixture-token');
   assert.equal(env.OPENAI_API_KEY, undefined); assert.equal(env.GIT_SSH_COMMAND, undefined); assert.equal(env.NODE_OPTIONS, undefined);
-  assert.equal(env.npm_config_userconfig, '/private/candidate-home/empty-npmrc');
+  assert.equal(env.npm_config_userconfig, '/private/candidate-home/user-npmrc');
   assert.ok(env.PATH.startsWith('/private/node/bin:'));
 });
 test('candidate and patch helpers in the signed assets exactly match their reviewed source', () => {

@@ -117,10 +117,10 @@ export function candidateEnvironment(source, home, node) {
   }
   Object.assign(env, {
     HOME: home, OPENCLAW_HOME: home, OPENCLAW_STATE_DIR: path.join(home, '.openclaw'), OPENCLAW_CONFIG_PATH: path.join(home, '.openclaw/openclaw.json'),
-    TMPDIR: path.join(home, 'tmp'), PATH: path.dirname(node) + path.delimiter + (source.PATH || ''),
-    npm_config_cache: path.join(home, 'npm-cache'), npm_config_userconfig: path.join(home, 'empty-npmrc'), npm_config_globalconfig: path.join(home, 'empty-npmrc'),
+    TMPDIR: path.join(home, 'tmp'), PATH: path.dirname(node) + (source.PATH ? path.delimiter + source.PATH : ''),
+    npm_config_cache: path.join(home, 'npm-cache'), npm_config_userconfig: path.join(home, 'user-npmrc'), npm_config_globalconfig: path.join(home, 'global-npmrc'),
     npm_config_ignore_scripts: 'true', npm_config_audit: 'false', npm_config_fund: 'false', npm_config_update_notifier: 'false',
-    GIT_CONFIG_GLOBAL: path.join(home, 'empty-npmrc'), GIT_CONFIG_SYSTEM: path.join(home, 'empty-npmrc'), OPENCLAW_NO_AUTO_UPDATE: '1', FS_SAFE_TEST_NO_OPENAT2: source.FS_SAFE_TEST_NO_OPENAT2 || '1',
+    GIT_CONFIG_GLOBAL: path.join(home, 'empty-gitconfig'), GIT_CONFIG_SYSTEM: path.join(home, 'empty-gitconfig'), OPENCLAW_NO_AUTO_UPDATE: '1', FS_SAFE_TEST_NO_OPENAT2: source.FS_SAFE_TEST_NO_OPENAT2 || '1',
   });
   return env;
 }
@@ -167,7 +167,7 @@ export async function prepareCandidate(filesDir, policy, { signal, progress = ()
   if (fs.existsSync(scratch)) { direct(scratch); fs.rmSync(scratch, { recursive: true }); }
   directory(scratch);
   const home = path.join(scratch, 'home'); directory(home); directory(path.join(home, 'tmp'));
-  writePrivate(path.join(home, 'empty-npmrc'), '');
+  for (const name of ['user-npmrc', 'global-npmrc', 'empty-gitconfig']) writePrivate(path.join(home, name), '');
   const nodeRoot = path.join(incoming, 'node'); directory(nodeRoot);
   const nodeArchive = path.join(downloads, `node-${policy.node}-${process.arch}.tar.xz`);
   progress({ stage: 'download_node' });
