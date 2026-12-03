@@ -94,6 +94,22 @@ internal class RuntimeStateMigration(
         AndroidBackupFiles.syncDirectory(node.parentFile!!)
     }
 
+    /** The native journal is installed, but not committed, while this authenticated check runs. */
+    fun validateInstalled(expected: RuntimeChangeTransaction.Versions) {
+        check(RunLease.owner() == RunLease.RUNTIME_CHANGE && !GatewayControl.probePort())
+        val result =
+            BackupHelpers.execute(
+                File(home, ".openclaw-android/node/bin/node"),
+                listOf(File(helpers, "runtime-state.mjs").path, root.path, "--verify-installed"),
+                EnvironmentBuilder.build(context),
+                home,
+                MIGRATE_MS,
+            )
+        check(result.exitCode == 0 && result.stdout.length <= MAX_RECEIPT_BYTES) { "Installed runtime health could not be verified" }
+        val receipt = gson.fromJson(result.stdout, JsonObject::class.java)
+        check(receipt["engine"].asString == expected.engine && receipt["node"].asString == expected.node && receipt["healthy"].asBoolean)
+    }
+
     private fun copy(
         asset: String,
         target: File,

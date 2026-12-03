@@ -104,6 +104,14 @@ class AssistantBridge(
     ): Any =
         when (operation) {
             "backupStatus" -> BackupController.status()
+            "runtimeChangeStatus" -> RuntimeChanges.status(activity.applicationContext)
+            "runtimeChangePrepare" -> RuntimeChanges.begin(activity.applicationContext, events)
+            "runtimeChangeApply" -> RuntimeChanges.confirm(args.get("id").asString)
+            "runtimeChangeCancel" -> RuntimeChanges.cancel()
+            "runtimeChangeRollback" -> {
+                check(args.get("confirmDataRollback")?.asBoolean == true)
+                RuntimeChanges.begin(activity.applicationContext, events, rollback = true)
+            }
             "backupBegin" -> {
                 val mode = args.get("mode").asString
                 val password = args.remove("passphrase").asString.toCharArray()
@@ -235,6 +243,7 @@ class AssistantBridge(
     }
 
     private fun connection(): Any {
+        if (RunLease.owner() == RunLease.RUNTIME_CHANGE) return mapOf("configured" to false, "maintenance" to true)
         val config = File(activity.filesDir, "home/.openclaw/openclaw.json")
         if (!config.isFile) return mapOf("configured" to false)
         val json = gson.fromJson(config.readText(), JsonObject::class.java)

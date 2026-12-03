@@ -174,6 +174,25 @@ class RuntimeChangeTransactionTest {
         assertLive(root, "new")
     }
 
+    @Test fun `discarding an unconfirmed stage removes plaintext but preserves live roots and matching rollback`() {
+        val root = fixture("discard-stage")
+        transaction(root).commit(from, to) {}
+        assertEquals(from, transaction(root).previousVersions())
+        transaction(root).stage()
+        work(root, "snapshot.tgz").writeText("private snapshot")
+        work(root, "migration-home").mkdir()
+        work(root, "migration-home/token").writeText("private validation token")
+        transaction(root).discardStage()
+        assertFalse(work(root, "incoming").exists())
+        assertFalse(work(root, "snapshot.tgz").exists())
+        assertFalse(work(root, "migration-home").exists())
+        assertEquals(from, transaction(root).previousVersions())
+        assertLive(root, "new")
+        transaction(root).rollbackCommitted()
+        assertLive(root, "old")
+        assertEquals(null, transaction(root).previousVersions())
+    }
+
     @Test fun `a root replaced while persisting the candidate is rejected before live replacement`() {
         val root = fixture("changed-candidate")
         val candidate = work(root, "incoming/state")

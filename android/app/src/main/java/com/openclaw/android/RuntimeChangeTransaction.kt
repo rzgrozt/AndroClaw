@@ -8,7 +8,7 @@ import java.io.FileOutputStream
 import java.io.IOException
 
 /**
- * Durable three-tree replacement. Caller owns maintenance, quiescence and the update/recovery lease.
+ * Durable runtime, state and workspace replacement. Caller owns maintenance and the update/recovery lease.
  * Candidate installation, snapshotting and migration must finish before [commit]; no download occurs here.
  * Recovery uses directory identities so an interrupted move is never inferred from a path alone.
  */
@@ -56,6 +56,25 @@ internal class RuntimeChangeTransaction(
         directory(incoming)
         syncDirectory(work)
         return incoming
+    }
+
+    /** Read-only availability; damaged metadata or missing originals must never offer rollback. */
+    @Synchronized fun previousVersions(): Versions? {
+        direct(work)
+        if (!work.exists()) return null
+        val saved = read() ?: return null
+        if (saved.phase != COMMITTED) return null
+        return saved.from.takeIf { identities(live.mapValues { File(previous, it.key) }) == saved.oldIds }
+    }
+
+    /** Caller has reaped helpers and recovered any interrupted activation before discarding these copies. */
+    @Synchronized fun discardStage() {
+        ensureWork()
+        recover()
+        for (name in listOf("incoming", "prepare", "migration-home", "helpers", "snapshot.tgz", "progress.json", "progress.json.tmp")) {
+            remove(File(work, name))
+        }
+        syncDirectory(work)
     }
 
     /** All three prepared trees are required, even when only the engine version changes. */

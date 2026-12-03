@@ -5,7 +5,7 @@ import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { prepareCandidate, runCandidate, candidateEnvironment } from '../../platforms/openclaw/runtime-candidate.mjs';
 import { applyArchivePatch } from '../../platforms/openclaw/patches/androclaw-archive-patch.mjs';
-import { migrateState, healthCheck } from '../../platforms/openclaw/runtime-state.mjs';
+import { migrateState, healthCheck, verifyInstalled } from '../../platforms/openclaw/runtime-state.mjs';
 import { createHash } from 'node:crypto';
 import { preservedHistory } from './history-preservation.mjs';
 assert.equal(process.env.GITHUB_ACTIONS, 'true');
@@ -126,6 +126,24 @@ try {
   record.checks.push('Canonical snapshot, scoped SQLite import/validation and authenticated staged health preserve real session messages and workspace files');
   record.checks.push('Custom workspace paths and plugin settings/dependencies/links are finalized for their original canonical locations');
   record.checks.push('Original canonical state and workspace trees remain byte-identical throughout migration');
+  // Host relocation only: Android's durable journal and launcher remain separate, deferred native gates.
+  const previous = path.join(root, '.androclaw-runtime-change/previous'); fs.mkdirSync(previous);
+  fs.unlinkSync(node); fs.symlinkSync('node.real', node); // Portable host launcher survives directory relocation.
+  const incoming = path.join(root, '.androclaw-runtime-change/incoming');
+  for (const [key, target] of [...targets.map((target, index) => [['engine', 'node', 'state'][index], target]), ['workspace0', 'home/custom-workspace']]) {
+    fs.renameSync(path.join(root, target), path.join(previous, key));
+    fs.renameSync(path.join(incoming, key), path.join(root, target));
+  }
+  const installedConfig = fs.readFileSync(path.join(state, 'openclaw.json'));
+  const verified = await verifyInstalled(root, policy, { verify: async call => {
+    assert.deepEqual(preservedHistory((await call('chat.history', { sessionKey: session.key, limit: 100 })).messages), preservedHistory(history));
+    assert.equal((await call('agents.files.get', { agentId: 'main', name: 'SOUL.md' })).file.content, 'Canonical workspace must survive migration.\n');
+  } });
+  assert.equal(verified.healthy, true);
+  assert.deepEqual(fs.readFileSync(path.join(state, 'openclaw.json')), installedConfig);
+  assert.equal(digestTree(path.join(previous, 'state')), beforeState);
+  assert.equal(digestTree(path.join(previous, 'workspace0')), beforeWorkspace);
+  record.checks.push('Relocated installed pair passes exact version and authenticated health checks, preserves messages/workspace, restores config bytes and retains untouched originals');
   record.ok = true;
   console.log(JSON.stringify(record));
 } catch (error) {

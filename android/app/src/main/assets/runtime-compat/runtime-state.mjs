@@ -198,6 +198,18 @@ export async function healthCheck(node, engine, env, state, { signal, verify } =
     try { fs.writeFileSync(fd, original); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
   }
 }
+export async function verifyInstalled(filesDir, expected, { sourceEnv = process.env, signal, verify } = {}) {
+  filesDir = fs.realpathSync(filesDir);
+  const home = path.join(filesDir, 'home'), state = path.join(home, '.openclaw');
+  const engine = path.join(filesDir, 'usr/lib/node_modules/openclaw'), node = path.join(home, '.openclaw-android/node/bin/node');
+  need(json(path.join(engine, 'package.json')).version === expected.engine, 'Installed engine version does not match');
+  const sandbox = path.join(filesDir, '.androclaw-runtime-change/migration-home');
+  privateDirectory(sandbox); privateDirectory(path.join(sandbox, 'tmp'));
+  const env = { ...candidateEnvironment(sourceEnv, sandbox, node), OPENCLAW_STATE_DIR: state, OPENCLAW_CONFIG_PATH: path.join(state, 'openclaw.json'), ANDROCLAW_PRIVATE_STATE: state };
+  need((await runCandidate(node, ['--version'], { env, cwd: sandbox, signal })).trim() === 'v' + expected.node, 'Installed Node version does not match');
+  await healthCheck(node, engine, env, state, { signal, verify });
+  return { engine: expected.engine, node: expected.node, healthy: true };
+}
 export async function migrateState(filesDir, plan, { sourceEnv = process.env, signal, progress = () => {}, verify } = {}) {
   progress({ stage: 'inspect_state' });
   filesDir = fs.realpathSync(filesDir);
@@ -263,10 +275,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const abort = new AbortController(); process.once('SIGTERM', () => abort.abort()); process.once('SIGINT', () => abort.abort());
   try {
     const root = path.resolve(process.argv[2]), work = path.join(root, '.androclaw-runtime-change');
-    const plan = json(path.join(work, 'helpers/state-plan.json'));
-    const result = await migrateState(root, plan, { signal: abort.signal, progress: value => {
+    need(process.argv.length === 3 || process.argv.length === 4 && process.argv[3] === '--verify-installed');
+    const result = process.argv[3] === '--verify-installed'
+      ? await verifyInstalled(root, json(path.join(work, 'helpers/runtime-policy.json')), { signal: abort.signal })
+      : await migrateState(root, json(path.join(work, 'helpers/state-plan.json')), { signal: abort.signal, progress: value => {
       const file = path.join(work, 'progress.json'); fs.writeFileSync(file + '.tmp', JSON.stringify(value), { mode: 0o600 }); fs.renameSync(file + '.tmp', file);
     } });
     process.stdout.write(JSON.stringify(result) + '\n');
-  } catch { process.stderr.write('State migration failed; live runtime and data were not replaced.\n'); process.exitCode = 1; }
+  } catch { process.stderr.write('Runtime state validation failed.\n'); process.exitCode = 1; }
 }
