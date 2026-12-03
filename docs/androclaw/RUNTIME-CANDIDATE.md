@@ -50,9 +50,9 @@ existing enabled/paused preference.
 The staged Node launcher deliberately points at staging while preparation runs.
 After migration helpers stop, the coordinator must replace that launcher with
 an entry using the canonical signed Node wrapper **before** committing the pair.
-Otherwise it would reference a staging location after the directory move. That
-finalization, the process-owned coordinator and the update/rollback UI remain
-unfinished and are not offered to users.
+Otherwise it would reference a staging location after the directory move. Launcher finalization, the process-owned coordinator and the update/rollback UI
+are now implemented; their native acceptance remains deferred. See
+[paired recovery](RUNTIME-CHANGES.md).
 
 ## Actual host evidence
 
@@ -71,9 +71,10 @@ candidate journey:
 
 [Recorded evidence](evidence/2026-12-03-runtime-candidate.json) is host-only. The
 ARM64 digest is aligned with the existing installer but its artifact was not
-freshly downloaded/executed in this run. Native compilation, Android execution,
-state snapshot/relocation/migration, health acceptance, paired activation/rollback
-and the new native caller remain unverified. No APK was produced.
+freshly downloaded/executed in this run. Subsequent host migration and installed
+health checks passed in run 47197011619; see [state evidence](evidence/2026-12-03-runtime-state.json).
+Native compilation, Android execution and paired activation/rollback remain
+unverified. No APK was produced.
 
 The workflow runs this candidate journey only for relevant preparation/policy
 changes. Other native-only changes continue to avoid unnecessary frontend/browser

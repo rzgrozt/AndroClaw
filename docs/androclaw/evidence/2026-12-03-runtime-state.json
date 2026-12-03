@@ -1,0 +1,43 @@
+{
+  "engine": "2026.10.2",
+  "node": "24.21.0",
+  "stages": [
+    "download_node",
+    "extract_node",
+    "download_engine",
+    "install_engine",
+    "postinstall",
+    "verify_inventory",
+    "adapt_engine",
+    "candidate_prepared",
+    "inspect_state",
+    "relocate_state",
+    "stage_plugins",
+    "migrate_databases",
+    "check_staged_health",
+    "finalize_state_paths",
+    "state_prepared"
+  ],
+  "checks": [
+    "Official pinned Node archive and engine tarball pass their signed-policy digests",
+    "Candidate Node runs, npm installs into an isolated prefix, and engine inventory bytes match",
+    "Pinned compatibility adapters apply/check, and the CLI runs after candidate relocation",
+    "All three current runtime and state trees retain their original entries and bytes",
+    "Canonical snapshot, scoped SQLite import/validation and authenticated staged health preserve real session messages and workspace files",
+    "Custom workspace paths and plugin settings/dependencies/links are finalized for their original canonical locations",
+    "Original canonical state and workspace trees remain byte-identical throughout migration",
+    "Relocated installed pair passes exact version and authenticated health checks, preserves messages/workspace, restores config bytes and retains untouched originals"
+  ],
+  "ok": true,
+  "inventoryEntries": 11824,
+  "sourceCommit": "096ef097f036d2600d03a8852062e9aaef8d8a79",
+  "runUrl": "https://github.com/rzgrozt/AndroClaw/actions/runs/47197011619",
+  "scope": "GitHub Linux host; canonical engine, no model inference or Android execution",
+  "notVerified": [
+    "Kotlin compilation/JVM fixtures",
+    "Android launcher, process death and transaction durability",
+    "Encrypted system-picker backup/restore",
+    "Personal provider login/inference",
+    "New APK"
+  ]
+}

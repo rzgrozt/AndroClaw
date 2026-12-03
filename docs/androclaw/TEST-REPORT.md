@@ -168,3 +168,18 @@ copying/execution and the maintenance integration are implemented but uncompiled
 The staged launcher still needs canonical finalization, and the process-owned
 migration/activation/UI coordinator remains unfinished. No new engine version or
 APK is admitted by these checks. See [candidate scope](RUNTIME-CANDIDATE.md).
+
+## Runtime migration checkpoint (2026-12-03)
+
+[Host run 47197011619](https://github.com/rzgrozt/AndroClaw/actions/runs/47197011619)
+passed on `096ef09`. The actual pinned Node/engine candidate, canonical snapshot,
+scoped SQLite migration and staged/relocated installed Gateway passed health and
+message/workspace preservation checks. Configuration bytes were restored after
+validation and retained originals remained unchanged. Real WAL-state regression
+coverage and strict message comparison across opaque storage-source namespaces
+also passed. See [source-bound evidence](evidence/2026-12-03-runtime-state.json).
+
+The process-owned native coordinator, confirmation/cancellation, signed launcher
+finalization and paired rollback are implemented. Kotlin/JVM and Android checks
+remain deferred; host success does not prove native execution or durability. The
+approved migration is same-version 2026.10.2 repair only. No new APK is claimed.
